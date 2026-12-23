@@ -36,7 +36,7 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
   - place and pregnancy headings are used in full (`[mh]`)
 
   In a test on 23 December 2026, youth mental health cohort studies in Pakistan fell from 81 to 13 results under these rules. Among the newest papers in the old set were studies of haemophilia, acne and sexual dysfunction.
-- **Places** include major cities and provinces for about 35 countries, because many papers name only those. Words such as "Pakistani" are left out, because they bring in studies of families living abroad.
+- **Places** include major cities and provinces for 33 countries, because many papers name only those. Words such as "Pakistani" are left out, because they bring in studies of families living abroad.
 - If you write your own PubMed search, the radar translates it for the other databases. Field tags become title and abstract words there.
 
 ## 3. Expected papers
