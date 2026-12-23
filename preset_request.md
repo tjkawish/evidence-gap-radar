@@ -1,20 +1,20 @@
 ---
-name: Preset request
-about: Suggest a new topic, row or column preset, or a better search string
+name: New choice or better words
+about: Suggest a country, study type, health problem or other choice, or better search words for one
 labels: preset
 ---
 
-**Type**
-Topic / row axis / column axis / fix an existing search string
+**What is it?**
+A new choice, or better words for one that's already there
 
 **Name**
-For example: "Outcomes · non-communicable diseases"
+For example: "Snakebite"
 
-**Proposed lines** (one per line, `Label = PubMed query`)
-```
-Hypertension = hypertension[mh]
-Diabetes = "diabetes mellitus"[mh]
-```
+**Words that find it** (as they appear in titles and abstracts)
+For example: snakebite; snake bite; envenoming
+
+**MeSH heading, if you know it**
+For example: Snake Bites
 
 **Why**
-What research question this helps with. If you're fixing a string, include before and after PubMed counts.
+What it would help you find. If you're fixing words, name a paper or two that the radar misses.

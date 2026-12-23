@@ -4,953 +4,982 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence Gap Radar</title>
-<meta name="claude:search" content="Evidence gap map builder for literature reviews. Pick a research topic, rows and columns; it counts PubMed papers for every combination and flags cells with far fewer than expected. A colour-coded matrix with a ranked gap list and a cell inspector showing papers, search strings and a check beyond PubMed. Also called a research gap finder or evidence and gap map.">
-<meta name="description" content="Map PubMed evidence across countries, populations and study designs, and flag the combinations that are under-studied.">
-<meta name="color-scheme" content="light dark">
+<meta name="claude:search" content="Research gap finder for literature reviews. Name a topic, choose two things to compare such as countries and study types, and it counts papers for every pair and marks what has hardly been studied. A colour-coded map with hatched gaps, a list of the clearest gaps, and a panel with papers to save and export. Also called an evidence and gap map.">
+<meta name="description" content="Find research gaps in minutes. Pick a topic, and the radar counts papers across free research databases and shows what has hardly been studied.">
 <meta name="author" content="Tajamal Latif">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e6b6b'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Crect x='18' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fb8a4c' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b4a46'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Crect x='18' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23ff8f45' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
 <style>
-/* Layout: a lab instrument. Query builder rail on the left, the gap matrix as the main stage, gap shortlist + cell inspector below it. */
-:root{
-  --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eaeef2; --line:#d5dce3;
-  --fg:#121922; --muted:#5b6876; --accent:#0e6b6b; --accent-fg:#ffffff; --on-mid:#121922; --on-strong:#121922;
-  --over:#0e6b6b; --under:#c2410c; --seq:#0e6b6b; --ok:#2f7d4f; --warn:#b45309;
-  --font-display:"Archivo", "Arial Narrow", system-ui, sans-serif;
-  --font-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1217; --surface:#151c24; --surface-2:#1d2630; --line:#2b3642;
-  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f; --on-mid:#ffffff; --on-strong:#000000;
-  --over:#4fbdb5; --under:#fb8a4c; --seq:#4fbdb5; --ok:#6fcf97; --warn:#f0b35a; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0d1217; --surface:#151c24; --surface-2:#1d2630; --line:#2b3642;
-  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f; --on-mid:#ffffff; --on-strong:#000000;
-  --over:#4fbdb5; --under:#fb8a4c; --seq:#4fbdb5; --ok:#6fcf97; --warn:#f0b35a; color-scheme:dark}
-
+/* The idea: an old survey map. Places nobody has surveyed are hatched. One typeface throughout, made by the Braille Institute to be easy for everyone to read. */
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#0e1d1b);--soft:light-dark(#eef4f2,#172b28);--line:light-dark(#cfdcd9,#2d4642);--ink:light-dark(#142f2c,#e7f1ef);--quiet:light-dark(#4b6460,#a3b9b5);
+ --band:light-dark(#0b4a46,#082f2c);--on-band:#ffffff;--band-quiet:#c4ded9;--go:#ff8f45;--go-ink:#1d1206;
+ --link:light-dark(#0b5c58,#7ad6cb);--gap:light-dark(#b23a06,#ffa066);--gap-fill:light-dark(#ffeadb,#3d2213);--gap-line:light-dark(#ffc199,#6d3a1c);--big-line:light-dark(#ff9a5c,#a5501f);
+ --lots:light-dark(#a9d8d1,#1c5a54);--mixed:light-dark(#e9e6f4,#2d2a42);--mixed-ink:light-dark(#4a3f86,#c4bbf5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14.5px;line-height:1.5;padding-inline:16px;padding-block:22px 56px}
-.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.1}
-h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;font-stretch:80%;letter-spacing:-.01em;text-transform:uppercase}
-h2{font-size:1.05rem;font-weight:700;font-stretch:90%;letter-spacing:.02em;text-transform:uppercase}
-h3{font-size:.98rem;font-weight:700}
-p{margin:0}
-a{color:var(--accent)}
-.muted{color:var(--muted)}
-.mono{font-family:var(--font-mono)}
-.num{font-variant-numeric:tabular-nums}
-.label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 28px;align-items:end}
-@media (max-width:720px){header.top{grid-template-columns:minmax(0,1fr)}}
-.lede{max-width:66ch;color:var(--muted);margin-top:8px;font-size:1rem}
-.status{display:flex;align-items:center;gap:8px;font-size:.82rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
-.dot.live{background:var(--ok);box-shadow:0 0 0 3px color-mix(in oklab,var(--ok) 25%,transparent)}
-.dot.off{background:var(--warn)}
-
-.main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-
-/* builder */
-.builder{display:flex;flex-direction:column;gap:14px}
-.field{display:flex;flex-direction:column;gap:5px}
-.field-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-select,input[type=text],input[type=number],textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
-textarea{font-family:var(--font-mono);font-size:.78rem;line-height:1.55;resize:vertical}
-#topic{min-height:84px}
-.axis{min-height:150px;white-space:pre;overflow-x:auto}
-.inline{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.86rem}
-.inline label{display:flex;align-items:center;gap:6px}
-.inline input[type=number]{width:84px}
-.hint{font-size:.76rem;color:var(--muted)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:7px 12px;font-weight:600;font-size:.86rem}
-.btn:hover{background:var(--surface-2)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-family:var(--font-display);font-stretch:90%;letter-spacing:.04em;text-transform:uppercase;font-size:.95rem;padding:10px 14px}
-.btn.small{padding:3px 9px;font-size:.76rem}
-.btn.link{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:.78rem}
-.run-row{display:flex;gap:8px;align-items:center}
-.run-row .primary{flex:1}
-.progress{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
-.msg{font-size:.82rem;padding:8px 10px;border-radius:6px;background:var(--surface-2)}
-.msg.err{color:var(--under);background:color-mix(in oklab,var(--under) 12%,var(--surface))}
-
-/* matrix */
-.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
-.stage-head{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:flex-end}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:var(--surface);padding:5px 11px;font-size:.8rem;font-weight:600;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-.matrix-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-table.mx{border-collapse:separate;border-spacing:3px;min-width:100%;font-variant-numeric:tabular-nums}
-table.mx th{font-weight:600;font-size:.78rem;padding:6px 8px;vertical-align:bottom;text-align:center;color:var(--fg)}
-table.mx thead th small,table.mx tbody th small{display:block;font-family:var(--font-mono);font-weight:400;color:var(--muted);font-size:.7rem}
-table.mx tbody th{text-align:right;white-space:nowrap;vertical-align:middle}
-table.mx th.corner{text-align:left;font-weight:400;color:var(--muted);font-size:.72rem;min-width:110px}
-.cell{width:100%;min-width:86px;height:58px;border:1px solid transparent;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;background:var(--surface-2)}
-.cell b{font-family:var(--font-mono);font-size:1rem;font-weight:600}
-.cell small{font-family:var(--font-mono);font-size:.68rem;white-space:nowrap}
-.cell.gap{border:2px dashed var(--under)}
-.cell[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:1px}
-.cell.pending{animation:pulse 1.2s ease-in-out infinite}
-.cell.err b{color:var(--under);font-size:.8rem}
-@keyframes pulse{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.cell.pending{animation:none}.progress span{transition:none}}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.76rem;color:var(--muted)}
-.ramp{display:inline-block;width:120px;height:10px;border-radius:3px;vertical-align:middle}
-.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
-.sw.gapsw{border:2px dashed var(--under);background:transparent}
-.snapshot{font-size:.78rem;color:var(--muted)}
-
-/* lower */
-.lower{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
-@media (max-width:980px){.lower{grid-template-columns:minmax(0,1fr)}}
-.gaps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.gaps button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
-.gaps button:hover{background:var(--surface-2)}
-.gaps .t{font-weight:600}
-.gaps .s{font-size:.78rem;color:var(--muted);grid-column:1/2}
-.z{font-family:var(--font-mono);font-weight:600;color:var(--under);grid-row:1/3;grid-column:2;align-self:center;font-size:.95rem}
-.z.pos{color:var(--over)}
-.insight{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem}
-.insight ul{margin:6px 0 0;padding-left:18px}
-
-.inspector{display:flex;flex-direction:column;gap:14px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{border:1px solid var(--line);border-radius:7px;padding:8px 10px}
-.stat b{display:block;font-family:var(--font-mono);font-size:1.25rem;font-weight:600}
-.verdict{font-size:.92rem;padding:10px 12px;border-radius:7px;border-left:4px solid var(--muted);background:var(--surface-2)}
-.verdict.under{border-left-color:var(--under)}
-.verdict.over{border-left-color:var(--over)}
-.qbox{font-family:var(--font-mono);font-size:.74rem;background:var(--surface-2);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto}
-.papers{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.papers li{font-size:.86rem;line-height:1.4}
-.papers .pm{font-size:.76rem;color:var(--muted)}
-.beyond{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
-.tag{display:inline-block;font-size:.68rem;font-weight:600;padding:0 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
-.tag.new{color:var(--under);background:color-mix(in oklab,var(--under) 14%,var(--surface))}
-.tag.dup{color:var(--muted);background:var(--surface-2)}
-.tag.on{color:var(--over);background:color-mix(in oklab,var(--over) 14%,var(--surface))}
-.pg-sum{font-size:.88rem}
-.scholar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.86rem;padding:10px 12px;border-radius:7px;background:var(--surface-2)}
-.rq{border:1px solid var(--accent);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
-.rq .q{font-family:var(--font-display);font-size:1.05rem;font-weight:700;line-height:1.3}
-.pico{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:.84rem}
-.pico dt{font-weight:600;color:var(--muted)}
-.pico dd{margin:0}
-.method{font-size:.86rem;max-width:84ch;display:flex;flex-direction:column;gap:8px}
-.method code{font-family:var(--font-mono);font-size:.78rem;background:var(--surface-2);padding:1px 5px;border-radius:4px}
-footer{font-size:.78rem;color:var(--muted)}
-.toast{font-size:.76rem;color:var(--ok);font-weight:600}
+button{cursor:pointer}[hidden]{display:none!important}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.in{max-width:1240px;margin:0 auto;padding-inline:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* band */
+.band{background:var(--band);color:var(--on-band);padding-block:14px 34px}
+.bar{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.06rem;margin-inline-end:auto}
+.bar button{background:none;border:0;color:var(--on-band);padding:10px 4px;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:4px}
+.bar button:hover{text-decoration-color:#fff}
+.band h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:800;letter-spacing:-.015em}
+.band .lead{color:var(--band-quiet);max-width:62ch;margin:10px 0 26px;font-size:1.08rem}
+.ask{display:grid;gap:16px;max-width:980px}
+.line{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;align-items:start}
+.line>label,.line>.lab{font-weight:600;font-size:1.12rem;padding-top:12px}
+.box{background:#fff;color:#142f2c;border:0;border-radius:6px;min-height:52px;padding:10px 14px;text-align:start}
+.box small{display:block;color:#4b6460;font-size:.9rem;line-height:1.3}
+#topic{width:100%;font-size:1.25rem;font-weight:600}#topic::placeholder{color:#6b807c;font-weight:400}
+.pair{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.pair .box{flex:1 1 240px;font-weight:600}.pair .box small{font-weight:400}
+.pair .mid{align-self:center;font-weight:600}
+.box.pick{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23142f2c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-inline-end:38px}
+.box.pick:hover{background-color:#f0f7f5}
+.yrs{display:flex;align-items:center;gap:8px;flex:0 1 auto}.yrs select{min-height:52px}
+.try{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:8px;color:var(--band-quiet);font-size:.98rem}
+.try button{background:none;border:0;padding:5px 0;color:#fff;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:3px}
+.uses{margin-top:8px;color:var(--band-quiet);font-size:.98rem}.uses b{color:#fff;font-weight:600}.uses button{background:none;border:0;color:#fff;text-decoration:underline;padding:4px 0;text-underline-offset:3px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border-radius:6px;border:1px solid var(--line);background:var(--paper);min-height:44px;padding:8px 16px;font-weight:600}
+.btn:hover{background:var(--soft)}.btn:disabled{opacity:.55;cursor:default}
+.btn.main{background:var(--go);border-color:var(--go);color:var(--go-ink);font-size:1.15rem;font-weight:700;min-height:54px;padding-inline:26px}.btn.main:hover{background:#ffa366}
+.band .btn.alt{background:none;border-color:#ffffff80;color:#fff;min-height:54px}.band .btn.alt:hover{background:#ffffff1a}
+.btn.small{min-height:38px;padding:5px 12px;font-size:.96rem}
+.prog{display:grid;gap:7px;max-width:640px}
+.prog div{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;font-size:.98rem}
+.prog i{height:8px;border-radius:4px;background:#ffffff33;overflow:hidden}.prog i b{display:block;height:100%;background:var(--go);transition:width .3s}
+.note{border-inline-start:4px solid var(--go);padding:8px 14px;background:light-dark(#fff6ee,#2b1d12);color:var(--ink);border-radius:0 6px 6px 0}
+/* result */
+main{padding-block:34px 60px}
+.head{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.head h2{font-size:clamp(1.55rem,3vw,2.1rem);font-weight:800;letter-spacing:-.01em}.head p{max-width:70ch;margin-top:6px;color:var(--quiet)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;color:var(--quiet)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--go)}
+.tabs .push{margin-inline-start:auto;display:flex;align-items:center;gap:8px;padding:8px 0;font-size:.98rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:26px;align-items:start}
+.scroll{overflow-x:auto;margin-inline:-4px;padding:4px}
+table.map{border-collapse:separate;border-spacing:4px;width:100%}
+.map th{font-weight:600;text-align:start;font-size:.98rem;line-height:1.2;vertical-align:bottom;padding:4px}
+.map thead th{text-align:center;min-width:92px;max-width:150px}
+.map tbody th{position:sticky;left:0;background:var(--paper);z-index:1;min-width:112px;max-width:190px;vertical-align:middle}
+.map th button{background:none;border:0;padding:0;text-align:inherit;font-weight:600;line-height:1.2}.map th button:hover{text-decoration:underline}
+.map th small{display:block;font-weight:400;color:var(--quiet);font-size:.86rem}
+.map td{padding:0;height:66px}
+.c{width:100%;height:100%;min-height:66px;border:2px solid transparent;border-radius:5px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;color:var(--ink);line-height:1.2}
+.c b{font-size:1.12rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.c span{font-size:.86rem}
+.c:hover{border-color:var(--ink)}
+.c.ok{background:var(--soft)}.c.lots{background:var(--lots)}
+.c.gap,.sw.gap{background:repeating-linear-gradient(-45deg,var(--gap-line) 0 1.5px,transparent 1.5px 9px),var(--gap-fill)}
+.c.big,.sw.big{background:repeating-linear-gradient(-45deg,var(--big-line) 0 2.5px,transparent 2.5px 8px),var(--gap-fill);border-color:var(--gap)}
+.c.gap span,.c.big span{color:var(--gap);font-weight:700}
+.c.gap b,.c.big b,.c.gap span,.c.big span{background:var(--gap-fill);padding-inline:5px;border-radius:3px}
+.c.mixed{background:var(--mixed)}.c.mixed span{color:var(--mixed-ink)}
+.c.tiny{background:none;border:1px dashed var(--line);color:var(--quiet)}
+.c.wait{background:var(--soft);animation:p 1.3s ease-in-out infinite}@keyframes p{50%{opacity:.45}}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:16px 0 0;font-size:.95rem}
+.key li{display:flex;gap:9px;align-items:start;line-height:1.35}.sw{flex:none;width:26px;height:20px;border-radius:4px;border:2px solid transparent;margin-top:2px}
+.sw.ok{background:var(--soft);border:1px solid var(--line)}.sw.lots{background:var(--lots)}.sw.mixed{background:var(--mixed)}.sw.tiny{border:1px dashed var(--quiet)}
+aside h3{font-size:1.25rem;margin-bottom:4px}aside>p{color:var(--quiet);font-size:.98rem;margin-bottom:8px}
+.gaps li+li{border-top:1px solid var(--line)}
+.gaps button{width:100%;background:none;border:0;text-align:start;padding:12px 6px;line-height:1.35;border-radius:4px}.gaps button:hover{background:var(--soft)}
+.gaps b{display:block;font-weight:700}.gaps span{color:var(--quiet);font-size:.95rem}
+.meter{display:block;height:7px;border-radius:4px;background:var(--gap-line);margin:7px 0 5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--link)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:fit-content;max-width:90vw;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:6px;z-index:99;font-weight:600}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--quiet);font-size:.97rem}footer p{max-width:85ch}footer p+p{margin-top:8px}
+/* dialogs */
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:min(780px,100vw - 24px);max-height:min(88dvh,900px);border-radius:10px;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#06201edd}
+dialog.side{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(660px,100vw);border-radius:0}
+.dh{display:flex;gap:14px;align-items:start;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.dh h2{font-size:1.4rem;flex:1}.dh p{color:var(--quiet);font-size:.98rem;margin-top:3px;font-weight:400}
+.x{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;background:none;font-size:1.7rem;line-height:1;border-radius:6px}.x:hover{background:var(--soft)}
+.db{padding:16px 20px 24px;overflow-y:auto;flex:1;overscroll-behavior:contain}.df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cats{display:flex;gap:4px 16px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line)}.cats button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;color:var(--quiet)}.cats button[aria-selected=true]{font-weight:700;color:var(--ink);border-color:var(--go)}
+.db h3{font-size:1.08rem;margin:20px 0 8px}.db h3:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;min-height:40px;padding:5px 14px;line-height:1.2}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--link);border-color:var(--link);color:var(--paper);font-weight:600}
+.chip.word{background:var(--soft);display:inline-flex;gap:8px;align-items:center;padding-inline-end:6px}.chip.word button{border:0;background:none;width:28px;height:28px;border-radius:50%;font-size:1.15rem;line-height:1}.chip.word button:hover{background:var(--line)}
+.chip.add{border-style:dashed}
+.field{width:100%;min-height:48px;border:1px solid var(--quiet);border-radius:6px;background:var(--paper);padding:8px 12px}
+textarea.field{min-height:120px;resize:vertical;line-height:1.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .field{flex:1 1 220px;width:auto}
+.idea{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px}.idea p{font-size:.95rem;color:var(--quiet);margin:0 0 8px}.also{font-weight:700;margin:4px 0 10px 14px}
+.dbopt{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:13px 0;border-bottom:1px solid var(--line)}.dbopt input{width:22px;height:22px;margin:2px 0;accent-color:var(--link)}.dbopt b{font-weight:700}.dbopt span{color:var(--quiet);font-size:.97rem;display:block}
+.quiet{color:var(--quiet);font-size:.97rem}
+.verdict{font-size:1.16rem;line-height:1.45;margin-bottom:14px}
+.bars{display:grid;gap:12px}.bars dt{font-weight:600;font-size:.98rem;display:flex;justify-content:space-between;gap:10px}.bars dt span{font-weight:400;color:var(--quiet)}
+.bars dd{display:grid;gap:3px;margin-top:4px}.bars i{display:block;height:11px;border-radius:3px;min-width:2px;background:var(--link)}.bars i.e{background:var(--gap-line);height:7px}
+.papers>li{padding:14px 0;border-top:1px solid var(--line)}.papers h4{margin:0;font-size:1.04rem;font-weight:700;line-height:1.35}.papers h4 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}.papers h4 a:hover{text-decoration-color:currentColor}
+.papers .m{color:var(--quiet);font-size:.95rem;margin-top:3px;overflow-wrap:anywhere}.papers .a{margin-top:6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:.97rem}.papers .a button{background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.papers .abs{margin-top:8px;font-size:.98rem;max-width:68ch}
+.str{background:var(--soft);border-radius:6px;padding:10px 12px;font-size:.92rem;overflow-wrap:anywhere;max-height:150px;overflow-y:auto;margin:6px 0}
+details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:10px 0;font-weight:600}
+.help{display:grid;gap:18px}.help h3{margin:0 0 4px}.help p+p{margin-top:8px}
+@media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.bar{margin-bottom:20px}.line{grid-template-columns:1fr}.line>label,.line>.lab{padding-top:0}.in{padding-inline:16px}.yrs{width:100%}.yrs select{flex:1;min-width:0}.go .btn{flex:1 1 100%}
+ .map thead th{min-width:88px}.map tbody th{min-width:102px;max-width:116px;font-size:.9rem;padding-inline:0 2px}.pair{display:grid}.pair .mid{justify-self:start}.yrs .mid{align-self:center}.map thead th{font-size:.9rem}.tabs .push{margin-inline-start:0}dialog:not(.side){margin:auto auto 0;width:100vw;max-width:none;border-radius:14px 14px 0 0}.tools .btn{flex:1 1 45%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.band .ask,.bar button,.tools,.tabs,dialog,.toast{display:none!important}.band{background:none;color:#000;padding:0}.band .lead{display:none}.grid{display:block}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <p class="label">PubMed · OpenAlex · Google Scholar · gap detection</p>
-      <h1>Evidence Gap Radar</h1>
-      <p class="lede">Cross a research topic with places and study types, or with populations and outcomes. The radar counts PubMed papers for every combination. It then flags the cells with far fewer papers than you'd expect from the rest of the field. Those cells are where a thesis, grant or review can add something new.</p>
-    </div>
-    <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">Checking PubMed connection…</span></div>
-  </header>
-
-  <div class="main">
-    <aside class="panel builder" aria-labelledby="b-h">
-      <h2 id="b-h">Build the map</h2>
-
-      <div class="field">
-        <div class="field-head"><label class="label" for="topicPreset">Topic</label></div>
-        <select id="topicPreset"></select>
-        <textarea id="topic" aria-label="Topic query in PubMed syntax" spellcheck="false"></textarea>
-        <div class="inline">
-          <label for="humans"><input type="checkbox" id="humans" checked> Humans only</label>
-          <label for="fromYear">From year <input type="number" id="fromYear" min="1950" max="2030" placeholder="any"></label>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-head"><label class="label" for="rowPreset">Rows</label></div>
-        <select id="rowPreset"></select>
-        <textarea id="rows" class="axis" aria-label="Row definitions, one per line: Label = PubMed query" spellcheck="false"></textarea>
-      </div>
-
-      <div class="field">
-        <div class="field-head"><label class="label" for="colPreset">Columns</label>
-          <button class="btn link" id="suggestBtn" type="button" hidden>Suggest with AI</button></div>
-        <select id="colPreset"></select>
-        <textarea id="cols" class="axis" aria-label="Column definitions, one per line: Label = PubMed query" spellcheck="false"></textarea>
-        <p class="hint">One per line: <span class="mono">Label = PubMed query</span>. Use [tiab], [mh], [pt] tags. No wildcards.</p>
-      </div>
-
-      <details id="settings" class="field" hidden>
-        <summary class="label" style="cursor:pointer">API keys (optional)</summary>
-        <label class="hint" for="ncbiKey">NCBI (PubMed)</label>
-        <input type="text" id="ncbiKey" autocomplete="off" spellcheck="false" placeholder="paste key">
-        <p class="hint">Raises PubMed's limit from 3 to 10 searches a second, so big maps run about 3× faster. Get one free under NCBI account settings.</p>
-        <label class="hint" for="oaKey">OpenAlex</label>
-        <input type="text" id="oaKey" autocomplete="off" spellcheck="false" placeholder="paste key">
-        <p class="hint">Without a key, OpenAlex allows only a small number of beyond-PubMed checks a day. A free key from <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org/settings/api</a> gives ten times more. Both keys are stored only in this browser.</p>
-      </details>
-      <div class="field">
-        <div class="run-row">
-          <button class="btn primary" id="runBtn" type="button">Map the gaps</button>
-          <button class="btn" id="stopBtn" type="button" hidden>Stop</button>
-        </div>
-        <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-        <p class="hint" id="runHint"></p>
-        <p class="msg" id="runMsg" hidden></p>
-      </div>
-    </aside>
-
-    <section class="stage" aria-labelledby="m-h">
-      <div class="stage-head">
-        <div>
-          <h2 id="m-h">Gap matrix</h2>
-          <p class="snapshot" id="snapshot"></p>
-        </div>
-        <div class="seg" role="group" aria-label="Colour cells by">
-          <button type="button" id="modeOE" aria-pressed="true">vs expected</button>
-          <button type="button" id="modeN" aria-pressed="false">paper count</button>
-        </div>
-      </div>
-      <div class="matrix-scroll"><table class="mx" id="mx"></table></div>
-      <div class="legend" id="legend"></div>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn small" id="copyTsv" type="button">Copy table</button>
-        <button class="btn small" id="dlCsv" type="button" hidden>Download CSV with search strings</button>
-        <span class="toast" id="copyToast" hidden>Copied</span>
-      </div>
-    </section>
+<header class="band"><div class="in">
+  <div class="bar">
+    <span class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="#fff"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="17" y="3" width="12" height="12" rx="2.5"/><rect x="3" y="17" width="12" height="12" rx="2.5"/></g><rect x="18.2" y="18.2" width="9.6" height="9.6" rx="2" fill="none" stroke="#ff8f45" stroke-width="2.4" stroke-dasharray="3.4 2.2"/></svg>Evidence Gap Radar</span>
+    <button type="button" id="helpBtn">How it works</button>
+    <button type="button" id="savedBtn">Saved (<span id="savedN">0</span>)</button>
   </div>
-
-  <div class="lower">
-    <section class="panel" aria-labelledby="g-h">
-      <h2 id="g-h">Biggest gaps</h2>
-      <p class="hint" style="margin-top:4px">Cells furthest below their expected count. Pick one to inspect it.</p>
-      <ul class="gaps" id="gaps"></ul>
-      <div class="insight" id="insight"></div>
-    </section>
-    <section class="panel inspector" id="inspector" aria-live="polite"></section>
+  <h1>See where the research is missing</h1>
+  <p class="lead">Name a topic and choose what to compare. The radar searches free research databases, counts the papers and marks what has hardly been studied.</p>
+  <form class="ask" id="ask">
+    <div class="line"><label for="topic">My topic is</label><div>
+      <input class="box" id="topic" autocomplete="off" list="topics" maxlength="160" placeholder="For example: air pollution and asthma in children"><datalist id="topics"></datalist>
+      <p class="uses" id="uses"></p>
+      <div class="try" id="try"></div></div></div>
+    <div class="line"><span class="lab">Compare</span><div class="pair">
+      <button type="button" class="box pick" id="rowBtn"></button><span class="mid">with</span><button type="button" class="box pick" id="colBtn"></button></div></div>
+    <div class="line"><span class="lab">Search in</span><div class="pair">
+      <button type="button" class="box pick" id="dbBtn"></button>
+      <span class="yrs"><label for="lo" class="mid">from</label><select class="box" id="lo"></select><label for="hi" class="mid">to</label><select class="box" id="hi"></select></span></div></div>
+    <div class="line"><span></span><div class="go">
+      <button class="btn main" id="goBtn">Find the gaps</button>
+      <button type="button" class="btn alt" id="papersBtn">Just show me the papers</button>
+      <button type="button" class="btn alt" id="stopBtn" hidden>Stop</button></div></div>
+    <div class="line" id="progLine" hidden><span></span><div class="prog" id="prog" role="status"></div></div>
+  </form>
+</div></header>
+<main><div class="in">
+  <div id="notes"></div>
+  <div class="head"><div><h2 id="headline"></h2><p id="sub"></p></div></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid">
+    <section aria-label="Gap map"><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">Each number comes from the database that found the most papers. The same paper is often in several databases, so the counts are not added together.</p></section>
+    <aside><h3>Clearest gaps</h3><p>Pick one to see its papers and check whether the gap is real.</p><ul class="gaps" id="gaps"></ul></aside>
   </div>
-
-  <section class="panel method" aria-labelledby="h-h">
-    <h2 id="h-h">How the radar decides what's a gap</h2>
-    <p><b>Counts.</b> Each cell is the number of PubMed records matching <code>topic AND row AND column</code>, plus the humans and year filters if they're on. Row and column totals use the topic with one axis only.</p>
-    <p><b>Expected.</b> If the topic's literature were spread evenly, a cell would hold <code>row total × column total ÷ topic total</code> papers. That's the same independence model as a chi-square table. Say cohort designs are 18% of youth mental health papers worldwide. Then about 18% of Pakistan's papers on it should be cohorts too.</p>
-    <p><b>Gap score.</b> <code>z = (observed − expected) ÷ √expected</code>, a Poisson z-score. A cell gets a dashed border when z ≤ −2 and it holds at most 75% of the expected papers. The second test matters because z grows with the number of papers, so a small shortfall in a big cell can look dramatic. A cell with no papers is marked in orange whenever at least one paper was expected.</p>
-    <p><b>Read with care.</b> These are search hits, not screened studies. MeSH indexing lags by months, so the newest papers carry only title and abstract terms. A low count can also mean the search string misses that field's vocabulary. Treat a flagged cell as a lead worth a proper scoping search, not a finding in itself.</p>
-  </section>
-
-  <footer>Evidence Gap Radar 1.1.0 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through a PubMed connector in the connector version. The beyond-PubMed check uses OpenAlex (or Paperguide in the connector version). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
-</div>
-
+  <div class="tools" id="tools">
+    <button class="btn" data-do="png">Download picture</button><button class="btn" data-do="csv">Download spreadsheet</button>
+    <button class="btn" data-do="methods">Copy methods text</button><button class="btn" data-do="link" id="linkBtn">Copy link to this map</button><button class="btn" data-do="print" id="printBtn">Print or save as PDF</button>
+  </div>
+</div></main>
+<footer><div class="in">
+  <p>Evidence Gap Radar 2.0 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>.</p>
+  <p>Counts are search results, not papers that someone has read and checked. Use a gap as a lead, then read what exists before you build on it. Please cite the original papers.</p>
+</div></footer>
+<dialog id="pick" aria-labelledby="pickT"></dialog><dialog id="words" aria-labelledby="wordsT"></dialog><dialog id="dbs" aria-labelledby="dbsT"></dialog>
+<dialog id="sheet" class="side" aria-labelledby="sheetT"></dialog><dialog id="saved" class="side" aria-labelledby="savedT"></dialog><dialog id="help" aria-labelledby="helpT"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 (function(){
 "use strict";
-/* ---------------- presets ---------------- */
-const TOPICS=[
-  {id:"ymh",label:"Youth mental health",q:'("mental health"[tiab] OR depression[tiab] OR anxiety[tiab] OR "mental disorders"[mh]) AND (adolescent[mh] OR youth[tiab] OR "young people"[tiab])'},
-  {id:"heatpreg",label:"Heat and pregnancy",q:'(heat[tiab] OR heatwave[tiab] OR "heat wave"[tiab] OR "hot temperature"[mh] OR "extreme heat"[mh]) AND (pregnancy[mh] OR pregnant[tiab])'},
-  {id:"zerodose",label:"Zero-dose and missed immunization",q:'("zero-dose"[tiab] OR "missed vaccination"[tiab] OR "vaccination coverage"[mh] OR "immunization programs"[mh]) AND (child[mh] OR infant[mh])'},
-  {id:"urban",label:"Urban slums and health",q:'(slum[tiab] OR slums[tiab] OR "informal settlement"[tiab] OR "poverty areas"[mh]) AND (urban population[mh] OR urban[tiab])'},
-  {id:"maternal",label:"Maternal nutrition",q:'("maternal nutritional physiological phenomena"[mh] OR "maternal nutrition"[tiab] OR "diet"[mh]) AND pregnancy[mh]'},
-  {id:"custom",label:"Custom…",q:""}
+/* ================= 1. The library: everything people can pick =================
+   One line per choice:  Label | words to look for in titles and abstracts | MeSH headings (PubMed) | PubMed publication types
+   "Label | words | mesh | types | also" - the optional 5th part lists words of which one must ALSO appear. */
+const L=t=>t.trim().split("\n").map(s=>{const [l,w,m,p,a]=s.split("|").map(x=>(x||"").trim());const f=x=>x?x.split(";").map(y=>y.trim()).filter(Boolean):[];
+  return {l,w:f(w).length?f(w):[l],m:f(m),p:f(p),a:f(a)};});
+const place=s=>s.split(",").map(x=>{const [l,...alt]=x.trim().split("/");return {l,w:[l,...alt],m:[l],p:[],a:[]};});
+const COUNTRIES=place("Afghanistan,Albania,Algeria,Angola,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahrain,Bangladesh,Belarus,Belgium,Benin,Bhutan,Bolivia,Bosnia and Herzegovina/Bosnia,Botswana,Brazil,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Central African Republic,Chad,Chile,China,Colombia,Costa Rica,Croatia,Cuba,Cyprus,Czech Republic/Czechia,Denmark,Djibouti,Dominican Republic,DR Congo/Democratic Republic of the Congo/Democratic Republic of Congo,Ecuador,Egypt,El Salvador,Eritrea,Estonia,Eswatini/Swaziland,Ethiopia,Fiji,Finland,France,Gabon,Gambia,Georgia,Germany,Ghana,Greece,Guatemala,Guinea-Bissau,Haiti,Honduras,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Ivory Coast/Cote d'Ivoire,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kuwait,Kyrgyzstan,Laos/Lao PDR,Latvia,Lebanon,Lesotho,Liberia,Libya,Lithuania,Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Mauritania,Mauritius,Mexico,Moldova,Mongolia,Morocco,Mozambique,Myanmar/Burma,Namibia,Nepal,Netherlands,New Zealand,Nicaragua,Nigeria,North Macedonia,Norway,Oman,Pakistan,Palestine/Gaza/West Bank,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Qatar,Republic of Korea/South Korea,Romania,Russia,Rwanda,Saudi Arabia,Senegal,Serbia,Sierra Leone,Singapore,Slovakia,Slovenia,Somalia,South Africa,South Sudan,Spain,Sri Lanka,Sudan,Sweden,Switzerland,Syria,Taiwan,Tajikistan,Tanzania,Thailand,Timor-Leste,Togo,Tunisia,Turkey/Turkiye,Uganda,Ukraine,United Arab Emirates/UAE,United Kingdom/England/Scotland/Wales,United States/USA,Uruguay,Uzbekistan,Venezuela,Vietnam/Viet Nam,Yemen,Zambia,Zimbabwe");
+const PAKISTAN=L(`Punjab|Punjab;Lahore;Faisalabad;Rawalpindi;Multan||| Pakistan
+Sindh|Sindh;Karachi;Hyderabad||| Pakistan
+Khyber Pakhtunkhwa|Khyber Pakhtunkhwa;Peshawar;Swat;Mardan||| Pakistan
+Balochistan|Balochistan;Baluchistan;Quetta||| Pakistan
+Gilgit-Baltistan|Gilgit-Baltistan;Gilgit;Skardu
+Azad Kashmir|Azad Kashmir;Azad Jammu and Kashmir;Muzaffarabad;Neelum
+Islamabad|Islamabad||| Pakistan`);
+const CITIES=L(`Karachi|Karachi
+Lahore|Lahore
+Islamabad city|Islamabad
+Rawalpindi|Rawalpindi
+Peshawar|Peshawar
+Quetta|Quetta
+Faisalabad|Faisalabad
+Multan|Multan`);
+const DESIGN=L(`Randomized trials|randomized;randomised;randomly assigned||Randomized Controlled Trial
+Cohort studies|cohort;longitudinal;follow-up study|Cohort Studies
+Cross-sectional surveys|cross-sectional;cross sectional|Cross-Sectional Studies
+Case-control studies|case-control;case control|Case-Control Studies
+Qualitative studies|qualitative;focus group;focus groups;in-depth interviews|Qualitative Research
+Mixed-methods studies|mixed methods;mixed-methods;mixed method
+Systematic reviews|systematic review;meta-analysis||Systematic Review;Meta-Analysis
+Scoping reviews|scoping review||Scoping Review
+Cost studies|cost-effectiveness;cost effectiveness;economic evaluation;cost-benefit|Cost-Benefit Analysis
+Implementation studies|implementation science;implementation study;implementation research;scale-up;scaling up|Implementation Science
+Quasi-experimental studies|quasi-experimental;interrupted time series;difference-in-differences;natural experiment
+Modelling studies|modelling study;modeling study;mathematical model;simulation model
+Case reports|case report;case series||Case Reports`);
+const PEOPLE=L(`Newborns|newborn;newborns;neonatal;neonates|Infant, Newborn
+Children under 5|under-five;under five;under-5;infants;preschool children;toddlers|Infant;Child, Preschool
+School-age children|school children;schoolchildren;school-age;children|Child
+Adolescents|adolescent;adolescents;youth;teenagers;young people|Adolescent
+University students|university students;college students;undergraduates;medical students
+Adults|adults|Adult
+Older adults|older adults;older people;elderly;geriatric|Aged
+Pregnant women|pregnant;pregnancy;antenatal;prenatal|Pregnancy
+New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
+Women|women;females|Women
+Men|men;males|Men
+Refugees and displaced people|refugees;refugee;internally displaced;asylum seekers|Refugees
+Migrants|migrants;immigrants|Transients and Migrants
+Rural communities|rural|Rural Population
+People in urban slums|slum;slums;informal settlement;informal settlements;urban poor|Poverty Areas
+Health workers|health workers;healthcare workers;nurses;physicians|Health Personnel
+Community health workers|community health workers;lady health workers|Community Health Workers
+Teachers|teachers;school staff|School Teachers
+People with disabilities|disability;disabilities;disabled|Persons with Disabilities
+Caregivers|caregivers;carers|Caregivers`);
+const MENTAL=L(`Depression|depression;depressive|Depression;Depressive Disorder
+Anxiety|anxiety|Anxiety;Anxiety Disorders
+Suicide and self-harm|suicide;suicidal;self-harm|Suicide;Self-Injurious Behavior
+Substance use|substance use;substance abuse;drug use;alcohol use|Substance-Related Disorders
+Trauma and PTSD|PTSD;post-traumatic stress;posttraumatic stress|Stress Disorders, Post-Traumatic
+Psychosis|psychosis;psychotic;schizophrenia|Psychotic Disorders
+Autism|autism;autistic|Autism Spectrum Disorder
+ADHD|ADHD;attention deficit|Attention Deficit Disorder with Hyperactivity
+Eating disorders|eating disorder;eating disorders;anorexia;bulimia|Feeding and Eating Disorders
+Stigma|stigma|Social Stigma
+Help-seeking|help-seeking;help seeking|Help-Seeking Behavior
+Stress and burnout|burnout;psychological stress|Burnout, Professional;Stress, Psychological`);
+const MATERNAL=L(`Preterm birth|preterm;premature birth|Premature Birth
+Stillbirth|stillbirth;stillbirths|Stillbirth
+Low birth weight|low birth weight;low birthweight|Infant, Low Birth Weight
+Pre-eclampsia|preeclampsia;pre-eclampsia;gestational hypertension|Pre-Eclampsia
+Gestational diabetes|gestational diabetes|Diabetes, Gestational
+Anaemia|anemia;anaemia|Anemia
+Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition|Malnutrition
+Maternal deaths|maternal mortality;maternal death;maternal deaths|Maternal Mortality
+Newborn deaths|neonatal mortality;infant mortality|Infant Mortality
+Family planning|family planning;contraception;contraceptive|Contraception
+Caesarean birth|cesarean;caesarean|Cesarean Section
+Breastfeeding|breastfeeding;breast feeding|Breast Feeding`);
+const DISEASE=L(`Diabetes|diabetes;diabetic|Diabetes Mellitus
+High blood pressure|hypertension;high blood pressure|Hypertension
+Heart disease|cardiovascular disease;heart disease;coronary|Cardiovascular Diseases
+Stroke|stroke|Stroke
+Cancer|cancer;neoplasm;tumour;tumor|Neoplasms
+Asthma|asthma|Asthma
+COPD|COPD;chronic obstructive pulmonary|Pulmonary Disease, Chronic Obstructive
+Obesity|obesity;overweight|Obesity
+Kidney disease|kidney disease;renal disease|Kidney Diseases
+Tuberculosis|tuberculosis|Tuberculosis
+HIV|HIV;AIDS|HIV Infections
+Malaria|malaria|Malaria
+Dengue|dengue|Dengue
+Hepatitis|hepatitis B;hepatitis C;viral hepatitis|Hepatitis, Viral, Human
+Polio|polio;poliomyelitis|Poliomyelitis
+Measles|measles|Measles
+COVID-19|COVID-19;SARS-CoV-2|COVID-19
+Diarrhoea|diarrhea;diarrhoea|Diarrhea
+Pneumonia|pneumonia;respiratory infection;respiratory infections|Pneumonia
+Antibiotic resistance|antimicrobial resistance;antibiotic resistance;drug-resistant|Drug Resistance, Microbial`);
+const ENVIRON=L(`Air pollution|air pollution;particulate matter;PM2.5;air quality|Air Pollution
+Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke|Air Pollution, Indoor
+Extreme heat|extreme heat;heatwave;heat wave;heatwaves;heat waves;high temperature;heat exposure|Extreme Heat
+Climate change|climate change;global warming|Climate Change
+Floods|flood;floods;flooding|Floods
+Unsafe water|drinking water;water quality;unsafe water|Drinking Water
+Sanitation and hygiene|sanitation;hygiene;handwashing|Sanitation;Hygiene
+Lead exposure|lead exposure;lead poisoning;blood lead|Lead Poisoning
+Pesticides|pesticide;pesticides|Pesticides
+Noise|noise exposure;traffic noise;environmental noise|Noise
+Green space|green space;green spaces;greenness;urban parks|Parks, Recreational
+Solid waste|solid waste;waste management;landfill|Waste Management
+Plastics|microplastics;microplastic;plastic pollution|Microplastics
+Tobacco|smoking;tobacco|Tobacco Use;Smoking`);
+const ACTION=L(`Vaccination|vaccination;immunization;immunisation;vaccine|Vaccination;Immunization Programs
+Digital health and apps|digital health;mHealth;mobile health;telemedicine;telehealth|Telemedicine
+School programmes|school-based;school based|School Health Services
+Community programmes|community-based;community based|Community Health Services
+Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;counselling;counseling|Psychotherapy
+Peer support|peer support;peer-led;lay health worker|Peer Group
+Health education|health education;health literacy;awareness campaign|Health Education
+Nutrition support|nutrition intervention;supplementation;food fortification|Dietary Supplements
+Physical activity|physical activity;exercise|Exercise
+Cash support|cash transfer;cash transfers;financial incentives
+Screening|screening|Mass Screening
+Policy and law|health policy;legislation;regulation|Health Policy
+Training health staff|capacity building;training programme;training program|Inservice Training
+Artificial intelligence|artificial intelligence;machine learning;deep learning|Artificial Intelligence`);
+const yr=(a,b)=>({l:a===b?String(a):`${a} to ${b}`,w:[],m:[],p:[],a:[],y:[a,b]});
+const NOW=new Date().getFullYear();
+const YEARS=[yr(1990,1999),yr(2000,2009),yr(2010,2014),yr(2015,2019),yr(2020,2022),yr(2023,NOW)];
+const by=(list,names)=>names.split(",").map(n=>list.find(x=>x.l===n.trim())).filter(Boolean);
+const GROUPS=[
+ {id:"places",name:"Places",one:"place",items:[...PAKISTAN,...COUNTRIES,...CITIES],hint:"Type to find any country",sets:[
+   ["South Asia",by(COUNTRIES,"Pakistan,India,Bangladesh,Nepal,Sri Lanka,Afghanistan")],["Pakistan's provinces",PAKISTAN],["Pakistan's cities",CITIES],
+   ["Southeast Asia",by(COUNTRIES,"Indonesia,Philippines,Vietnam,Thailand,Malaysia,Myanmar,Cambodia")],["Middle East",by(COUNTRIES,"Iran,Iraq,Saudi Arabia,Jordan,Lebanon,Yemen,Egypt,Turkey")],
+   ["Sub-Saharan Africa",by(COUNTRIES,"Nigeria,Ethiopia,Kenya,Uganda,Tanzania,Ghana,South Africa,Malawi")],["Latin America",by(COUNTRIES,"Brazil,Mexico,Colombia,Peru,Argentina,Chile")],
+   ["Large lower-income countries",by(COUNTRIES,"Pakistan,India,Bangladesh,Nigeria,Ethiopia,DR Congo,Indonesia,Kenya")]]},
+ {id:"design",name:"Study types",one:"study type",items:DESIGN,sets:[["Main study types",by(DESIGN,"Randomized trials,Cohort studies,Cross-sectional surveys,Qualitative studies,Systematic reviews,Cost studies,Implementation studies")],["All study types",DESIGN.slice(0,12)]]},
+ {id:"people",name:"People",one:"group of people",items:PEOPLE,sets:[["Life stages",by(PEOPLE,"Newborns,Children under 5,School-age children,Adolescents,Adults,Older adults,Pregnant women")],["Often left out",by(PEOPLE,"Refugees and displaced people,Migrants,Rural communities,People in urban slums,People with disabilities,Older adults")]]},
+ {id:"health",name:"Health problems",one:"health problem",items:[...DISEASE,...MENTAL,...MATERNAL],hint:"Type to find a condition",sets:[["Mental health",MENTAL.slice(0,8)],["Mothers and babies",MATERNAL.slice(0,8)],["Long-term illnesses",DISEASE.slice(0,8)],["Infections",DISEASE.slice(9,17)]]},
+ {id:"environment",name:"Environment",one:"exposure",items:ENVIRON,sets:[["Environmental risks",ENVIRON.slice(0,8)],["City living",by(ENVIRON,"Air pollution,Extreme heat,Noise,Green space,Solid waste,Unsafe water,Sanitation and hygiene")]]},
+ {id:"action",name:"Solutions",one:"solution",items:ACTION,sets:[["Common solutions",ACTION.slice(0,8)]]},
+ {id:"years",name:"Years",one:"time period",items:YEARS,sets:[["Since 2000",YEARS.slice(1)],["Each recent year",Array.from({length:8},(_,i)=>yr(NOW-7+i,NOW-7+i))]]}
 ];
-const AXES={
-  sasia:{label:"Countries · South Asia",text:`Pakistan = Pakistan[tiab] OR Pakistan[mh]
-India = India[tiab] OR India[mh]
-Bangladesh = Bangladesh[tiab] OR Bangladesh[mh]
-Nepal = Nepal[tiab] OR Nepal[mh]
-Sri Lanka = "Sri Lanka"[tiab] OR "Sri Lanka"[mh]
-Afghanistan = Afghanistan[tiab] OR Afghanistan[mh]`},
-  pkprov:{label:"Pakistan · provinces",text:`Punjab = Punjab[tiab] AND Pakistan[tiab]
-Sindh = (Sindh[tiab] OR Karachi[tiab] OR Hyderabad[tiab]) AND Pakistan[tiab]
-Khyber Pakhtunkhwa = "Khyber Pakhtunkhwa"[tiab] OR Peshawar[tiab]
-Balochistan = Balochistan[tiab] OR Baluchistan[tiab] OR Quetta[tiab]
-Gilgit-Baltistan = "Gilgit-Baltistan"[tiab] OR Gilgit[tiab]
-Islamabad = Islamabad[tiab] OR Rawalpindi[tiab]`},
-  lmic:{label:"Countries · high-burden LMICs",text:`Pakistan = Pakistan[tiab] OR Pakistan[mh]
-Nigeria = Nigeria[tiab] OR Nigeria[mh]
-Ethiopia = Ethiopia[tiab] OR Ethiopia[mh]
-DR Congo = "Democratic Republic of the Congo"[tiab] OR "Democratic Republic of the Congo"[mh]
-Bangladesh = Bangladesh[tiab] OR Bangladesh[mh]
-Indonesia = Indonesia[tiab] OR Indonesia[mh]
-Kenya = Kenya[tiab] OR Kenya[mh]
-Uganda = Uganda[tiab] OR Uganda[mh]`},
-  design:{label:"Study designs",text:`RCT = randomized controlled trial[pt]
-Cohort = cohort studies[mh]
-Cross-sectional = cross-sectional studies[mh]
-Qualitative = qualitative research[mh] OR qualitative[tiab]
-Systematic review = systematic review[pt]
-Economic evaluation = "cost-benefit analysis"[mh] OR "cost-effectiveness"[tiab]
-Implementation = "implementation science"[mh] OR "scale-up"[tiab]`},
-  pop:{label:"Populations",text:`Adolescents = adolescent[mh]
-Pregnant women = pregnancy[mh] OR pregnant[tiab]
-Under-5s = "child, preschool"[mh] OR infant[mh]
-Older adults = aged[mh]
-Refugees & displaced = refugees[mh] OR "internally displaced"[tiab]
-Rural = "rural population"[mh] OR rural[tiab]
-Urban poor = "poverty areas"[mh] OR slum[tiab]
-Health workers = "health personnel"[mh] OR "community health workers"[mh]`},
-  mhout:{label:"Outcomes · mental health",text:`Depression = depression[mh] OR depression[tiab]
-Anxiety = "anxiety disorders"[mh] OR anxiety[tiab]
-Suicide & self-harm = suicide[mh] OR "self-injurious behavior"[mh]
-Substance use = "substance-related disorders"[mh]
-PTSD = "stress disorders, post-traumatic"[mh]
-Psychosis = "psychotic disorders"[mh]
-Stigma = "social stigma"[mh] OR stigma[tiab]
-Help-seeking = "help-seeking behavior"[mh] OR "help-seeking"[tiab]`},
-  mchout:{label:"Outcomes · maternal & child",text:`Preterm birth = "premature birth"[mh] OR preterm[tiab]
-Stillbirth = stillbirth[mh]
-Low birth weight = "infant, low birth weight"[mh]
-Pre-eclampsia = "pre-eclampsia"[mh] OR "hypertension, pregnancy-induced"[mh]
-Gestational diabetes = "diabetes, gestational"[mh]
-Anaemia = anemia[mh] OR anaemia[tiab]
-Stunting = "growth disorders"[mh] OR stunting[tiab]`},
-  years:{label:"Time periods",text:`2000–09 = 2000:2009[dp]
-2010–14 = 2010:2014[dp]
-2015–19 = 2015:2019[dp]
-2020–22 = 2020:2022[dp]
-2023–26 = 2023:2026[dp]`},
-  custom:{label:"Custom…",text:""}
+const own=(l,w,m,a)=>({l,w,m:m||[],p:[],a:a||[]});
+const YOUTH=by(PEOPLE,"Adolescents")[0], PREG=by(PEOPLE,"Pregnant women")[0];
+const EXAMPLES=[
+ {t:"Youth mental health",c:[own("",["mental health","mental illness","depression","anxiety","psychological distress"],["Mental Health","Mental Disorders"]),YOUTH]},
+ {t:"Heat and pregnancy",c:[by(ENVIRON,"Extreme heat")[0],PREG]},
+ {t:"Air pollution and child health",c:[by(ENVIRON,"Air pollution")[0],own("",["children","child","infants","paediatric","pediatric"],["Child","Infant"])]},
+ {t:"Children who miss vaccines",c:[own("",["zero-dose","missed vaccination","incomplete vaccination","incomplete immunization","vaccination coverage","immunization coverage","vaccine hesitancy"],["Vaccination Coverage","Vaccination Hesitancy"]),own("",["children","child","infants"],["Child","Infant"])]},
+ {t:"Health in urban slums",c:[by(PEOPLE,"People in urban slums")[0]]},
+ {t:"Maternal nutrition",c:[own("",["nutrition","diet","dietary","malnutrition"],["Diet","Maternal Nutritional Physiological Phenomena"]),PREG]},
+ {t:"Climate change and health",c:[by(ENVIRON,"Climate change")[0],own("",["health","disease","mortality","morbidity"],["Public Health"])]},
+ {t:"Antibiotic resistance",c:[by(DISEASE,"Antibiotic resistance")[0]]}
+];
+
+/* ================= 2. One question, written in each database's own search language ================= */
+const clean=w=>String(w).replace(/["\\]/g," ").replace(/\s+/g," ").trim();
+const q2=ws=>ws.map(w=>`"${clean(w)}"`).join(" OR ");
+const noComma=ws=>ws.map(w=>clean(w).replace(/[,|:()]/g," ").replace(/\s+/g," ").trim());
+const LANG={ // words -> "any of these words is in the title or abstract"
+  pubmed:ws=>`(${ws.map(w=>`"${clean(w)}"[tiab]`).join(" OR ")})`,
+  epmc:ws=>`(${ws.map(w=>`TITLE_ABS:"${clean(w)}"`).join(" OR ")})`,
+  openalex:ws=>`(${q2(noComma(ws))})`,
+  doaj:ws=>`(bibjson.title:(${q2(ws)}) OR bibjson.abstract:(${q2(ws)}))`,
+  eric:ws=>`(title:(${q2(ws)}) OR description:(${q2(ws)}))`,
+  trials:ws=>`(${q2(ws)})`,
+  scopus:ws=>`TITLE-ABS-KEY(${q2(ws)})`, wos:ws=>`TS=(${q2(ws)})`,
+  embase:ws=>`(${ws.map(w=>`'${clean(w).replace(/'/g," ")}':ti,ab,kw`).join(" OR ")})`,
+  cochrane:ws=>`(${q2(ws)}):ti,ab,kw`, ebsco:ws=>`(TI (${q2(ws)}) OR AB (${q2(ws)}))`
 };
-
-const AXIS_NAME={sasia:"Countries",pkprov:"Provinces",lmic:"Countries",design:"Study designs",pop:"Populations",mhout:"Outcomes",mchout:"Outcomes",years:"Time periods"};
-
-/* Snapshot taken with PubMed on 5 Oct 2026 for the default configuration */
-const DEMO={
-  cfg:{topicId:"ymh",topic:TOPICS[0].q,humans:true,fromYear:"",rowId:"sasia",rowsText:AXES.sasia.text,colId:"design",colsText:AXES.design.text},
-  T:354975,R:[619,2282,419,351,232,354],C:[18375,65225,35801,10684,5571,1662,238],
-  O:[[32,66,220,49,6,6,4],[98,350,550,153,29,21,13],[8,34,202,36,5,2,0],[5,38,168,38,6,7,1],[4,36,68,13,4,2,0],[14,89,61,23,3,0,1]],
-  when:"2026-10-05",live:false,demo:true
+const YEARQ={
+  pubmed:(a,b)=>`${a}:${b}[dp]`, epmc:(a,b)=>`(PUB_YEAR:[${a} TO ${b}])`, doaj:(a,b)=>`bibjson.year:[${a} TO ${b}]`, eric:(a,b)=>`publicationdateyear:[${a} TO ${b}]`,
+  scopus:(a,b)=>`PUBYEAR > ${a-1} AND PUBYEAR < ${b+1}`, wos:(a,b)=>`PY=(${a}-${b})`, embase:(a,b)=>`[${a}-${b}]/py`
 };
-const LS="evidence-gap-radar-v1";
-
-/* ---------------- state ---------------- */
-let source="demo", cfg, run, mode="oe", sel=null, mcp=null, sampleFn=null, downloads=null, running=false, stopFlag=false;
-const paperCache=new Map();
-const countCache=new Map(); // counts from an unfinished run, so running again picks up where it stopped
-const unknownTerms=new Set();
-let ncbiKey="",oaKey="";try{ncbiKey=localStorage.getItem(LS+"-ncbikey")||"";oaKey=localStorage.getItem(LS+"-oakey")||"";}catch(e){}
-(function init(){
-  let saved=null; try{saved=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
-  let draft=null; try{draft=JSON.parse(localStorage.getItem(LS+"-draft")||"null");}catch(e){}
-  cfg=draft&&typeof draft.topic==="string"&&typeof draft.rowsText==="string"&&typeof draft.colsText==="string"?draft:saved&&saved.cfg?saved.cfg:JSON.parse(JSON.stringify(DEMO.cfg));
-  // a run that failed before counting anything is useless, so fall back to the example map
-  run=saved&&hasCounts(saved.run)?saved.run:JSON.parse(JSON.stringify(DEMO));
-})();
-function hasCounts(r){return !!(r&&r.cfg&&typeof r.T==="number"&&Array.isArray(r.O)&&r.O.flat().some(v=>typeof v==="number"));}
-function persist(){try{localStorage.setItem(LS,JSON.stringify({cfg,run}));}catch(e){}}
-
-/* ---------------- helpers ---------------- */
-const $=id=>document.getElementById(id);
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function fmt(n){return n==null?"–":Number(n).toLocaleString("en-US");}
-function fmtE(e){return e==null||!isFinite(e)?"–":e<10?e.toFixed(1):Math.round(e).toLocaleString("en-US");}
-function parseAxis(text){
-  return text.split(/\n/).map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{
-    const k=l.indexOf("=");
-    if(k>0){return {label:l.slice(0,k).trim(),q:l.slice(k+1).trim()};}
-    return {label:l,q:l};
-  }).filter(a=>a.q);
-}
-function baseQuery(c){
-  let q="("+c.topic.trim()+")";
-  if(c.humans)q+=" AND humans[mh]";
-  const y=parseInt(c.fromYear,10); if(isFinite(y)&&y>1900)q+=` AND ${y}:3000[dp]`;
-  return q;
-}
-function cellQuery(c,r,col){let q=baseQuery(c);if(r)q+=" AND ("+r.q+")";if(col)q+=" AND ("+col.q+")";return q;}
-function axesOf(c){return {rows:parseAxis(c.rowsText),cols:parseAxis(c.colsText)};}
-function expected(i,j){const R=run.R[i],C=run.C[j];if(R==null||C==null||!run.T)return null;return R*C/run.T;}
-function zOf(o,e){if(o==null||e==null||typeof o!=="number")return null;return (o-e)/Math.sqrt(Math.max(e,0.5));}
-/* A gap must be both statistically clear (z) and large enough to matter (share of expected). z alone flags tiny shortfalls in cells with thousands of papers. */
-const GAP_SHARE=0.75;
-function short(o,e){return o/e<=GAP_SHARE;}
-function isGap(o,e,z){return typeof o==="number"&&e!=null&&((o===0&&e>=1)||(z<=-2&&short(o,e)));}
-function cellClass(o,e,z){
-  if(typeof o!=="number"||e==null)return "";
-  if(o===0&&e>=1)return "gap blank";
-  if(isGap(o,e,z))return "gap";
-  return "";
-}
-
-/* ---------------- builder UI ---------------- */
-function fillSelect(sel,items,cur){sel.innerHTML=items.map(([v,l])=>`<option value="${v}"${v===cur?" selected":""}>${esc(l)}</option>`).join("");}
-function renderBuilder(){
-  fillSelect($("topicPreset"),TOPICS.map(t=>[t.id,t.label]),cfg.topicId);
-  const ax=Object.entries(AXES).map(([k,v])=>[k,v.label]);
-  fillSelect($("rowPreset"),ax,cfg.rowId); fillSelect($("colPreset"),ax,cfg.colId);
-  $("topic").value=cfg.topic; $("rows").value=cfg.rowsText; $("cols").value=cfg.colsText;
-  $("humans").checked=!!cfg.humans; $("fromYear").value=cfg.fromYear||"";
-  updateHint();
-}
-function updateHint(){
-  const {rows,cols}=axesOf(cfg);
-  const n=rows.length*cols.length+rows.length+cols.length+1;
-  $("runHint").textContent=`${rows.length} rows × ${cols.length} columns = ${n} PubMed searches. A run takes about ${Math.max(1,Math.round(n*0.7/60))} min.`
-    +([cfg.rowsText,cfg.colsText].some(t=>t.split(/\n/).filter(l=>l.trim()).length>12)?" Only the first 12 lines of each axis are used.":"");
-}
-$("topicPreset").addEventListener("change",e=>{const t=TOPICS.find(x=>x.id===e.target.value);cfg.topicId=t.id;if(t.q)cfg.topic=t.q;$("topic").value=cfg.topic;if(t.id==="custom")$("topic").focus();updateHint();});
-$("rowPreset").addEventListener("change",e=>{cfg.rowId=e.target.value;if(AXES[cfg.rowId].text)cfg.rowsText=AXES[cfg.rowId].text;$("rows").value=cfg.rowsText;updateHint();});
-$("colPreset").addEventListener("change",e=>{cfg.colId=e.target.value;if(AXES[cfg.colId].text)cfg.colsText=AXES[cfg.colId].text;$("cols").value=cfg.colsText;updateHint();});
-$("topic").addEventListener("input",e=>{cfg.topic=e.target.value;cfg.topicId="custom";$("topicPreset").value="custom";});
-$("rows").addEventListener("input",e=>{cfg.rowsText=e.target.value;cfg.rowId="custom";$("rowPreset").value="custom";updateHint();});
-$("cols").addEventListener("input",e=>{cfg.colsText=e.target.value;cfg.colId="custom";$("colPreset").value="custom";updateHint();});
-$("ncbiKey").value=ncbiKey;
-$("ncbiKey").addEventListener("change",e=>{ncbiKey=e.target.value.trim();try{localStorage.setItem(LS+"-ncbikey",ncbiKey);}catch(_){}});
-$("oaKey").value=oaKey;
-$("oaKey").addEventListener("change",e=>{oaKey=e.target.value.trim();try{localStorage.setItem(LS+"-oakey",oaKey);}catch(_){}if(live()&&!running)renderInspector();});
-$("humans").addEventListener("change",e=>{cfg.humans=e.target.checked;});
-$("fromYear").addEventListener("change",e=>{cfg.fromYear=e.target.value;});
-
-// keep edits to the topic, rows and columns if the page reloads before a run
-function saveDraft(){try{localStorage.setItem(LS+"-draft",JSON.stringify(cfg));}catch(e){}}
-["topicPreset","rowPreset","colPreset","topic","rows","cols","humans","fromYear"].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,saveDraft)));
-
-/* ---------------- matrix ---------------- */
-function colorFor(o,e,z){
-  if(typeof o!=="number")return "";
-  if(mode==="n"){
-    const max=Math.max(1,...run.O.flat().filter(v=>typeof v==="number"));
-    const t=o===0?0:Math.log10(o+1)/Math.log10(max+1);
-    const pct=Math.round(8+t*64);
-    return `background:color-mix(in oklab,var(--seq) ${pct}%,var(--surface));color:${pct>64?"var(--on-strong)":"var(--on-mid)"}`;
-  }
-  if(e==null)return "";
-  const r=Math.log2((o+0.5)/(e+0.5)); const k=Math.min(1,Math.abs(r)/3);
-  const v=r<0?"--under":"--over";
-  const pct=Math.round(6+k*62);
-  return `background:color-mix(in oklab,var(${v}) ${pct}%,var(--surface));color:${pct>64?"var(--on-strong)":"var(--on-mid)"}`;
-}
-function renderMatrix(){
-  const {rows,cols}=run.axes;
-  let h=`<thead><tr><th class="corner" scope="col">${esc(run.rowLabel||"Rows")} ↓ · ${esc(run.colLabel||"Columns")} →<small>topic total ${fmt(run.T)}</small></th>`;
-  cols.forEach((c,j)=>{h+=`<th scope="col">${esc(c.label)}<small>${fmt(run.C[j])}</small></th>`;});
-  h+="</tr></thead><tbody>";
-  rows.forEach((r,i)=>{
-    h+=`<tr><th scope="row">${esc(r.label)}<small>${fmt(run.R[i])}</small></th>`;
-    cols.forEach((c,j)=>{
-      const o=run.O[i]?run.O[i][j]:null, e=expected(i,j), z=zOf(o,e);
-      const pend=o==null&&running, err=o&&typeof o==="object";
-      const cls=["cell",cellClass(o,e,z),pend?"pending":"",err?"err":""].join(" ");
-      const pressed=sel&&sel.i===i&&sel.j===j;
-      const lab=`${r.label} × ${c.label}: ${typeof o==="number"?o+(o===1?" paper":" papers"):"no count yet"}${e!=null?", about "+fmtE(e)+" expected":""}`;
-      h+=`<td><button type="button" class="${cls}" data-i="${i}" data-j="${j}" aria-pressed="${pressed}" aria-label="${esc(lab)}" style="${colorFor(o,e,z)}">
-        <b>${err?"error":typeof o==="number"?fmt(o):"·"}</b><small>${typeof o==="number"&&e!=null?(mode==="oe"?"exp "+fmtE(e):"z "+(z>=0?"+":"")+z.toFixed(1)):""}</small></button></td>`;
-    });
-    h+="</tr>";
-  });
-  h+="</tbody>";
-  $("mx").innerHTML=h;
-  $("legend").innerHTML=mode==="oe"
-    ? `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--under) 68%,var(--surface)),var(--surface),color-mix(in oklab,var(--over) 68%,var(--surface)))"></span></span><span>fewer than expected · as expected · more than expected</span><span><span class="sw gapsw"></span>gap (z ≤ −2 and at most 75% of expected, or zero papers when ≥1 expected)</span>`
-    : `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--seq) 8%,var(--surface)),color-mix(in oklab,var(--seq) 80%,var(--surface)))"></span></span><span>few papers → many papers (log scale)</span><span><span class="sw gapsw"></span>gap</span>`;
-  const when=run.when?new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-  $("snapshot").textContent=run.demo?`Example map: a saved PubMed snapshot from ${when}. Press “Map the gaps” to run your own live.`:running?"Searching PubMed…":`Live PubMed counts from ${when}${run.partial?" (unfinished, some cells missing)":""}.`;
-}
-$("mx").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;sel={i:+b.dataset.i,j:+b.dataset.j};renderMatrix();renderInspector();
-  if(window.matchMedia("(max-width:980px)").matches)$("inspector").scrollIntoView({behavior:"smooth",block:"start"});});
-$("modeOE").addEventListener("click",()=>{mode="oe";$("modeOE").setAttribute("aria-pressed","true");$("modeN").setAttribute("aria-pressed","false");renderMatrix();});
-$("modeN").addEventListener("click",()=>{mode="n";$("modeN").setAttribute("aria-pressed","true");$("modeOE").setAttribute("aria-pressed","false");renderMatrix();});
-
-/* ---------------- gaps list ---------------- */
-function allCells(){
-  const out=[];const {rows,cols}=run.axes;
-  rows.forEach((r,i)=>cols.forEach((c,j)=>{const o=run.O[i]?run.O[i][j]:null;if(typeof o!=="number")return;const e=expected(i,j);if(e==null)return;out.push({i,j,r,c,o,e,z:zOf(o,e)});}));
-  return out;
-}
-function renderGaps(){
-  const cells=allCells();
-  const gaps=cells.filter(x=>(x.z<=-1.5&&x.e>=2&&short(x.o,x.e))||(x.o===0&&x.e>=1)).sort((a,b)=>a.z-b.z).slice(0,7);
-  $("gaps").innerHTML=gaps.length?gaps.map(g=>`<li><button type="button" data-i="${g.i}" data-j="${g.j}">
-      <span class="t">${esc(g.r.label)} × ${esc(g.c.label)}</span>
-      <span class="z num">${g.z.toFixed(1)}</span>
-      <span class="s num">${fmt(g.o)} paper${g.o===1?"":"s"} · about ${fmtE(g.e)} expected · ${g.o===0?"none found":Math.round(g.o/g.e*100)+"% of expected"}</span></button></li>`).join("")
-    : `<li class="muted" style="font-size:.86rem">${cells.length?"No cell is clearly below its expected count. Try narrower rows or a different column axis.":"Run a map to find gaps."}</li>`;
-  // axis-level insight: which column is under-used across most rows
-  const {rows,cols}=run.axes; const lines=[];
-  if(cells.length&&rows.length>1){
-    cols.forEach((c,j)=>{
-      const col=cells.filter(x=>x.j===j);const under=col.filter(x=>isGap(x.o,x.e,x.z)).length;const over=col.filter(x=>x.z>=2).length;
-      if(under>=Math.max(2,Math.ceil(rows.length/2)))lines.push(`<b>${esc(c.label)}</b> falls short in ${under} of ${rows.length} ${esc((run.rowLabel||"rows").toLowerCase())}.`);
-      else if(over>=Math.max(2,Math.ceil(rows.length*0.66)))lines.push(`<b>${esc(c.label)}</b> is over-represented in ${over} of ${rows.length}, so the field leans on it.`);
-    });
-  }
-  $("insight").innerHTML=lines.length?`<h3>Patterns across the map</h3><ul>${lines.map(l=>`<li>${l}</li>`).join("")}</ul>`:"";
-}
-$("gaps").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;sel={i:+b.dataset.i,j:+b.dataset.j};renderMatrix();renderInspector();$("inspector").scrollIntoView({behavior:"smooth",block:"nearest"});});
-
-/* ---------------- inspector ---------------- */
-function plainTopic(t){
-  return t.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").replace(/\(\s+/g,"(").replace(/\s+\)/g,")").trim();
-}
-function topicName(){const t=TOPICS.find(x=>x.id===run.cfg.topicId);return t&&t.q?t.label:plainTopic(run.cfg.topic).replace(/[()"]/g,"").replace(/\b(AND|OR|NOT)\b/g," ").replace(/\s+/g," ").slice(0,90);}
-/* An axis made only of publication dates (e.g. 2015:2019[dp]) is a year range, not a search word. */
-function yearsOf(ax){const m=/^\(?\s*(\d{4})\s*(?::\s*(\d{4}))?\s*\[(?:dp|pdat|date - publication)\]\s*\)?$/i.exec(ax.q);return m?[+m[1],+(m[2]||m[1])]:null;}
-function yearRange(r,c){
-  const y=parseInt(run.cfg.fromYear,10); let lo=isFinite(y)&&y>1900?y:null, hi=null;
-  [r,c].forEach(ax=>{const p=yearsOf(ax);if(!p)return;lo=lo==null?p[0]:Math.max(lo,p[0]);hi=hi==null?p[1]:Math.min(hi,p[1]);});
-  return {lo,hi:hi!=null&&hi>2100?null:hi};
-}
-function scholarLink(r,c){
-  // quote plain names ("Sri Lanka"), leave labels such as "Suicide & self-harm" as loose words
-  const word=ax=>yearsOf(ax)?"":/^[A-Za-z][A-Za-z-]*( [A-Za-z][A-Za-z-]*)*$/.test(ax.label)?`"${ax.label}"`:ax.label.replace(/[&"]/g," ");
-  const lead=[word(r),yearsOf(c)?"":c.label.replace(/[&"]/g," ")].filter(Boolean).join(" ").replace(/\s+/g," ");
-  let q=`${lead} ${plainTopic(run.cfg.topic)}`.trim();
-  if(q.length>250)q=`${lead} ${topicName()}`.trim().slice(0,250); // Scholar cuts off longer searches
-  const {lo,hi}=yearRange(r,c);
-  return "https://scholar.google.com/scholar?q="+encodeURIComponent(q)+(lo?"&as_ylo="+lo:"")+(hi?"&as_yhi="+hi:"");
-}
-/* Words that show a title or abstract is about a row or column. Presets whose PubMed term is indexing jargon get a plain list here; everything else is read from its own query. */
-const SYN={"rct":["randomi","trial"],"cohort":["cohort","longitudinal","prospective"],"cross-sectional":["cross-sectional","cross sectional","survey"],"qualitative":["qualitative","interview","focus group"],"systematic review":["systematic review","meta-analys"],"economic evaluation":["cost","economic"],"implementation":["implementation","scale-up","scale up"],
-  "adolescents":["adolescen","youth","teen","young people"],"under-5s":["under-five","under five","under-5","under 5","infant","newborn","neonat","toddler","preschool","pre-school"],"older adults":["older adult","older people","older person","elderly","ageing","aging","geriatric"],"refugees & displaced":["refugee","displaced","asylum"],"urban poor":["slum","informal settlement","urban poor","poverty"],"health workers":["health worker","health care worker","healthcare worker","health personnel","health professional","nurses","physicians"],
-  "suicide & self-harm":["suicid","self-harm","self harm","self-injur"],"substance use":["substance use","substance abuse","substance misuse","drug use","drug abuse","addict","alcohol","tobacco","smoking"],"ptsd":["ptsd","post-traumatic","posttraumatic","post traumatic"],"psychosis":["psychosis","psychotic","schizophreni"],"help-seeking":["help-seeking","help seeking","seeking help","seek help"],
-  "preterm birth":["preterm","premature birth","prematurity"],"low birth weight":["low birth weight","low birthweight","low-birth-weight","lbw"],"pre-eclampsia":["eclampsia","gestational hypertension","hypertensive disorder"],"gestational diabetes":["gestational diabetes"],"anaemia":["anaemi","anemi"],"stunting":["stunt","growth disorder","linear growth"],"dr congo":["democratic republic of the congo","democratic republic of congo","dr congo","drc"]};
-/* Everyday words for MeSH headings, since titles and abstracts rarely use the heading itself. */
-const MESH={"adolescent":["adolescen","youth","teen","young people"],"pregnancy":["pregnan","antenatal","prenatal","maternal"],"child":["child","paediatric","pediatric"],"infant":["infant","newborn","neonat","baby","babies","toddler"],"mental disorders":["mental disorder","mental illness","mental health","psychiatric","depressi","anxiety","psychosis"],"poverty areas":["slum","informal settlement","urban poor"],"urban population":["urban","city","cities"],"diet":["diet","nutrition"],"hot temperature":["heat","high temperature","hot weather"],"extreme heat":["extreme heat","heatwave","heat wave"],"vaccination coverage":["vaccination coverage","vaccine coverage","immunization coverage","immunisation coverage"],"immunization programs":["immunization program","immunisation program","vaccination program"],"maternal nutritional physiological phenomena":["maternal nutrition","maternal diet"]};
-function hasTerm(txt,t){return new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(txt);}
-/* Reads the axis's own PubMed query (AND / OR / NOT, brackets, left to right like PubMed) against a title + abstract. */
-function queryMatches(q,txt,year){
-  const tok=q.match(/\(|\)|"[^"]*"(?:\[[^\]]*\])?|\[[^\]]*\]|[^\s()"\[]+/g)||[]; let i=0;
-  const leaf=()=>{
-    let words=[],tag="";
-    while(i<tok.length&&!/^(\(|\)|AND|OR|NOT)$/.test(tok[i])){const m=/^(.*?)(?:\[([^\]]*)\])?$/.exec(tok[i++]);if(m[1])words.push(m[1].replace(/"/g,""));if(m[2]){tag=m[2].toLowerCase();break;}}
-    const t=words.join(" ").toLowerCase().trim(); if(!t)return true;
-    if(tag==="dp"||tag==="pdat"){const [a,b]=t.split(":").map(x=>parseInt(x,10));return !year||(year>=a&&year<=(b||a));}
-    if(/^(mh|mesh)/.test(tag)&&MESH[t])return MESH[t].some(f=>hasTerm(txt,f));
-    const k=t.indexOf(", "), forms=k>0?[t,t.slice(k+2)+" "+t.slice(0,k)]:[t];
-    return forms.some(f=>hasTerm(txt,f.length>4?f.replace(/ies$/,"").replace(/s$/,""):f));
-  };
+/* Hand-written PubMed searches (advanced option) are read into a tree so other databases can run them too. */
+function parsePubmed(s){
+  const tok=s.match(/\(|\)|"[^"]*"(?:\[[^\]]*\])?|\[[^\]]*\]|[^\s()"\[]+/g)||[]; let i=0;
+  const leaf=()=>{let ws=[],tag="tiab";while(i<tok.length&&!/^(\(|\)|AND|OR|NOT)$/.test(tok[i])){const m=/^(.*?)(?:\[([^\]]*)\])?$/.exec(tok[i++]);if(m[1])ws.push(m[1].replace(/"/g,""));if(m[2]!=null){tag=m[2].toLowerCase();break;}}return {w:ws.join(" ").trim(),tag};};
   const atom=()=>{if(tok[i]==="("){i++;const v=expr();if(tok[i]===")")i++;return v;}return leaf();};
-  const expr=()=>{
-    let v=atom();
-    while(i<tok.length&&tok[i]!==")"){let op="AND";if(/^(AND|OR|NOT)$/.test(tok[i]))op=tok[i++];if(i>=tok.length)break;const start=i,w=atom();if(i===start)i++;v=op==="OR"?v||w:op==="NOT"?v&&!w:v&&w;}
-    return v;
-  };
+  const expr=()=>{let v=atom();while(i<tok.length&&tok[i]!==")"){let op="AND";if(/^(AND|OR|NOT)$/.test(tok[i]))op=tok[i++];if(i>=tok.length)break;const at=i,w=atom();if(i===at){i++;continue;}v={op,a:v,b:w};}return v;};
   return expr();
 }
-function mentions(ax,txt,year){const syn=SYN[ax.label.toLowerCase()];return syn?syn.some(t=>hasTerm(txt,t)):queryMatches(ax.q,txt,year);}
-/* Find PubMed IDs for papers that came with only a DOI. Paperguide never gives one, and OpenAlex can lag on new papers. */
-async function findPmids(items){
-  const need=items.filter(x=>!x.pmid&&/^10\.\S+$/.test(x.doi||"")&&!/"/.test(x.doi)); if(!need.length)return;
-  const q=need.map(x=>`"${x.doi}"[doi]`).join(" OR ");
-  let found=[]; // [pmid, doi]
-  if(source==="ncbi"){
-    const s=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:need.length}), ids=(s.esearchresult&&s.esearchresult.idlist)||[];
-    if(ids.length){const m=await ncbi("esummary.fcgi",{db:"pubmed",id:ids.join(",")}), res=m.result||{};
-      found=ids.map(id=>[id,((((res[id]||{}).articleids)||[]).find(a=>a.idtype==="doi")||{}).value]);}
-  }else{
-    const s=await pm("search_articles",{query:q,max_results:need.length}), ids=(s&&s.pmids)||[];
-    if(ids.length){const m=await pm("get_article_metadata",{pmids:ids});
-      found=((m&&m.articles)||[]).map(a=>[a.identifiers&&a.identifiers.pmid,(a.identifiers&&a.identifiers.doi)||a.doi]);}
-  }
-  const byDoi=new Map(found.filter(f=>f[0]&&f[1]).map(f=>[String(f[1]).toLowerCase(),String(f[0])]));
-  need.forEach(x=>{x.pmid=byDoi.get(x.doi.toLowerCase())||"";});
-}
-/* Which of these PubMed IDs does the cell's own search already count? */
-async function alreadyCounted(q,pmids){
-  if(!pmids.length)return new Set();
-  const qq=`(${q}) AND (${pmids.map(p=>p+"[uid]").join(" OR ")})`;
-  if(source==="ncbi"){const j=await ncbi("esearch.fcgi",{db:"pubmed",term:qq,retmax:pmids.length});return new Set(((j.esearchresult&&j.esearchresult.idlist)||[]).map(String));}
-  const p=await pm("search_articles",{query:qq,max_results:pmids.length});return new Set(((p&&p.pmids)||[]).map(String));
-}
-const pgCache=new Map();
-async function loadPaperguide(r,c,q){
-  const target=$("pg"); if(!target)return;
-  const query=[yearsOf(c)?"":c.label,yearsOf(r)?"":r.label,topicName()].filter(Boolean).join(" ").replace(/[&"]/g," ").replace(/\s+/g," ").slice(0,480);
-  const {lo,hi}=yearRange(r,c), stale=()=>!target.isConnected||($("qbox")&&$("qbox").textContent!==q);
-  try{
-    const bn=beyondName(), key=[bn,query,lo,hi,q].join("|");
-    let scored=pgCache.get(key);
-    if(!scored){
-      const res=await beyondSearch(query,lo,hi);
-      scored=res.map(x=>{const txt=((x.title||"")+" "+(x.abstract||"")).toLowerCase(), yr=parseInt(x.publication_date,10)||null;
-        const pmid=String(x.pmid||"").replace(/\D/g,"");
-        return {...x,pmid,on:queryMatches(run.cfg.topic,txt,yr)&&mentions(r,txt,yr)&&mentions(c,txt,yr)};});
-      const on=scored.filter(x=>x.on);
-      let counted;
-      try{await findPmids(on);counted=await alreadyCounted(q,on.map(x=>x.pmid).filter(Boolean));}catch(e){throw {code:"pm_check"};}
-      on.forEach(x=>{x.where=x.pmid?(counted.has(x.pmid)?"counted":"missed"):"outside";});
-      pgCache.set(key,scored);
-    }
-    if(stale())return;
-    let pmDois=[];try{pmDois=JSON.parse(($("papers")&&$("papers").dataset.dois)||"[]");}catch(_){}
-    scored.forEach(x=>{if(x.on&&x.where==="outside"&&x.doi&&pmDois.includes(x.doi.toLowerCase()))x.where="counted";});
-    const on=scored.filter(x=>x.on), num=w=>on.filter(x=>x.where===w).length;
-    const counted=num("counted"),missed=num("missed"),outside=num("outside"), rl=esc(r.label), cl=esc(c.label);
-    const parts=[];
-    if(counted)parts.push(`${counted} ${counted===1?"is":"are"} already counted in this cell`);
-    if(missed)parts.push(`<b>${missed}</b> ${missed===1?"is":"are"} in PubMed but not caught by this search string`);
-    if(outside)parts.push(`<b>${outside}</b> ${outside===1?"isn't":"aren't"} in PubMed`);
-    const extra=missed+outside;
-    const verdict=!scored.length?`${bn} returned no matches for this cell.`
-      :!on.length?`None of ${bn}'s top ${scored.length} matches clearly fit your topic, ${rl} and ${cl}. That fits with a gap, but check Google Scholar too.`
-      :`${on.length} of ${bn}'s top ${scored.length} matches fit your topic, ${rl} and ${cl}: ${parts.join(", ")}. ${extra>=3?"The gap may be smaller than the count suggests.":extra?"That's too few to change the picture much.":"Nothing new turned up beyond the PubMed count."}`;
-    const TAG={counted:'<span class="tag dup">already counted</span>',missed:'<span class="tag new">in PubMed, missed by this search</span>',outside:`<span class="tag new">not in PubMed</span>`};
-    const rank={outside:0,missed:1,counted:2};
-    const show=on.slice().sort((a,b)=>rank[a.where]-rank[b.where]).concat(scored.filter(x=>!x.on)).slice(0,6);
-    target.innerHTML=`<p class="pg-sum">${verdict}</p>`+(show.length?`<ul class="papers">${show.map(x=>`<li>${esc(x.title)}${x.on?" "+TAG[x.where]:""}
-      <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc(String(x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:/^https:\/\//.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`:"no link"}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">${bn} ranks by relevance, so this is a spot check of its top ${scored.length} matches, not a second count.</p>`;
-  }catch(err){
-    const code=err&&err.code; let m;
-    if(code==="server_not_connected"||code==="selection_required")m="Paperguide isn't connected for you. Add it in Settings → Connectors.";
-    else if(code==="needs_reauth")m="Reconnect Paperguide in Settings → Connectors.";
-    else if(code==="not_in_manifest")m="Paperguide isn't allowed on this page. Allow it from the page's Permissions menu.";
-    else if(code==="oa_limit")m="OpenAlex's free daily allowance for this network is used up. Paste a free OpenAlex key under API keys, or try again tomorrow. PubMed counts aren't affected.";
-    else if(code==="pm_check")m="PubMed didn't answer while checking which of these papers are already counted. Pick the cell again to retry.";
-    else if(code==="oa_key")m="OpenAlex didn't accept the key under API keys. Check it, or clear the box to go without one.";
-    else m=beyondName()+" didn't answer"+(err&&err.message?": "+err.message:".")+" Pick the cell again to retry.";
-    if(!stale())target.innerHTML=`<p class="muted" style="font-size:.86rem">${esc(m)}</p>`;
-  }
-}
-function pubmedLink(q){return "https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(q);}
-function renderInspector(){
-  const box=$("inspector");
-  if(!sel){
-    const g=allCells().sort((a,b)=>a.z-b.z)[0]; if(g)sel={i:g.i,j:g.j};
-  }
-  if(!sel||!run.axes.rows[sel.i]||!run.axes.cols[sel.j]){box.innerHTML='<h2>Cell inspector</h2><p class="muted">Pick a cell in the matrix.</p>';return;}
-  const r=run.axes.rows[sel.i],c=run.axes.cols[sel.j],o=run.O[sel.i]?run.O[sel.i][sel.j]:null,e=expected(sel.i,sel.j),z=zOf(o,e);
-  const q=cellQuery(run.cfg,r,c);
-  let verdict="",vcls="";
-  if(typeof o!=="number"){verdict="No count yet for this cell.";}
-  else if(o===0&&e<1){verdict=`No papers, but an even spread would predict fewer than one here too. That's too small to call a gap. Widen the row or column first.`;}
-  else if(isGap(o,e,z)){vcls="under";verdict=`<b>Under-studied.</b> ${fmt(o)} paper${o===1?"":"s"} where about ${fmtE(e)} would be expected if ${esc(c.label.toLowerCase())} made up the same share of ${esc(r.label)}'s research as it does across the topic worldwide.`;}
-  else if(z>=2){vcls="over";verdict=`<b>Well covered.</b> ${fmt(o)} papers against about ${fmtE(e)} expected. The field leans on this combination, so a new study here needs a sharper angle.`;}
-  else if(z<=-2){verdict=`<b>Slightly below expected.</b> ${fmt(o)} papers against about ${fmtE(e)}, or ${Math.round(o/e*100)}%. The z-score looks large only because this cell holds many papers, so it isn't flagged as a gap.`;}
-  else {verdict=`<b>About as expected.</b> ${fmt(o)} papers against about ${fmtE(e)}. No strong signal either way.`;}
-  box.innerHTML=`
-    <div><p class="label">Cell inspector</p><h2 style="text-transform:none;font-size:1.35rem;letter-spacing:0">${esc(r.label)} × ${esc(c.label)}</h2></div>
-    <div class="stats">
-      <div class="stat"><span class="label">Found</span><b class="num">${typeof o==="number"?fmt(o):"–"}</b></div>
-      <div class="stat"><span class="label">Expected</span><b class="num">${fmtE(e)}</b></div>
-      <div class="stat"><span class="label">Ratio</span><b class="num">${typeof o==="number"&&e?((o/e).toFixed(2)+"×"):"–"}</b></div>
-      <div class="stat"><span class="label">Gap z</span><b class="num" style="color:${isGap(o,e,z)?"var(--under)":z!=null&&z>=2?"var(--over)":"inherit"}">${z!=null?(z>=0?"+":"")+z.toFixed(1):"–"}</b></div>
-    </div>
-    <p class="verdict ${vcls}">${verdict}</p>
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="label">Search string</span>
-        <span style="display:flex;gap:10px;align-items:center"><span class="toast" id="qToast" hidden>Copied</span><button class="btn link" id="copyQ" type="button">Copy</button><a class="btn link" href="${pubmedLink(q)}" target="_blank" rel="noopener">Open in PubMed ↗</a></span></div>
-      <div class="qbox" id="qbox">${esc(q)}</div>
-    </div>
-    <div>
-      <span class="label">Most relevant papers</span>
-      <div id="papers"><p class="muted" style="font-size:.86rem;margin-top:6px">${typeof o==="number"&&o===0?"No papers to list.":live()?"Loading from PubMed…":"Run the radar live to list papers here, or open the search in PubMed."}</p></div>
-    </div>
-    <div class="beyond">
-      <span class="label">Beyond PubMed: is the gap real?</span>
-      <div id="pg"><p class="muted" style="font-size:.86rem">${live()?(source==="connector"?"Checking Paperguide's 200M-paper index…":"Checking OpenAlex's 250M-work index…"):"Run the radar live to check this gap outside PubMed."}</p></div>
-      <div class="scholar"><span><b>Google Scholar</b> <span class="muted">· opens in a new tab with this cell's search</span></span>
-        <a class="btn small" href="${scholarLink(r,c)}" target="_blank" rel="noopener">Search Google Scholar ↗</a></div>
-    </div>
-    <div id="rqWrap" ${sampleFn&&typeof o==="number"?"":"hidden"}>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="label">Turn this gap into a study</span>
-        <span style="display:flex;gap:8px"><button class="btn small" id="rqBtn" type="button">Draft a research question</button><button class="btn small" id="rqStop" type="button" hidden>Stop</button></span>
-      </div>
-      <div id="rqOut" style="margin-top:8px"></div>
-    </div>`;
-  $("copyQ").addEventListener("click",()=>copy(q,$("qToast"),$("qbox")));
-  if(live()&&typeof o==="number"&&o>0)loadPapers(q).then(()=>loadPaperguide(r,c,q));
-  else if(live()&&typeof o==="number")loadPaperguide(r,c,q);
-  const rqBtn=$("rqBtn"); if(rqBtn)rqBtn.addEventListener("click",()=>draftRQ(r,c,o,e,z,q));
-}
-function copy(text,toast,fallbackEl){
-  const ok=()=>{if(toast){toast.hidden=false;setTimeout(()=>toast.hidden=true,1600);}};
-  try{navigator.clipboard.writeText(text).then(ok,()=>selectEl(fallbackEl));}catch(e){selectEl(fallbackEl);}
-}
-function selectEl(el){if(!el)return;const rg=document.createRange();rg.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(rg);}
-
-/* ---------------- PubMed calls ---------------- */
-function payloadOf(res){let p=res&&res.payload!==undefined?res.payload:res;if(typeof p==="string"){try{p=JSON.parse(p);}catch(e){}}return p;}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function pm(tool,input){
-  let lastErr;
-  for(let attempt=0;attempt<5;attempt++){
-    try{
-      const res=await mcp.callTool("PubMed",tool,input,{cache:{staleTime:300000,gcTime:86400000,refresh:attempt>0}});
-      const p=payloadOf(res);
-      if(p&&p.code==="RATE_LIMIT_EXCEEDED"){const ra=(p.details&&p.details.retryAfter)||2;await sleep(ra*1000+400*attempt+Math.random()*500);continue;}
-      return p;
-    }catch(err){
-      lastErr=err;
-      if(err&&err.retryable&&attempt<1){await sleep((err.retryAfterMs||1500)+Math.random()*800);continue;}
-      throw err;
-    }
-  }
-  throw lastErr||{code:"rate_limited",message:"PubMed kept asking us to slow down."};
-}
-function errCopy(err){
-  const code=err&&err.code;
-  switch(code){
-    case "needs_reauth":return "PubMed needs to be reconnected. Reconnect it in Settings → Connectors, then run again.";
-    case "server_not_connected":case "selection_required":return "PubMed isn't connected for you. Add the PubMed connector in Settings → Connectors, then run again.";
-    case "not_in_manifest":return "PubMed isn't allowed on this page. Allow it from the page's Permissions menu.";
-    case "blocked_by_policy":case "approval_required":return "Your organization's settings block PubMed searches from this page.";
-    case "server_unavailable":return "PubMed didn't answer in time. Wait a minute and run again; finished cells are kept.";
-    case "tool_error":return "PubMed rejected a search: "+(err.message||"check the query syntax in that row or column.");
-    case "rate_limited":return "PubMed asked us to slow down. Wait a minute and run again; finished cells are kept.";
-    case "network":return "Couldn't reach the search service. Check your internet connection and run again; finished cells are kept.";
-    case "not_granted":case "capability_disabled":case "capability_removed":return "Live PubMed searches aren't available in this view. Open the page itself to run your own map.";
-    default:return "A PubMed search failed"+(err&&err.message?": "+err.message:".");
-  }
-}
-/* ---- direct sources for the standalone (GitHub Pages) build ---- */
-let lastReq=0;
-async function throttle(){const gap=ncbiKey?110:380;const now=Date.now();const wait=Math.max(0,lastReq+gap-now);lastReq=now+wait;if(wait)await sleep(wait);}
-function timeoutSignal(ms){try{return AbortSignal.timeout(ms);}catch(e){return undefined;}}
-async function ncbi(path,params){
-  const u=new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"+path);
-  Object.entries(Object.assign({},params,{tool:"evidence-gap-radar",retmode:"json"})).forEach(([k,v])=>u.searchParams.set(k,v));
-  if(ncbiKey)u.searchParams.set("api_key",ncbiKey);
-  for(let a=0;a<5;a++){
-    await throttle();
-    let r;
-    try{r=await fetch(u.toString(),{signal:timeoutSignal(20000)});}
-    catch(e){if(a<3){await sleep(1200*(a+1));continue;}throw {code:"network",message:"Couldn't reach NCBI."};}
-    if(r.status===429||r.status>=500){await sleep(1000*(a+1)+Math.random()*400);continue;}
-    if(!r.ok)throw {code:"tool_error",message:"NCBI returned HTTP "+r.status};
-    const j=await r.json();
-    const er=j.error||(j.esearchresult&&j.esearchresult.ERROR);
-    if(er){if(/rate limit/i.test(er)){await sleep(1200*(a+1));continue;}throw {code:"tool_error",message:er};}
-    return j;
-  }
-  throw {code:"rate_limited"};
-}
-async function ncbiCount(q){const j=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:0});
-  const er=j.esearchresult||{}, el=er.errorlist||{}, wl=er.warninglist||{};
-  [].concat(el.phrasesnotfound||[],el.fieldsnotfound||[],wl.quotedphrasesnotfound||[]).forEach(t=>unknownTerms.add(t));
-  const n=parseInt(j.esearchresult&&j.esearchresult.count,10);if(!isFinite(n))throw {code:"tool_error",message:"unexpected reply from NCBI"};return n;}
-async function ncbiPapers(q){
-  const s=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:5,sort:"relevance"});
-  const ids=(s.esearchresult&&s.esearchresult.idlist)||[]; if(!ids.length)return [];
-  const m=await ncbi("esummary.fcgi",{db:"pubmed",id:ids.join(",")});
-  const res=m.result||{};
-  return (res.uids||ids).map(id=>res[id]).filter(Boolean).map(a=>({pmid:a.uid,title:a.title,journal:a.source,year:(a.pubdate||"").slice(0,4),
-    first:(a.sortfirstauthor||"").split(" ")[0],doi:((a.articleids||[]).find(x=>x.idtype==="doi")||{}).value||""}));
-}
-// OpenAlex stores abstracts as word -> positions, so put the words back in order or phrases never match
-function abstractText(ix){if(!ix)return "";const out=[];Object.entries(ix).forEach(([w,ps])=>ps.forEach(p=>{out[p]=w;}));return out.join(" ");}
-async function openAlex(query,lo,hi){
-  const u=new URL("https://api.openalex.org/works");
-  u.searchParams.set("search",query);u.searchParams.set("per-page","20");
-  u.searchParams.set("select","id,ids,display_name,doi,publication_year,cited_by_count,primary_location,authorships,abstract_inverted_index");
-  if(lo||hi)u.searchParams.set("filter",`publication_year:${lo||""}-${hi||""}`);
-  if(oaKey)u.searchParams.set("api_key",oaKey);
-  let r;try{r=await fetch(u.toString(),{signal:timeoutSignal(20000)});}catch(e){throw {code:"network",message:"Couldn't reach OpenAlex."};}
-  if(r.status===429)throw {code:"oa_limit"};
-  if(oaKey&&(r.status===401||r.status===403))throw {code:"oa_key"};
-  if(!r.ok)throw {code:"tool_error",message:"OpenAlex returned HTTP "+r.status};
-  const j=await r.json();
-  return (j.results||[]).map(w=>({title:w.display_name,abstract:abstractText(w.abstract_inverted_index),pmid:w.ids&&w.ids.pmid||"",
-    authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean),
-    journal:w.primary_location&&w.primary_location.source?w.primary_location.source.display_name:"",
-    publication_date:String(w.publication_year||""),citation_count:w.cited_by_count||0,
-    doi:w.doi?String(w.doi).replace(/^https?:\/\/doi\.org\//i,""):"",url:w.id}));
-}
-function live(){return source==="connector"||source==="ncbi";}
-function beyondName(){return source==="connector"?"Paperguide":"OpenAlex";}
-async function getPapers(q){
-  if(source==="ncbi")return ncbiPapers(q);
-  const s=await pm("search_articles",{query:q,max_results:5,sort:"relevance"});
-  const ids=(s&&s.pmids)||[]; if(!ids.length)return [];
-  const m=await pm("get_article_metadata",{pmids:ids});
-  return ((m&&m.articles)||[]).map(a=>({pmid:a.identifiers&&a.identifiers.pmid,doi:(a.identifiers&&a.identifiers.doi)||a.doi,title:a.title,
-    journal:a.journal&&(a.journal.iso_abbreviation||a.journal.title),year:a.publication_date&&a.publication_date.year,first:a.authors&&a.authors[0]?a.authors[0].last_name:""}));
-}
-async function beyondSearch(query,lo,hi){
-  if(source==="ncbi")return openAlex(query,lo,hi);
-  const input={query,limit:20}; if(lo)input.year_min=lo; if(hi)input.year_max=hi;
-  const resp=await mcp.callTool("Paperguide","search",input,{cache:{staleTime:300000,gcTime:86400000}});
-  const p=payloadOf(resp); return (p&&p.results)||[];
-}
-async function countOf(q){if(source==="ncbi")return ncbiCount(q);const p=await pm("search_articles",{query:q,max_results:1});
-  const odd=p&&typeof p.hint==="string"&&/as written:\s*(.+?)\.?\s*$/.exec(p.hint); if(odd)unknownTerms.add(odd[1]);
-  const n=p&&(p.total_count??p.count);if(typeof n!=="number")throw {code:"tool_error",message:"unexpected reply from PubMed"};return n;}
-
-async function runMap(){
-  if(running)return;
-  const msg=$("runMsg"); msg.hidden=true; msg.classList.remove("err");
-  if(!live()&&!(window.claude&&mcp)){ // the first connection check may have failed; try again before giving up
-    $("runBtn").disabled=true; setStatus("","Checking PubMed connection…"); await goDirect(); $("runBtn").disabled=false;}
-  if(!live()){msg.hidden=false;msg.classList.add("err");msg.textContent=window.claude?"Live PubMed search isn't available in this view. Add the PubMed connector in Settings → Connectors, or use the standalone page.":"Couldn't reach PubMed. Check your internet connection, or whether an ad blocker or office network blocks ncbi.nlm.nih.gov, then press the button again.";return;}
-  const {rows,cols}=axesOf(cfg);
-  if(!cfg.topic.trim()||!rows.length||!cols.length){msg.hidden=false;msg.classList.add("err");msg.textContent="Add a topic and at least one row and one column.";return;}
-  if(/\*/.test(cfg.topic+cfg.rowsText+cfg.colsText)){msg.hidden=false;msg.classList.add("err");msg.textContent="PubMed searches here can't use * wildcards. Spell out the word forms instead.";return;}
-  const c=JSON.parse(JSON.stringify(cfg)), prevRun=run;
-  unknownTerms.clear();
-  run={cfg:c,axes:{rows,cols},rowLabel:AXIS_NAME[c.rowId]||"Rows",colLabel:AXIS_NAME[c.colId]||"Columns",
-    T:null,R:rows.map(()=>null),C:cols.map(()=>null),O:rows.map(()=>cols.map(()=>null)),when:new Date().toISOString().slice(0,10),live:true,demo:false};
-  sel=null; running=true; stopFlag=false;
-  $("runBtn").disabled=true; $("stopBtn").hidden=false;
-  const jobs=[{k:"T",q:cellQuery(c)}];
-  rows.forEach((r,i)=>jobs.push({k:"R",i,q:cellQuery(c,r)}));
-  cols.forEach((col,j)=>jobs.push({k:"C",j,q:cellQuery(c,null,col)}));
-  rows.forEach((r,i)=>cols.forEach((col,j)=>jobs.push({k:"O",i,j,q:cellQuery(c,r,col)})));
-  let done=0,fatal=null,idx=0;
-  renderAll();
-  const worker=async()=>{
-    while(idx<jobs.length&&!stopFlag&&!fatal){
-      const jb=jobs[idx++];
-      try{
-        let n=countCache.get(jb.q);
-        if(n===undefined){n=await countOf(jb.q);countCache.set(jb.q,n);}
-        if(jb.k==="T")run.T=n;else if(jb.k==="R")run.R[jb.i]=n;else if(jb.k==="C")run.C[jb.j]=n;else run.O[jb.i][jb.j]=n;
-      }catch(err){
-        if(jb.k==="O"&&err&&err.code==="tool_error"){run.O[jb.i][jb.j]={error:err.message||"error"};}
-        else{fatal=err;}
-      }
-      done++; $("bar").style.width=Math.round(done/jobs.length*100)+"%";
-      if(done%3===0||done===jobs.length){renderMatrix();}
-    }
+function rawClause(db,s){
+  if(db==="pubmed")return `(${s.trim()})`;
+  const go=n=>{
+    if(n.op){const a=go(n.a),b=go(n.b);if(!a||!b)return a||(n.op==="NOT"?"":b);return `(${a} ${n.op==="NOT"&&db==="scopus"?"AND NOT":n.op} ${b})`;}
+    if(!n.w||/^(dp|pdat|date)/.test(n.tag))return "";
+    const k=n.w.indexOf(", ");return LANG[db]([k>0?n.w.slice(k+2)+" "+n.w.slice(0,k):n.w]);
   };
-  await Promise.all([worker(),worker()]);
-  running=false; $("runBtn").disabled=false; $("stopBtn").hidden=true;
-  run.partial=stopFlag||!!fatal;
-  if(!run.partial)countCache.clear(); // a finished map is recounted from scratch next time
-  if(run.partial&&!hasCounts(run))run=prevRun; // nothing usable came back, so keep the last map on screen
-  if(fatal){msg.hidden=false;msg.classList.add("err");msg.textContent=errCopy(fatal);}
-  else if(stopFlag){msg.hidden=false;msg.textContent="Stopped. Counts so far are kept; run again to finish.";}
-  if(!fatal&&unknownTerms.size){msg.hidden=false;msg.textContent=(msg.textContent&&stopFlag?msg.textContent+" ":"")+"PubMed doesn't recognise "+[...unknownTerms].slice(0,4).join(", ")+". Check the spelling or tag, because those cells may be undercounted.";}
-  persist(); renderAll();
-  setTimeout(()=>{$("bar").style.width="0";},1200);
+  return go(parsePubmed(s));
 }
-$("runBtn").addEventListener("click",runMap);
-$("stopBtn").addEventListener("click",()=>{stopFlag=true;});
-
-async function loadPapers(q){
-  const target=$("papers"); if(!target)return;
-  try{
-    let list=paperCache.get(q);
-    if(!list){list=await getPapers(q);paperCache.set(q,list);}
-    if($("qbox")&&$("qbox").textContent!==q)return; // selection changed
-    target.innerHTML=list.length?`<ul class="papers">${list.map(p=>`<li>${esc(p.title)}<div class="pm">${esc(p.first)}${p.first?" et al. · ":""}${esc(p.journal||"")} ${esc(p.year||"")} · ${p.doi?`<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">doi:${esc(p.doi)}</a>`:`<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" target="_blank" rel="noopener">PMID ${esc(p.pmid)}</a>`}</div></li>`).join("")}</ul><p class="hint" style="margin-top:6px">From PubMed, ranked by relevance.</p>`
-      :'<p class="muted" style="font-size:.86rem;margin-top:6px">No papers returned.</p>';
-    target.dataset.titles=JSON.stringify(list.map(p=>`${p.title} (${p.year||""})`));
-    target.dataset.dois=JSON.stringify(list.map(p=>(p.doi||"").toLowerCase()).filter(Boolean));
-  }catch(err){ if(target)target.innerHTML=`<p class="msg err" style="margin-top:6px">${esc(errCopy(err))}</p>`; }
+function clause(db,it){ // one choice (or one idea of the topic) in one database's language
+  if(it.raw)return rawClause(db,it.raw);
+  const out=[];
+  if(it.w.length||it.m.length||it.p.length){
+    let s=it.w.length?LANG[db](it.w):"";
+    // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
+    const extra=db==="pubmed"?[...it.m.map(m=>`"${m}"[mh]`),...it.p.map(p=>`"${p}"[pt]`)]:[];
+    if(extra.length)s=s?s.slice(0,-1)+" OR "+extra.join(" OR ")+")":`(${extra.join(" OR ")})`;
+    if(!s)s=LANG[db](it.m.concat(it.p).map(x=>{const k=x.indexOf(", ");return k>0?x.slice(k+2)+" "+x.slice(0,k):x;}));
+    out.push(s);
+  }
+  if(it.a&&it.a.length)out.push(LANG[db](it.a));
+  return out.join(" AND ");
+}
+function years(c,items){
+  let lo=+c.lo||null,hi=+c.hi||null;
+  items.forEach(it=>{if(it&&it.y){lo=lo==null?it.y[0]:Math.max(lo,it.y[0]);hi=hi==null?it.y[1]:Math.min(hi,it.y[1]);}});
+  return lo||hi?[lo||1900,hi||NOW+1]:null;
+}
+function build(db,c,r,k){
+  const parts=(c.raw?[{raw:c.raw}]:c.topic).concat([r,k].filter(Boolean)).map(it=>clause(db,it)).filter(Boolean);
+  const y=years(c,[r,k]);
+  if(y&&y[0]>y[1])return null; // the two choices never overlap in time
+  let q=parts.join(" AND ");
+  if(y&&YEARQ[db])q+=" AND "+YEARQ[db](y[0],y[1]);
+  if(db==="pubmed"&&c.noAnimals)q+=" NOT (animals[mh] NOT humans[mh])";
+  if(db==="openalex")return {q,y};
+  return {q};
 }
 
-/* ---------------- AI drafting (connector version only) ---------------- */
-let rqCtl=null;
-async function draftRQ(r,c,o,e,z,q){
-  const out=$("rqOut"),btn=$("rqBtn"),stop=$("rqStop");
-  let titles=[];try{titles=JSON.parse(($("papers")&&$("papers").dataset.titles)||"[]");}catch(_){}
-  const prompt=`You help a public health researcher in Pakistan turn an evidence gap into a fundable study.
-Topic (PubMed query): ${run.cfg.topic}
-Gap cell: ${r.label} × ${c.label}
-PubMed hits in this cell: ${o}. Expected under an even spread: ${e.toFixed(1)}. Poisson z: ${z.toFixed(1)}.
-Topic total: ${run.T}. ${r.label} total: ${run.R[sel.i]}. ${c.label} total: ${run.C[sel.j]}.
-Most relevant existing papers in this cell (may be empty): ${titles.slice(0,5).join(" | ")||"none listed"}
-
-Write one specific, feasible research question that fills this gap, for a team with modest funding in South Asia.
-Do not cite or invent any paper. Do not claim the gap is confirmed; it is a search-count signal.
-Reply with ONLY a JSON object:
-{"question":string,"population":string,"exposure_or_intervention":string,"comparison":string,"outcome":string,"design":string,"sample_and_setting":string,"why_it_matters":string,"check_first":[string,string,string]}
-"check_first" = three concrete checks before committing (for example, databases beyond PubMed, grey literature, trial registries).`;
-  rqCtl=new AbortController(); btn.disabled=true; stop.hidden=false;
-  out.innerHTML='<p class="muted" style="font-size:.86rem">Thinking…</p>';
-  stop.onclick=()=>rqCtl&&rqCtl.abort();
-  try{
-    const d=await sampleFn.json(prompt,{signal:rqCtl.signal});
-    if(!d||typeof d!=="object"||!d.question)throw {code:"invalid_json"};
-    out.innerHTML=`<div class="rq"><p class="q">${esc(d.question)}</p>
-      <dl class="pico"><dt>Population</dt><dd>${esc(d.population)}</dd><dt>Exposure / intervention</dt><dd>${esc(d.exposure_or_intervention)}</dd><dt>Comparison</dt><dd>${esc(d.comparison)}</dd><dt>Outcome</dt><dd>${esc(d.outcome)}</dd><dt>Design</dt><dd>${esc(d.design)}</dd><dt>Sample &amp; setting</dt><dd>${esc(d.sample_and_setting)}</dd></dl>
-      <p><b>Why it matters.</b> ${esc(d.why_it_matters)}</p>
-      ${Array.isArray(d.check_first)?`<div><b>Check before you commit</b><ul style="margin:4px 0 0;padding-left:18px">${d.check_first.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
-      <p class="hint">Drafted by AI from the counts above. Verify before using.</p></div>`;
-  }catch(err){
-    const code=err&&err.code;
-    if(code==="cancelled"){out.innerHTML="";}
-    else if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)){$("rqWrap").hidden=true;}
-    else if(code==="rate_limited"){out.innerHTML='<p class="msg err">Too many requests right now. Try again in a little while.</p>';}
-    else if(code==="invalid_json"||code==="empty_completion"){out.innerHTML='<p class="msg err">The draft came back in the wrong shape. Press the button to try again.</p>';}
-    else if(code==="refused"){out.innerHTML='<p class="msg err">The AI declined this one. Try a different cell.</p>';}
-    else{out.innerHTML='<p class="msg err">The draft was interrupted. Press the button to try again.</p>';}
-  }finally{btn.disabled=false;stop.hidden=true;}
+/* ================= 3. The databases ================= */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem("egr2-"+k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem("egr2-"+k,JSON.stringify(v));}catch(e){}}};
+const keys=store.get("keys",{ncbi:"",openalex:""});
+const enc=encodeURIComponent;
+const strip=s=>{const d=new DOMParser().parseFromString(String(s||""),"text/html");return (d.body.textContent||"").replace(/\s+/g," ").trim();};
+const lanes={};
+async function lane(name,gap){const now=Date.now(),t=Math.max(now,lanes[name]||0);lanes[name]=t+gap;if(t>now)await sleep(t-now);}
+async function getJSON(name,gap,url){
+  for(let n=0;n<5;n++){
+    await lane(name,gap);
+    let r;
+    try{r=await fetch(url,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined});}
+    catch(e){if(n<3){await sleep(1200*(n+1));continue;}throw {code:"network"};}
+    if(r.status===429&&name==="openalex")throw {code:"quota"};
+    if(r.status===429||r.status>=500){await sleep(1200*(n+1)+Math.random()*500);continue;}
+    if((r.status===401||r.status===403)&&name==="openalex")throw {code:"key"};
+    if(!r.ok)throw {code:"query",message:"HTTP "+r.status};
+    try{return await r.json();}catch(e){await sleep(800);}
+  }
+  throw {code:"busy"};
 }
-async function suggestCols(){
-  const b=$("suggestBtn"); const old=b.textContent; b.disabled=true; b.textContent="Thinking…";
-  try{
-    const arr=await sampleFn.json(`Suggest 7 columns for an evidence-gap matrix on this PubMed topic: ${cfg.topic}
-Columns should be the key outcomes, sub-topics or intervention types a researcher would want to compare across countries.
-Each needs a short label (max 3 words) and a valid PubMed query fragment using [tiab], [mh] or [pt] tags, with no * wildcards and balanced quotes.
-Reply with ONLY a JSON array: [{"label":string,"query":string}]`,{modelTier:"quick"});
-    if(!Array.isArray(arr)||!arr.length)throw {code:"invalid_json"};
-    cfg.colsText=arr.filter(x=>x&&x.label&&x.query).slice(0,10).map(x=>`${String(x.label).replace(/=/g,"-")} = ${String(x.query).replace(/\*/g,"")}`).join("\n");
-    cfg.colId="custom"; $("colPreset").value="custom"; $("cols").value=cfg.colsText; updateHint();
-  }catch(err){
-    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(err&&err.code))b.hidden=true;
-    else{const m=$("runMsg");m.hidden=false;m.classList.add("err");m.textContent="Couldn't get suggestions just now. Try again, or pick a preset.";}
-  }finally{b.disabled=false;b.textContent=old;}
+const E_UTILS="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+const ncbi=(path,p)=>getJSON("ncbi",keys.ncbi?115:380,E_UTILS+path+"?"+new URLSearchParams({...p,retmode:"json",tool:"evidence-gap-radar",...(keys.ncbi?{api_key:keys.ncbi}:{})}));
+const oaSpent=()=>{const d=new Date().toISOString().slice(0,10),s=store.get("oa",{d,n:0});return s.d===d?s:{d,n:0};};
+const OA_FREE=95; // OpenAlex gives about 100 free searches a day without a key
+const oaLeft=()=>keys.openalex?1e6:Math.max(0,OA_FREE-oaSpent().n);
+function oaURL(o,extra){const s=oaSpent();s.n++;store.set("oa",s);
+  const f=["title_and_abstract.search:"+o.q];if(o.y)f.push(`publication_year:${o.y[0]}-${o.y[1]}`);
+  return "https://api.openalex.org/works?"+new URLSearchParams({filter:f.join(","),...extra,...(keys.openalex?{api_key:keys.openalex}:{})});}
+const unindex=ix=>{if(!ix)return "";const o=[];for(const w in ix)ix[w].forEach(p=>{o[p]=w;});return o.join(" ");};
+const doi=s=>{const m=/10\.\d{4,9}\/\S+/.exec(s||"");return m?m[0].replace(/[.,;]$/,"").toLowerCase():"";};
+const num=n=>{const v=parseInt(n,10);if(!isFinite(v))throw {code:"query",message:"unexpected reply"};return v;};
+const DB={
+ pubmed:{name:"PubMed",about:"Medicine and health, checked and indexed by the US National Library of Medicine",size:"40 million records",par:2,
+  async count(o){const j=await ncbi("esearch.fcgi",{db:"pubmed",term:o.q,retmax:0});const e=j.esearchresult||{};if(e.ERROR)throw {code:"query",message:e.ERROR};return num(e.count);},
+  async papers(o,n,sort){
+    const j=await ncbi("esearch.fcgi",{db:"pubmed",term:o.q,retmax:n,sort:sort==="new"?"pub_date":"relevance"}),ids=(j.esearchresult||{}).idlist||[];if(!ids.length)return [];
+    const m=(await ncbi("esummary.fcgi",{db:"pubmed",id:ids.join(",")})).result||{};
+    return ids.map(i=>m[i]).filter(Boolean).map(a=>({title:strip(a.title),authors:(a.authors||[]).map(x=>x.name),journal:a.fulljournalname||a.source,year:+(a.pubdate||"").slice(0,4)||null,doi:doi(((a.articleids||[]).find(x=>x.idtype==="doi")||{}).value),pmid:a.uid,url:`https://pubmed.ncbi.nlm.nih.gov/${a.uid}/`}));},
+  link:q=>"https://pubmed.ncbi.nlm.nih.gov/?term="+enc(q)},
+ epmc:{name:"Europe PMC",about:"PubMed plus preprints, full-text articles and European records",size:"45 million records",par:5,
+  url:(q,x)=>"https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+new URLSearchParams({query:q,format:"json",...x}),
+  async count(o){return num((await getJSON("epmc",130,this.url(o.q,{pageSize:1,resultType:"idlist"}))).hitCount);},
+  async papers(o,n,sort){const j=await getJSON("epmc",130,this.url(o.q,{pageSize:n,resultType:"core",...(sort==="new"?{sort:"P_PDATE_D desc"}:sort==="cited"?{sort:"CITED desc"}:{})}));return ((j.resultList||{}).result||[]).map(epmcPaper);},
+  link:q=>"https://europepmc.org/search?query="+enc(q)},
+ openalex:{name:"OpenAlex",about:"All subjects, worldwide. The broadest free index",size:"Over 250 million records",par:4,
+  async count(o){return num(((await getJSON("openalex",110,oaURL(o,{"per-page":1,select:"id"}))).meta||{}).count);},
+  async papers(o,n,sort){const j=await getJSON("openalex",110,oaURL(o,{"per-page":n,sort:sort==="new"?"publication_date:desc":sort==="cited"?"cited_by_count:desc":"relevance_score:desc",select:"id,ids,display_name,doi,publication_year,cited_by_count,primary_location,open_access,authorships,abstract_inverted_index,type"}));
+    return (j.results||[]).map(w=>({title:strip(w.display_name),authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean),journal:((w.primary_location||{}).source||{}).display_name||"",year:w.publication_year,doi:doi(w.doi),pmid:((w.ids||{}).pmid||"").replace(/\D/g,""),cited:w.cited_by_count,free:(w.open_access||{}).oa_url||"",abstract:unindex(w.abstract_inverted_index),url:w.doi||w.id}));},
+  link:q=>"https://openalex.org/works?filter="+enc("title_and_abstract.search:"+q)},
+ doaj:{name:"DOAJ",about:"Free-to-read journals, including many from South Asia, Africa and Latin America",size:"Over 10 million articles",par:3,
+  url:(q,n)=>"https://doaj.org/api/search/articles/"+enc(q.replace(/\//g," "))+"?pageSize="+n,
+  async count(o){return num((await getJSON("doaj",360,this.url(o.q,1))).total);},
+  async papers(o,n){const j=await getJSON("doaj",360,this.url(o.q,n));return (j.results||[]).map(r=>{const b=r.bibjson||{},l=(b.link||[]).find(x=>/^https?:/.test(x.url||""))||{},d=doi(((b.identifier||[]).find(x=>x.type==="doi")||{}).id);return {title:strip(b.title),authors:(b.author||[]).map(a=>a.name).filter(Boolean),journal:(b.journal||{}).title||"",year:+b.year||null,doi:d,abstract:strip(b.abstract),free:l.url||"",url:d?"https://doi.org/"+d:l.url||"https://doaj.org/article/"+r.id};});},
+  link:q=>"https://doaj.org/search/articles?source="+enc(JSON.stringify({query:{query_string:{query:q,default_operator:"AND"}}}))},
+ eric:{name:"ERIC",about:"Education and school research, from the US Department of Education",size:"2 million records",par:4,
+  url:(q,n)=>"https://api.ies.ed.gov/eric/?"+new URLSearchParams({search:q,rows:n,format:"json"}),
+  async count(o){const j=await getJSON("eric",200,this.url(o.q,0));if(!j.response)throw {code:"query",message:((j.error||{}).msg)||""};return num(j.response.numFound);},
+  async papers(o,n){const j=await getJSON("eric",200,this.url(o.q,n));return ((j.response||{}).docs||[]).map(d=>({title:strip(d.title),authors:[].concat(d.author||[]),journal:strip(d.source||d.publisher||"").slice(0,90),year:+d.publicationdateyear||null,doi:doi(d.url),abstract:strip(d.description),url:"https://eric.ed.gov/?id="+d.id}));},
+  link:q=>"https://eric.ed.gov/?q="+enc(q)}
+};
+function epmcPaper(a){const ft=((a.fullTextUrlList||{}).fullTextUrl||[]).find(x=>x.availabilityCode==="OA"||x.availabilityCode==="F")||{};
+  return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
+async function trialsFor(c,r,k){
+  const o=build("trials",c,r,k);if(!o)return null;
+  const j=await getJSON("trials",200,"https://clinicaltrials.gov/api/v2/studies?"+new URLSearchParams({"query.term":o.q,countTotal:"true",pageSize:5,fields:"NCTId|BriefTitle|OverallStatus|StartDate|LeadSponsorName"}));
+  return {n:j.totalCount||0,link:"https://clinicaltrials.gov/search?term="+enc(o.q),list:(j.studies||[]).map(s=>{const p=s.protocolSection||{};return {id:(p.identificationModule||{}).nctId,title:(p.identificationModule||{}).briefTitle,status:((p.statusModule||{}).overallStatus||"").toLowerCase().replace(/_/g," "),start:(((p.statusModule||{}).startDateStruct)||{}).date||"",by:(((p.sponsorCollaboratorsModule||{}).leadSponsor)||{}).name||""};})};
 }
-$("suggestBtn").addEventListener("click",suggestCols);
-
-/* ---------------- export ---------------- */
-function tableRows(){
-  const {rows,cols}=run.axes; const out=[["Row","Column","Found","Expected","Gap z","Flagged gap","PubMed query"]];
-  rows.forEach((r,i)=>cols.forEach((c,j)=>{const o=run.O[i]?run.O[i][j]:null,e=expected(i,j),z=zOf(o,e);
-    out.push([r.label,c.label,typeof o==="number"?o:"",e!=null?e.toFixed(2):"",z!=null?z.toFixed(2):"",z!=null?(isGap(o,e,z)?"yes":"no"):"",cellQuery(run.cfg,r,c)]);}));
+/* Same paper from several databases -> one entry. Papers ranked high by more databases come first. */
+function mergePapers(lists){
+  const byKey=new Map(),out=[];
+  lists.forEach(({db,list})=>list.forEach((p,i)=>{
+    if(!p.title)return;
+    const tk="t:"+p.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"").slice(0,120),ks=[p.doi&&"d:"+p.doi,p.pmid&&"p:"+p.pmid,tk].filter(Boolean);
+    let e=ks.map(k=>byKey.get(k)).find(Boolean);
+    if(!e){e={...p,src:[],score:0};out.push(e);}
+    else for(const f of["doi","pmid","abstract","free","journal","year"])if(!e[f]&&p[f])e[f]=p[f];
+    if(p.cited!=null)e.cited=Math.max(e.cited||0,p.cited);
+    if((p.authors||[]).length&&!(e.authors||[]).length)e.authors=p.authors;
+    if(!e.src.includes(db)){e.src.push(db);e.score+=1/(8+i);}
+    ks.forEach(k=>byKey.set(k,e));
+  }));
   return out;
 }
-$("copyTsv").addEventListener("click",()=>{
-  const {rows,cols}=run.axes;
-  const lines=[["",...cols.map(c=>c.label)].join("\t"),...rows.map((r,i)=>[r.label,...cols.map((c,j)=>{const o=run.O[i]?run.O[i][j]:null;return typeof o==="number"?o:"";})].join("\t"))];
-  copy(lines.join("\n"),$("copyToast"),$("mx"));
-});
-$("dlCsv").addEventListener("click",async()=>{
-  const csv=tableRows().map(r=>r.map(v=>{const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",")).join("\n");
-  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
-  if(downloads){try{await downloads.save({filename:"evidence-gap-map.csv",data:blob});}catch(e){}return;}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="evidence-gap-map.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
-});
 
-/* ---------------- boot ---------------- */
-function renderAll(){renderMatrix();renderGaps();renderInspector();}
-function setStatus(kind,text){$("dot").className="dot "+kind;$("statusText").textContent=text;}
-// make sure the demo/saved run carries what the renderers need
-if(!run.cfg)run.cfg=JSON.parse(JSON.stringify(cfg));
-if(!run.axes)run.axes=axesOf(run.cfg);
-run.rowLabel=AXIS_NAME[run.cfg.rowId]||"Rows"; run.colLabel=AXIS_NAME[run.cfg.colId]||"Columns";
-renderBuilder(); renderAll();
-setStatus("", "Checking PubMed connection…");
-
-async function goDirect(){
-  try{await ncbiCount("humans[mh] AND 2020[dp]");source="ncbi";setStatus("live","Live: PubMed via NCBI · OpenAlex");$("settings").hidden=false;$("dlCsv").hidden=false;}
-  catch(e){setStatus("off","Offline: showing a saved map");}
-  renderInspector();
+/* ================= 4. What counts as a gap ================= */
+const SHARE=0.75, FEW=3; // a gap holds at most 75% of the expected papers; below 3 expected there is too little to judge
+const expect=(d,i,j)=>d&&d.T>0&&d.R[i]!=null&&d.C[j]!=null?d.R[i]*d.C[j]/d.T:null;
+const zscore=(o,e)=>(o-e)/Math.sqrt(Math.max(e,.5));
+function judge(o,e){
+  if(typeof o!=="number"||e==null)return null;
+  const z=zscore(o,e);
+  if(z>=2&&o>=1.25*e&&o>=5)return "lots";
+  if(e<FEW)return "tiny";
+  if(o===0||(z<=-2&&o<=SHARE*e))return "gap";
+  return "ok";
 }
-(async()=>{
-  const w=window.claude;
-  if(!w||typeof w.use!=="function"){await goDirect();return;}
-  const [m,s,d]=await Promise.all([w.use("mcp").catch(()=>null),w.use("sample").catch(()=>null),w.use("downloads").catch(()=>null)]);
-  mcp=m; sampleFn=s; downloads=d;
-  if(downloads)$("dlCsv").hidden=false;
-  if(sampleFn)$("suggestBtn").hidden=false;
-  if(!mcp){await goDirect();return;}
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null;};
+/* Every database that can judge gets a vote. At least two must be able to, and more than half must agree. */
+function cell(run,i,j,only){
+  const dbs=(only?[only]:Object.keys(run.res)),rows=[];
+  dbs.forEach(id=>{const d=run.res[id],o=d&&d.O[i]?d.O[i][j]:null,e=expect(d,i,j);if(typeof o==="number"&&e!=null)rows.push({id,o,e,z:zscore(o,e),v:judge(o,e)});});
+  if(!rows.length)return {v:null,rows};
+  const vote=rows.filter(x=>x.v!=="tiny"),n=vote.length,g=vote.filter(x=>x.v==="gap").length,l=vote.filter(x=>x.v==="lots").length;
+  const ratio=median((n?vote:rows).map(x=>x.o/Math.max(x.e,.01))),z=median((n?vote:rows).map(x=>x.z));
+  let v=!n||(rows.length>1&&n<2)?"tiny":g>n/2?"gap":l>n/2?"lots":g>=n/2||(g&&l)?"mixed":"ok";
+  if(v==="gap"&&ratio<=.5)v="big";
+  const top=[...rows].sort((a,b)=>b.o-a.o||b.e-a.e)[0]; // the largest count is the one shown: the same paper is often in several databases, so counts are never added up
+  return {v,rows,n,top,agree:v==="gap"||v==="big"?g:v==="lots"?l:null,ratio,z,min:Math.min(...rows.map(x=>x.o)),max:Math.max(...rows.map(x=>x.o)),emin:Math.min(...rows.map(x=>x.e)),emax:Math.max(...rows.map(x=>x.e))};
+}
+
+/* A saved example, so the page has something to show before the first search. */
+const DEMO={"when":"2026-12-23","res":{"pubmed":{"T":390806,"R":[709,2773,507,431,267,390],"C":[27572,83992,44365,14867,10164,2073,951],"O":[[51,81,263,65,8,6,6],[185,449,749,240,51,27,30],[12,59,258,51,8,3,2],[33,55,200,63,11,8,1],[9,46,83,21,5,3,0],[18,108,83,31,6,0,2]]},"epmc":{"T":90319,"R":[162,768,181,170,72,79],"C":[6854,15078,10981,6723,4542,646,518],"O":[[22,7,50,29,4,0,3],[77,68,219,114,28,10,15],[2,8,88,23,3,2,0],[17,11,64,41,7,4,0],[6,8,17,5,2,0,0],[5,6,14,11,3,0,0]]},"doaj":{"T":27369,"R":[119,550,113,99,49,31],"C":[2466,3487,4805,3335,1539,324,250],"O":[[17,1,42,22,7,2,2],[41,40,199,89,24,8,9],[1,8,59,18,4,1,0],[11,4,43,28,4,3,0],[2,6,17,5,2,0,0],[0,4,8,3,0,0,0]]}},"demo":true};
+/* ================= 5. State ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"":Number(n).toLocaleString("en-US");
+const near=n=>n<10?(Math.round(n*10)/10).toString():fmt(Math.round(n));
+const copyOf=o=>JSON.parse(JSON.stringify(o));
+const plural=(n,one,many)=>`${fmt(n)} ${n===1?one:many||one+"s"}`;
+const low=s=>/^[A-Z][a-z]+(?:[\s-][a-z]|$)/.test(s)&&!COUNTRIES.concat(PAKISTAN,CITIES).some(x=>x.l===s)?s[0].toLowerCase()+s.slice(1):s;
+const MAXN=12;
+const DEFAULT={text:EXAMPLES[0].t,topic:EXAMPLES[0].c,raw:"",rows:GROUPS[0].sets[0][1],cols:GROUPS[1].sets[0][1],dbs:["pubmed","epmc","openalex","doaj"],lo:"",hi:"",noAnimals:true};
+let cfg,run=null,tab="all",view="simple",running=false,stop=false,conn=null,ai=null,saver=null;
+const counts=new Map(); // counts from an unfinished run, so running again carries on
+const saved=new Map(store.get("saved",[]).map(p=>[p.k,p]));
+/* Anything loaded from a link or from storage is checked before use. */
+function okItem(x){
+  if(!x||typeof x.l!=="string"||!x.l.trim())return null;
+  const s=(a,n)=>Array.isArray(a)?a.filter(y=>typeof y==="string"&&y.trim()).slice(0,n).map(y=>y.slice(0,120)):[];
+  const it={l:x.l.slice(0,80),w:s(x.w,30),m:s(x.m,8),p:s(x.p,5),a:s(x.a,12)};
+  if(Array.isArray(x.y)&&x.y.length===2&&x.y.every(Number.isFinite))it.y=x.y.map(Math.round);
+  return it.w.length||it.m.length||it.p.length||it.y?it:null;
+}
+function okCfg(c){
+  if(!c||typeof c!=="object")return null;
+  const list=(a,n)=>(Array.isArray(a)?a:[]).map(okItem).filter(Boolean).slice(0,n);
+  const o={text:String(c.text||"").slice(0,160),raw:String(c.raw||"").slice(0,3000),topic:(Array.isArray(c.topic)?c.topic:[]).map(x=>okItem({...x,l:(x&&x.l)||"idea"})).filter(Boolean).slice(0,6),rows:list(c.rows,MAXN),cols:list(c.cols,MAXN),
+    dbs:(Array.isArray(c.dbs)?c.dbs:[]).filter(d=>DB[d]),lo:/^\d{4}$/.test(c.lo)?String(c.lo):"",hi:/^\d{4}$/.test(c.hi)?String(c.hi):"",noAnimals:c.noAnimals!==false};
+  if(!o.dbs.length)o.dbs=[...DEFAULT.dbs];
+  return (o.topic.length||o.raw)&&o.rows.length&&o.cols.length?o:null;
+}
+const hasMap=r=>!!(r&&okCfg(r.cfg)&&r.res&&Object.keys(r.res).length&&Object.values(r.res).every(d=>d&&Array.isArray(d.R)&&Array.isArray(d.C)&&Array.isArray(d.O))&&Object.values(r.res).some(d=>d.T>0&&d.O.flat().some(n=>typeof n==="number")));
+const findItem=l=>{for(const g of GROUPS){const x=g.items.find(i=>i.l===l)||g.sets.flatMap(s=>s[1]).find(i=>i.l===l);if(x)return x;}return null;};
+const same=(a,b)=>JSON.stringify([a.w,a.m,a.p,a.a,a.y||0])===JSON.stringify([b.w,b.m,b.p,b.a,b.y||0]);
+function packCfg(c){const it=x=>{const f=findItem(x.l);return f&&same(f,x)?x.l:x;};return {...c,rows:c.rows.map(it),cols:c.cols.map(it)};}
+function unpackCfg(c){const it=x=>typeof x==="string"?findItem(x):x;return okCfg({...c,rows:(c.rows||[]).map(it),cols:(c.cols||[]).map(it)});}
+const b64={en:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),de:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))};
+const groupOf=items=>{const g=GROUPS.find(g=>items.every(i=>g.items.some(x=>x.l===i.l)||g.sets.some(s=>s[1].some(x=>x.l===i.l))));return g||{name:"Choices",one:"choice"};};
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const topicName=c=>c.text.trim()||"this topic";
+const topicLow=c=>low(topicName(c));
+
+/* ================= 6. Understanding a topic typed in plain words ================= */
+const DICT=new Map();
+const subjects=GROUPS.filter(g=>g.id!=="years"&&g.id!=="design").flatMap(g=>g.items);
+subjects.forEach(i=>DICT.has(i.l.toLowerCase())||DICT.set(i.l.toLowerCase(),i)); // names first, so "Lahore" means the city and not its province
+subjects.forEach(i=>i.w.forEach(w=>DICT.has(w.toLowerCase())||DICT.set(w.toLowerCase(),i)));
+const KIDS={l:"children",w:["children","child","infants","paediatric","pediatric"],m:["Child","Infant"],p:[],a:[]};
+Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","smog":"Air pollution","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"children":KIDS,"child":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
+const FILLER=/^(the|a|an|of|to|its|their|about|research|studies|study|effect|effects|impact|impacts|role|influence|association|associations|relationship|relationships|link|links|prevalence|burden|risk|risks|factors|factor|determinants|causes|between|people|patients|population|populations|issues|problems|living|who|have|using|use|access|status|level|levels|outcomes|outcome)$/;
+const idea=(l,w,m,a)=>({l,w,m:m||[],p:[],a:a||[]});
+function understand(text){
+  const ex=EXAMPLES.find(e=>e.t.toLowerCase()===text.trim().toLowerCase());if(ex)return {ideas:copyOf(ex.c),unknown:[]};
+  const ideas=[],unknown=[];
+  const add=(it,u)=>{if(ideas.some(x=>x.w.join()===it.w.join()))return;ideas.push(it);if(u)unknown.push(it);};
+  text.toLowerCase().replace(/[^\p{L}\p{N}\s,&+./'-]/gu," ").split(/\s*(?:,|&|\+|\band\b|\bin\b|\bamong\b|\bamongst\b|\bon\b|\bduring\b|\bfor\b|\bwith\b|\bfrom\b|\bvs\b|\bversus\b)\s*/).forEach(part=>{
+    const t=part.split(/\s+/).filter(Boolean);let i=0,rest=[];
+    const flush=()=>{while(rest.length&&FILLER.test(rest[0]))rest.shift();while(rest.length&&FILLER.test(rest[rest.length-1]))rest.pop();if(rest.length)add(idea(rest.join(" "),[rest.join(" ")]),true);rest=[];};
+    while(i<t.length){let hit=null,n=0;for(n=Math.min(5,t.length-i);n>0;n--){hit=DICT.get(t.slice(i,i+n).join(" "));if(hit)break;}
+      if(hit){flush();const typed=t.slice(i,i+n).join(" "),it=copyOf({...hit,l:hit.l||typed}),at=it.w.findIndex(w=>w.toLowerCase()===typed);if(at>0)it.w.unshift(...it.w.splice(at,1));add(it);i+=n;}else rest.push(t[i++]);}
+    flush();
+  });
+  // a bare "health" adds nothing once there is a real subject
+  const strong=ideas.filter(x=>!/^(public |global )?health$/.test(x.w[0]));
+  return {ideas:strong.length?strong:ideas,unknown:unknown.filter(u=>strong.length?strong.includes(u):true)};
+}
+/* Look a phrase up in the US National Library of Medicine's subject headings, to find its official name and other names. */
+const meshCache=new Map();
+async function lookup(phrase){
+  const k=phrase.toLowerCase();if(meshCache.has(k))return meshCache.get(k);
+  if(conn)return null;
+  let out=null;
   try{
-    const lt=await mcp.listTools("PubMed");
-    const srv=lt&&lt.servers&&lt.servers[0];
-    if(!srv)setStatus("off","Add PubMed in Settings → Connectors to search live");
-    else if(srv.authStatus==="needs_reauth")setStatus("off","Reconnect PubMed in Settings → Connectors");
-    else {source="connector";setStatus("live","PubMed ready for live searches");}
-  }catch(e){setStatus("off",errCopy(e));}
-  renderInspector();
+    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${clean(phrase)}"`,retmax:6})).esearchresult||{}).idlist||[];
+    if(ids.length){const m=(await ncbi("esummary.fcgi",{db:"mesh",id:ids.join(",")})).result||{};
+      const forms=[k,k+"s",k.replace(/s$/,"")];
+      const hit=ids.map(i=>m[i]).filter(Boolean).find(r=>(r.ds_meshterms||[]).some(t=>forms.includes(t.toLowerCase()))&&/^68/.test(r.uid));
+      if(hit){const t=hit.ds_meshterms;out={heading:t[0],words:[...new Set(t.filter(x=>!x.includes(",")&&x.split(" ").length<=4).map(x=>/^[A-Z][a-z]/.test(x)?x.toLowerCase():x))].filter(x=>x!==k).slice(0,12)};}}
+  }catch(e){return null;}
+  meshCache.set(k,out);return out;
+}
+/* A long phrase the headings don't know, such as "quality of dengue care", is split into the parts they do know. */
+const VAGUE=/^(quality|care|service|services|management|use|uptake|need|needs|current|new|recent|high|low|health)$/;
+async function resolve(it){
+  if(await enrich(it))return [it];
+  const t=it.w[0].split(" ");if(t.length<2)return [it];
+  const parts=[];let rest=[],tries=0;
+  const flush=()=>{const r=rest.filter(w=>!FILLER.test(w)&&!VAGUE.test(w));if(r.length)parts.push(idea(r.join(" "),[r.join(" ")]));rest=[];};
+  for(let i=0;i<t.length;){let hit=null,n;for(n=Math.min(3,t.length-i);n>0&&tries<14;n--){const s=t.slice(i,i+n);if((n===1&&(FILLER.test(s[0])||VAGUE.test(s[0])))||n===t.length)continue;tries++;const x=idea(s.join(" "),[s.join(" ")]);if(await enrich(x)){hit=x;break;}}
+    if(hit){flush();parts.push(hit);i+=n;}else rest.push(t[i++]);}
+  if(!parts.length&&!t.some(w=>FILLER.test(w)))return [it];
+  flush();return parts.length?parts:[it];
+}
+async function enrich(it){const r=await lookup(it.w[0]);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);r.words.slice(0,5).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w))it.w.push(w);});return true;}
+let topicJob=0;
+async function setTopic(text){
+  const me=++topicJob;cfg.text=text.trim();cfg.raw="";
+  const u=understand(text);cfg.topic=u.ideas;keep();drawAsk();
+  if(!u.unknown.length)return;
+  const got=await Promise.all(u.ideas.map(i=>u.unknown.includes(i)?resolve(i):[i]));
+  if(me!==topicJob)return;cfg.topic=got.flat().slice(0,6);keep();drawAsk();
+}
+let topicReady=Promise.resolve();
+
+/* ================= 7. The question form ================= */
+const keep=()=>store.set("cfg",cfg);
+const listOf=a=>a.slice(0,3).map(x=>x.l).join(", ")+(a.length>3?` and ${a.length-3} more`:"");
+const usable=()=>cfg.dbs.filter(d=>!conn||d==="pubmed");
+function drawAsk(){
+  if(document.activeElement!==$("topic"))$("topic").value=cfg.text;
+  const pickText=a=>{const g=groupOf(a);return `${esc(g.name==="Choices"?plural(a.length,"choice"):`${g.name} (${a.length})`)}<small>${esc(listOf(a))}</small>`;};
+  $("rowBtn").innerHTML=pickText(cfg.rows);$("colBtn").innerHTML=pickText(cfg.cols);
+  const d=usable();$("dbBtn").innerHTML=`${d.length===1?esc(DB[d[0]].name):plural(d.length,"database")}<small>${d.length===1?"1 database":esc(d.map(x=>DB[x].name).join(", "))}</small>`;
+  $("uses").innerHTML=cfg.raw?`Using your own PubMed search. <button type="button" id="wordsBtn">Change it</button>`:cfg.topic.length?`Looks for papers that mention ${cfg.topic.map(t=>`<b>${esc((t.w[0]||t.m[0]||"").toLowerCase()===((t.w[0]||t.m[0]||""))?t.w[0]||t.m[0]:t.w[0]||t.m[0])}</b>${t.w.length>1?` (or ${t.w.length-1} similar ${t.w.length===2?"word":"words"})`:""}`).join(" and ")}. <button type="button" id="wordsBtn">Change words</button>`:"";
+  if($("wordsBtn"))$("wordsBtn").onclick=()=>openWords();
+  $("lo").value=cfg.lo;$("hi").value=cfg.hi;$("savedN").textContent=saved.size;
+}
+function setupAsk(){
+  const ys=['<option value="">any year</option>'];for(let y=NOW;y>=1950;y--)ys.push(`<option>${y}</option>`);
+  $("lo").innerHTML=ys.join("");$("hi").innerHTML=ys.join("").replace("any year","today");
+  $("lo").onchange=$("hi").onchange=()=>{let a=$("lo").value,b=$("hi").value;if(a&&b&&+a>+b)[a,b]=[b,a];cfg.lo=a;cfg.hi=b;keep();drawAsk();};
+  $("topics").innerHTML=EXAMPLES.map(e=>`<option value="${esc(e.t)}">`).join("");
+  $("try").innerHTML="Try "+EXAMPLES.slice(1,6).map(e=>`<button type="button">${esc(e.t)}</button>`).join("");
+  $("try").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("topic").value=b.textContent;topicReady=setTopic(b.textContent);};
+  $("topic").onchange=e=>{topicReady=setTopic(e.target.value);};
+  $("ask").onsubmit=async e=>{e.preventDefault();if($("topic").value.trim()!==cfg.text)topicReady=setTopic($("topic").value);await topicReady;runMap();};
+  $("papersBtn").onclick=async()=>{if($("topic").value.trim()!==cfg.text)topicReady=setTopic($("topic").value);await topicReady;if(!topicOK())return;openSheet({c:copyOf(cfg),dbs:usable()});};
+  $("stopBtn").onclick=()=>{stop=true;};
+  $("rowBtn").onclick=()=>openPick("rows");$("colBtn").onclick=()=>openPick("cols");$("dbBtn").onclick=openDbs;
+  $("helpBtn").onclick=openHelp;$("savedBtn").onclick=openSaved;
+}
+function topicOK(){if(cfg.topic.length||cfg.raw.trim())return true;note("Type a topic first, such as “asthma in children”.");$("topic").focus();return false;}
+let noteT=0;
+function note(t){$("notes").innerHTML=t?`<p class="note" style="margin-bottom:20px">${t}</p>`:"";}
+function toast(t){const b=$("toast"),top=[...document.querySelectorAll("dialog[open]")].pop();(top||document.body).append(b);b.textContent=t;b.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>b.hidden=true,2600);}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copied");}catch(e){const a=document.createElement("textarea");a.value=t;(document.querySelector("dialog[open]")||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}a.remove();toast(ok?msg||"Copied":"Your browser blocked copying");}}
+
+/* ---- dialogs ---- */
+function show(id,html,head,foot){const d=$(id);if(d.contains($("toast")))document.body.append($("toast"));d.innerHTML=`<div class="dh"><h2 id="${id}T">${head}</h2><button class="x" type="button" aria-label="Close" data-x>×</button></div><div class="db">${html}</div>${foot?`<div class="df">${foot}</div>`:""}`;if(!d.open)d.showModal();return d;}
+document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))d.close();});d.addEventListener("close",()=>{if(d.contains($("toast")))document.body.append($("toast"));});});
+let pick={side:"rows",cat:"places",find:"",list:[]};
+function openPick(side){const l=cfg[side],g=groupOf(l);pick={side,cat:g.id||"places",find:"",list:copyOf(l)};drawPick();}
+function drawPick(){
+  const g=GROUPS.find(x=>x.id===pick.cat),f=pick.find.trim().toLowerCase(),has=l=>pick.list.some(x=>x.l===l);
+  const match=f?GROUPS.flatMap(x=>x.items).filter((i,n,a)=>(i.l+" "+i.w.join(" ")).toLowerCase().includes(f)&&a.findIndex(y=>y.l===i.l)===n):g.items;
+  const shown=match.slice(0,f?60:pick.cat==="places"?0:60);
+  const chip=i=>`<button type="button" class="chip" data-item="${esc(i.l)}" aria-pressed="${has(i.l)}">${esc(i.l)}</button>`;
+  const d=show("pick",`
+    <input class="field" id="pickFind" type="search" placeholder="Search, or type your own" value="${esc(pick.find)}" aria-label="Search the choices or type your own">
+    ${f?`<h3>Results</h3><div class="chips">${shown.map(chip).join("")}${match.some(i=>i.l.toLowerCase()===f)?"":`<button type="button" class="chip add" id="pickOwn">Add “${esc(pick.find.trim())}”</button>`}</div>`
+    :`<div class="cats" style="margin-top:12px" role="tablist">${GROUPS.map(x=>`<button type="button" role="tab" aria-selected="${x.id===pick.cat}" data-cat="${x.id}">${x.name}</button>`).join("")}</div>
+      <h3>Ready-made sets</h3><div class="chips">${g.sets.map((s,n)=>`<button type="button" class="chip" data-set="${n}" aria-pressed="${s[1].length===pick.list.length&&s[1].every(i=>has(i.l))}">${esc(s[0])}</button>`).join("")}</div>
+      <h3>${g.id==="places"?"Your places":"Or pick one by one"}</h3><div class="chips">${g.id==="places"?(pick.list.filter(x=>g.items.some(i=>i.l===x.l)).map(chip).join("")||'<span class="quiet">None yet.</span>')+'<span class="quiet" style="flex-basis:100%">To add any country, type its name in the box above.</span>':shown.map(chip).join("")+pick.list.filter(x=>!GROUPS.some(q=>q.items.some(i=>i.l===x.l)||q.sets.some(s=>s[1].some(i=>i.l===x.l)))).map(chip).join("")}</div>`}`,
+    pick.side==="rows"?"Compare what?":"Compare it with what?",
+    `<span id="pickN" class="quiet">${pick.list.length} of ${MAXN} chosen${pick.list.length?": "+esc(listOf(pick.list)):""}</span><span class="row"><button type="button" class="btn" id="pickClear">Clear</button><button type="button" class="btn main" id="pickOk" style="min-height:44px;font-size:1rem" ${pick.list.length?"":"disabled"}>Use these</button></span>`);
+  const inp=$("pickFind");inp.oninput=()=>{pick.find=inp.value;const at=inp.selectionStart;drawPick();const n=$("pickFind");n.focus();try{n.setSelectionRange(at,at);}catch(e){}};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const b=d.querySelector('.chips .chip[aria-pressed="false"], #pickOwn');if(b&&pick.find.trim())b.click();}};
+  const toggle=i=>{const at=pick.list.findIndex(x=>x.l===i.l);if(at>=0)pick.list.splice(at,1);else if(pick.list.length>=MAXN){toast(`You can compare up to ${MAXN} at once`);return;}else pick.list.push(copyOf(i));const y=d.querySelector(".db").scrollTop;drawPick();d.querySelector(".db").scrollTop=y;};
+  d.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{const i=findItem(b.dataset.item)||pick.list.find(x=>x.l===b.dataset.item);if(f)pick.find="";toggle(i);if(f)$("pickFind").focus();});
+  d.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{pick.list=copyOf(g.sets[+b.dataset.set][1]);drawPick();});
+  d.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{pick.cat=b.dataset.cat;drawPick();});
+  if($("pickOwn"))$("pickOwn").onclick=async()=>{const w=pick.find.trim().slice(0,80),known=DICT.get(w.toLowerCase());pick.find="";const it=known?{...copyOf(known),l:w}:idea(w,[w]);if(!known){$("pickOwn").disabled=true;$("pickOwn").textContent="Looking up similar words…";await enrich(it);}toggle(it);};
+  $("pickClear").onclick=()=>{pick.list=[];drawPick();};
+  $("pickOk").onclick=()=>{cfg[pick.side]=pick.list;keep();drawAsk();d.close();};
+}
+let ed=null;
+function openWords(){ed={ideas:copyOf(cfg.topic),raw:cfg.raw,own:!!cfg.raw,more:{}};drawWords();ed.ideas.forEach((x,n)=>suggest(n));}
+async function suggest(n){const it=ed.ideas[n];if(!it||!it.w[0])return;const mine=ed,r=await lookup(it.w[0]);if(r&&ed===mine){it._more=r.words;if($("words").open)drawWords();}}
+function drawWords(){
+  const d=show("words",ed.own?`<p class="quiet">For experienced searchers. Write it in PubMed's own style, with tags such as [tiab] and [mh]. The other databases get a translated version.</p><textarea class="field" id="rawBox" style="margin-top:10px" aria-label="PubMed search" spellcheck="false">${esc(ed.raw)}</textarea>`
+   :ed.ideas.map((t,n)=>`${n?'<p class="also">and also</p>':""}<div class="idea"><p>A paper must mention at least one of these words${ed.ideas.length>1?` <button type="button" class="btn small" data-drop="${n}" style="float:right">Remove</button>`:""}</p>
+      <div class="chips">${t.w.map((w,k)=>`<span class="chip word">${esc(w)}<button type="button" aria-label="Remove ${esc(w)}" data-w="${n},${k}">×</button></span>`).join("")}</div>
+      ${(t._more||[]).filter(x=>!t.w.some(w=>w.toLowerCase()===x.toLowerCase())).length?`<p style="margin:12px 0 6px">Similar words you can add</p><div class="chips">${t._more.filter(x=>!t.w.some(w=>w.toLowerCase()===x.toLowerCase())).map(x=>`<button type="button" class="chip add" data-more="${n}">${esc(x)}</button>`).join("")}</div>`:""}
+      <form class="row" data-add="${n}" style="margin-top:12px"><input class="field" placeholder="Add a word or phrase" aria-label="Add a word or phrase" maxlength="80"><button class="btn">Add</button></form>
+      ${t.m.length?`<p style="margin:10px 0 0">PubMed subject headings also used: ${esc(t.m.join(", "))}</p>`:""}</div>`).join("")+`<button type="button" class="btn" id="newIdea">Add another idea papers must mention</button>`,
+   ed.own?"Your own PubMed search":"Words to look for",
+   `<button type="button" class="btn" id="rawSwap">${ed.own?"Back to simple words":"Write my own PubMed search"}</button><button type="button" class="btn main" id="wordsOk" style="min-height:44px;font-size:1rem">Use these words</button>`);
+  d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const [n,k]=b.dataset.w.split(",").map(Number);ed.ideas[n].w.splice(k,1);if(!ed.ideas[n].w.length&&ed.ideas.length>1)ed.ideas.splice(n,1);drawWords();});
+  d.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ed.ideas[+b.dataset.more].w.push(b.textContent);drawWords();});
+  d.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{ed.ideas.splice(+b.dataset.drop,1);drawWords();});
+  d.querySelectorAll("[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector("input").value.trim(),n=+f.dataset.add;if(!v)return;const t=ed.ideas[n],first=!t.w.length;t.w.push(v);drawWords();$("words").querySelector(`[data-add="${n}"] input`).focus();if(first)enrich(t).then(()=>{if($("words").open)drawWords();suggest(n);});});
+  if($("newIdea"))$("newIdea").onclick=()=>{if(ed.ideas.length>=6)return toast("Six ideas is the most you can combine");ed.ideas.push(idea("idea",[]));drawWords();$("words").querySelector(`[data-add="${ed.ideas.length-1}"] input`).focus();};
+  $("rawSwap").onclick=()=>{if(ed.own){ed.own=false;}else{ed.own=true;if(!ed.raw)ed.raw=ed.ideas.filter(x=>x.w.length||x.m.length).map(x=>clause("pubmed",x)).join(" AND ");}drawWords();};
+  $("wordsOk").onclick=()=>{
+    if(ed.own){const v=$("rawBox").value.trim();if(!v)return toast("Write a search first");if((v.match(/\(/g)||[]).length!==(v.match(/\)/g)||[]).length||(v.match(/"/g)||[]).length%2)return toast("Check the brackets and quote marks: one is missing its partner");cfg.raw=v;}
+    else{const t=ed.ideas.filter(x=>x.w.length||x.m.length);if(!t.length)return toast("Add at least one word");t.forEach(x=>delete x._more);cfg.topic=t;cfg.raw="";}
+    topicJob++;keep();drawAsk();d.close();};
+}
+function openDbs(){
+  const d=show("dbs",`<p>Each database covers different journals, so searching several gives a fairer picture. The radar checks each one separately and tells you how many agree.</p>
+    ${Object.entries(DB).map(([k,b])=>{const off=conn&&k!=="pubmed";return `<label class="dbopt"><input type="checkbox" value="${k}" ${cfg.dbs.includes(k)&&!off?"checked":""} ${off?"disabled":""}><div><b>${b.name}</b><span>${b.about}. ${b.size}.${off?" Available on the website version.":""}${k==="openalex"&&!keys.openalex&&!off?` Without a free key you get about ${OA_FREE} searches a day (${oaLeft()} left today).`:""}</span></div></label>`;}).join("")}
+    <label class="dbopt"><input type="checkbox" id="noAn" ${cfg.noAnimals?"checked":""}><div><b>Leave out animal studies</b><span>Works in PubMed only.</span></div></label>
+    ${conn?"":`<details><summary>Add free access keys to search faster</summary><p class="quiet">Optional. Keys stay in this browser and are sent only to the database they belong to.</p>
+      <label for="kO" style="display:block;margin-top:10px;font-weight:600">OpenAlex key</label><p class="quiet">Ten times more searches a day. <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">Get one free</a></p><input class="field" id="kO" autocomplete="off" spellcheck="false" value="${esc(keys.openalex)}">
+      <label for="kN" style="display:block;margin-top:12px;font-weight:600">PubMed (NCBI) key</label><p class="quiet">About three times faster. <a href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener">Get one free</a></p><input class="field" id="kN" autocomplete="off" spellcheck="false" value="${esc(keys.ncbi)}"></details>`}
+    <details><summary>What about Scopus, Web of Science and others?</summary><p class="quiet" style="padding-bottom:12px">Scopus, Web of Science, Embase, CINAHL and PsycINFO only work with a paid subscription, so no free tool can count papers there. Open any square on the map to copy a ready-made search for each of them, and paste it in through your library. Google Scholar has no counting service, but every square links to it.</p></details>`,
+    "Where to search",`<span></span><button type="button" class="btn main" id="dbsOk" style="min-height:44px;font-size:1rem">Use these</button>`);
+  $("dbsOk").onclick=()=>{const l=[...d.querySelectorAll('.dbopt input[value]')].filter(x=>x.checked).map(x=>x.value).filter(x=>DB[x]);if(!l.length)return toast("Choose at least one database");
+    if(!conn){cfg.dbs=l;keys.openalex=$("kO").value.trim();keys.ncbi=$("kN").value.trim();store.set("keys",keys);}cfg.noAnimals=$("noAn").checked;keep();drawAsk();d.close();};
+}
+
+/* ================= 8. Making the map ================= */
+const WHY={network:"couldn't be reached",busy:"was too busy",quota:"has used up today's free searches",key:"didn't accept your key",query:"didn't understand the search"};
+async function runMap(){
+  if(running||!topicOK())return;
+  note("");
+  const c=copyOf(cfg),before=run,skipped=[];let dbs=usable();
+  const need=1+c.rows.length+c.cols.length+c.rows.length*c.cols.length;
+  if(dbs.includes("openalex")&&!keys.openalex&&oaLeft()<need&&dbs.length>1){dbs=dbs.filter(d=>d!=="openalex");skipped.push(`OpenAlex was left out: this map needs ${need} searches and about ${oaLeft()} of today's free ones remain. A free key under “Search in” gives you ten times more.`);}
+  run={cfg:c,when:new Date().toISOString().slice(0,10),res:{}};tab="all";running=true;stop=false;
+  dbs.forEach(d=>run.res[d]={T:null,R:c.rows.map(()=>null),C:c.cols.map(()=>null),O:c.rows.map(()=>c.cols.map(()=>null))});
+  $("goBtn").disabled=true;$("stopBtn").hidden=false;$("progLine").hidden=false;
+  $("prog").innerHTML=dbs.map(d=>`<div><span>${DB[d].name}</span><i><b id="p-${d}" style="width:0"></b></i><span id="pt-${d}">0 of ${need}</span></div>`).join("");
+  draw();$("headline").scrollIntoView({block:"nearest"});
+  let last=0;const paint=()=>{const t=Date.now();if(t-last>500){last=t;drawMap();}};
+  const fails={};
+  await Promise.all(dbs.map(async d=>{
+    const r=run.res[d],jobs=[["T"]];
+    c.rows.forEach((x,i)=>jobs.push(["R",i]));c.cols.forEach((x,j)=>jobs.push(["C",j]));c.rows.forEach((x,i)=>c.cols.forEach((y,j)=>jobs.push(["O",i,j])));
+    let at=0,done=0,dead=null;
+    const work=async()=>{while(at<jobs.length&&!stop&&!dead){
+      const [k,a,b]=jobs[at++],o=build(d,c,k==="R"||k==="O"?c.rows[a]:null,k==="C"?c.cols[a]:k==="O"?c.cols[b]:null);
+      try{let n=0;if(o){const key=d+"|"+o.q+"|"+(o.y||"");n=counts.get(key);if(n===undefined){n=await DB[d].count(o);counts.set(key,n);}}
+        if(k==="T")r.T=n;else if(k==="O")r.O[a][b]=n;else r[k][a]=n;}
+      catch(e){if(k==="O"&&e&&e.code==="query")r.bad=(r.bad||0)+1;else dead=e&&e.code||"network";}
+      done++;$("p-"+d).style.width=done/jobs.length*100+"%";$("pt-"+d).textContent=dead?"stopped":`${done} of ${jobs.length}`;paint();}};
+    await Promise.all(Array.from({length:d==="pubmed"&&keys.ncbi?5:DB[d].par},work));
+    if(dead)fails[d]=dead;else if(at>=jobs.length&&!stop)$("pt-"+d).textContent="done";
+  }));
+  running=false;$("goBtn").disabled=false;$("stopBtn").hidden=true;$("progLine").hidden=true;
+  // a database that never got its totals can't be judged, so it is left out
+  for(const d in run.res)if(!(run.res[d].T>0)||!run.res[d].O.flat().some(n=>typeof n==="number")){if(!fails[d]&&run.res[d].T===0)skipped.push(`${DB[d].name} has no papers on this topic.`);delete run.res[d];}
+  run.partial=stop||Object.keys(fails).length>0;if(!run.partial)counts.clear();
+  Object.entries(fails).forEach(([d,w])=>skipped.push(`${DB[d].name} ${WHY[w]||WHY.network}.${run.res[d]?" The part it finished is used.":""}${w==="quota"?" It resets at midnight UTC, or add a free key under “Search in”.":""}`));
+  if(!hasMap(run)){run=before;note(Object.keys(fails).length?`No map this time. ${skipped.map(esc).join(" ")} Check your internet connection, or whether an ad blocker or office network blocks research sites, then try again.`:stop?"Stopped before there was enough to show.":"No papers found for this topic. Try fewer ideas or more common words under “Change words”.");}
+  else{store.set("run",run);if(stop)skipped.unshift("Stopped early, so some squares are empty. Press “Find the gaps” to carry on.");else if(Object.keys(fails).length)skipped.push("Press “Find the gaps” to try the missing part again.");note(skipped.map(esc).join(" "));}
+  draw();
+}
+
+/* ================= 9. Showing the map ================= */
+const SAY={big:"Big gap",gap:"Gap",ok:"About right",lots:"Well studied",mixed:"Databases differ",tiny:"Too few to judge"};
+const KEYTEXT={big:"at most half the papers you'd expect",gap:"clearly fewer papers than expected",ok:"no clear difference from what you'd expect",lots:"more papers than expected",mixed:"some say gap, others don't",tiny:"fewer than 3 papers expected in most databases"};
+const short=n=>n>=10000?Math.round(n/1000)+"k":n>=1000?(n/1000).toFixed(1).replace(".0","")+"k":near(n);
+const found=x=>`${short(x.top.o)} ${x.top.o===1?"paper":"papers"}${x.rows.length>1?" in "+DB[x.top.id].name:""}`;
+const only=()=>tab==="all"?null:tab;
+const pairName=(r,k)=>`${r.l} and ${low(k.l)}`;
+function agreeText(x){if(only()||x.rows.length<2||!x.agree)return "";const w=x.n<x.rows.length?" with enough papers":"";return x.agree===x.n?(x.n===2?`Both databases${w} agree.`:`All ${x.n} databases${w} agree.`):`${x.agree} of ${x.n} databases${w} agree.`;}
+function allCells(){const o=[];run.cfg.rows.forEach((r,i)=>run.cfg.cols.forEach((k,j)=>{const x=cell(run,i,j,only());if(x.v)o.push({i,j,r,k,...x});}));return o;}
+const gapList=()=>allCells().filter(x=>x.v==="big"||x.v==="gap").sort((a,b)=>b.agree/b.n-a.agree/a.n||a.z-b.z);
+function drawMap(){
+  if(!run)return;const c=run.cfg,g1=groupOf(c.rows),g2=groupOf(c.cols),o=only(),ds=o?[o]:Object.keys(run.res);
+  const tot=(k,i)=>{const v=ds.map(d=>run.res[d]&&run.res[d][k][i]).filter(n=>typeof n==="number");return v.length?short(Math.max(...v)):"";};
+  $("map").innerHTML=`<caption class="sr">${esc(topicName(c))}: ${esc(g1.name)} compared with ${esc(g2.name)}</caption><thead><tr><td></td>${c.cols.map((k,j)=>`<th scope="col"><button type="button" data-c="${j}" title="See all papers">${esc(k.l)}</button><small>${tot("C",j)}</small></th>`).join("")}</tr></thead><tbody>${c.rows.map((r,i)=>`<tr><th scope="row"><button type="button" data-r="${i}" title="See all papers">${esc(r.l)}</button><small>${tot("R",i)}</small></th>${c.cols.map((k,j)=>{
+    const x=cell(run,i,j,o);if(!x.v)return `<td><button type="button" class="c ${running?"wait":"tiny"}" ${running?"disabled":`data-i="${i}" data-j="${j}"`} aria-label="${esc(pairName(r,k))}: no count"><span>${running?"":"No count"}</span></button></td>`;
+    const n=short(x.top.o);return `<td><button type="button" class="c ${x.v}" data-i="${i}" data-j="${j}" aria-label="${esc(pairName(r,k))}: ${SAY[x.v]}, ${found(x)}, about ${short(x.top.e)} expected"><b>${n}</b><span>${view==="simple"?(x.v==="tiny"?"Too few":x.v==="mixed"?"Unclear":SAY[x.v]):"of "+short(x.top.e)}</span></button></td>`;}).join("")}</tr>`).join("")}</tbody>`;
+}
+function draw(){
+  drawAsk();$("tools").hidden=!run||running;
+  if(!run){$("headline").textContent="Your map will appear here";$("sub").textContent="";$("map").innerHTML="";$("tabs").innerHTML="";$("gaps").innerHTML="";return;}
+  const c=run.cfg,ds=Object.keys(run.res),g=running?[]:gapList();if(tab!=="all"&&!run.res[tab])tab="all";
+  $("headline").textContent=running?`Searching for ${topicLow(c)}…`:g.length?`${plural(g.length,"gap")} in research on ${topicLow(c)}`:`No clear gaps in research on ${topicLow(c)}`;
+  const when=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  $("sub").textContent=running?"The map fills in as each database answers.":(run.demo?"This is an example. Change anything above to make your own. ":"")+`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:"Try narrower choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
+  $("tabs").innerHTML=(ds.length>1&&!running?[["all","All together"],...ds.map(d=>[d,DB[d].name])].map(([k,n])=>`<button type="button" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join(""):"")+(running?"":`<label class="push"><input type="checkbox" id="viewBox" ${view==="simple"?"":"checked"} style="width:20px;height:20px;accent-color:var(--link)"> Show expected numbers</label>`);
+  drawMap();
+  $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="mixed"||(ds.length>1&&tab==="all")).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");
+  $("gaps").innerHTML=g.length?g.slice(0,8).map(x=>`<li><button type="button" data-i="${x.i}" data-j="${x.j}"><b>${esc(pairName(x.r,x.k))}</b><span class="meter"><i style="width:${Math.min(100,Math.round(x.top.o/Math.max(x.top.e,.01)*100))}%"></i></span><span>${found(x)}, about ${short(x.top.e)} expected. ${agreeText(x)}</span></button></li>`).join(""):`<li class="quiet" style="padding:10px 6px">${running?"Waiting for the counts…":"Nothing stands out as missing."}</li>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab],#map button,.gaps button");if(!b||!run)return;
+  if(b.dataset.tab){tab=b.dataset.tab;draw();return;}
+  if(running)return;
+  if(b.dataset.i)openSheet({c:run.cfg,i:+b.dataset.i,j:+b.dataset.j,dbs:Object.keys(run.res)});
+  else if(b.dataset.r)openSheet({c:run.cfg,i:+b.dataset.r,dbs:Object.keys(run.res)});
+  else if(b.dataset.c)openSheet({c:run.cfg,j:+b.dataset.c,dbs:Object.keys(run.res)});
+});
+$("tabs").addEventListener("change",e=>{if(e.target.id==="viewBox"){view=e.target.checked?"numbers":"simple";drawMap();}});
+
+/* ================= 10. Looking inside one square ================= */
+let sh=null;
+const OTHER={scopus:["Scopus","https://www.scopus.com/search/form.uri?display=advanced"],wos:["Web of Science","https://www.webofscience.com/wos/woscc/advanced-search"],embase:["Embase","https://www.embase.com/"],cochrane:["Cochrane Library","https://www.cochranelibrary.com/advanced-search/search-manager"],ebsco:["CINAHL or PsycINFO (EBSCO)","https://search.ebscohost.com/"]};
+function scholar(c,r,k){const w=x=>x?(x.y?"":`"${x.w[0]||x.l}"`):"",y=years(c,[r,k]);
+  const q=[c.raw?c.text:c.topic.map(t=>t.w.length>1?`("${t.w.slice(0,3).join('" OR "')}")`:`"${t.w[0]||t.m[0]}"`).join(" "),w(r),w(k)].filter(Boolean).join(" ").slice(0,250);
+  return "https://scholar.google.com/scholar?q="+enc(q)+(y?`&as_ylo=${y[0]}&as_yhi=${y[1]}`:"");}
+function verdict(x,r,k,c){
+  const pc=Math.round(x.ratio*100);
+  if(x.v==="big"||x.v==="gap")return `<b>${SAY[x.v]}.</b> ${pc?`${x.rows.length>1?"Databases typically hold":"There are"} only about ${pc}% of the papers you'd expect.`:"No papers were found where some would be expected."} ${agreeText(x)}`;
+  if(x.v==="lots")return `<b>Well studied.</b> There are more papers than you'd expect (${found(x)}, about ${short(x.top.e)} expected). A new study here needs a fresh angle. ${agreeText(x)}`;
+  if(x.v==="mixed")return `<b>The databases differ.</b> Some show a gap here and others don't, so look at each one below before you decide.`;
+  if(x.v==="tiny")return `<b>Too few to judge.</b> Even with an even spread, fewer than 3 papers would be expected in most of the databases searched. Try a broader choice, such as a whole region instead of one place.`;
+  return `<b>About right.</b> The number of papers isn't clearly different from what you'd expect.`;
+}
+function gapSentence(x,r,k,c){const ds=x.rows.map(y=>DB[y.id].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 2.0; Latif, 2026).`;}
+function openSheet(o){
+  const {c,i,j}=o,r=i!=null?c.rows[i]:null,k=j!=null?c.cols[j]:null,x=r&&k&&run&&run.cfg===c?cell(run,i,j,null):null;
+  sh={...o,r,k,n:10,sort:"best",free:false,list:null,errs:[],id:Math.random()};
+  const title=r&&k?esc(pairName(r,k)):r||k?esc((r||k).l):"Papers on "+esc(topicLow(c));
+  show("sheet",`${x&&x.v?`<p class="verdict">${verdict(x,r,k,c)}</p><dl class="bars">${(()=>{const m=Math.max(...x.rows.map(y=>Math.max(y.o,y.e)),1);return x.rows.map(y=>`<div><dt>${DB[y.id].name}<span>${fmt(y.o)} found, ${near(y.e)} expected</span></dt><dd><i style="width:${y.o/m*100}%"></i><i class="e" style="width:${y.e/m*100}%"></i></dd></div>`).join("");})()}</dl>
+      <p class="quiet" style="margin-top:10px">Dark bar: papers found. Light bar: papers expected if this topic's research were spread evenly.</p>
+      ${x.v!=="tiny"?`<div class="row" style="margin-top:14px"><button type="button" class="btn small" id="copyGap">Copy a sentence for my proposal</button>${ai?'<button type="button" class="btn small" id="draftBtn">Draft a research question with AI</button>':""}</div><div id="draft"></div>`:""}`:""}
+    <h3>Papers that exist</h3>
+    <div class="row" style="align-items:center;margin-bottom:8px"><label class="quiet" for="sortBy">Show</label><select class="field" id="sortBy" style="flex:0 1 190px;min-height:42px"><option value="best">best matches</option><option value="new">newest first</option><option value="cited">most cited</option></select>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="freeOnly" style="width:20px;height:20px;accent-color:var(--link)">Free to read only</label></div>
+    <div id="paperBox"><p class="quiet">Looking in ${o.dbs.map(d=>DB[d].name).join(", ")}…</p></div>
+    ${conn?"":`<h3>Studies already under way</h3><div id="trialBox"><p class="quiet">Checking ClinicalTrials.gov…</p></div>`}
+    <h3>Check other places</h3>
+    <p class="quiet">Google Scholar opens ready to go. For the others, copy the search and paste it in through your library.</p>
+    <p style="margin:10px 0"><a class="btn small" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${esc(scholar(c,r,k))}" target="_blank" rel="noopener">Open Google Scholar</a></p>
+    ${Object.entries(OTHER).map(([d,[n,u]])=>str(n,build(d,c,r,k),u)).join("")}
+    <h3>Exact searches used</h3>${o.dbs.map(d=>{const q=build(d,c,r,k);return str(DB[d].name,q,q&&DB[d].link(q.q),true);}).join("")}`,title);
+  $("sheet").querySelector(".db").scrollTop=0;
+  $("sheet").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.closest("details").querySelector(".str").textContent,"Search copied"));
+  if($("copyGap"))$("copyGap").onclick=()=>copyText(gapSentence(x,r,k,c),"Sentence copied");
+  if($("draftBtn"))$("draftBtn").onclick=()=>draft(x,r,k,c);
+  $("sortBy").onchange=e=>{sh.sort=e.target.value;sh.n=10;loadPapers();};$("freeOnly").onchange=e=>{sh.free=e.target.checked;drawPapers();};
+  loadPapers();if(!conn)loadTrials(c,r,k,sh.id);
+}
+const str=(n,q,u,open)=>q?`<details><summary>${n}</summary><div class="str" tabindex="0">${esc(q.q)}${q.y?` [years ${q.y[0]} to ${q.y[1]}]`:""}</div><p class="row" style="margin:0 0 12px"><button type="button" class="btn small" data-copy>Copy search</button>${u?`<a class="btn small" style="text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener">Open ${n.replace(/ \(.*/,"")}</a>`:""}</p></details>`:"";
+async function loadPapers(){
+  const me=sh,id=sh.id=Math.random();$("paperBox").innerHTML=me.list?$("paperBox").innerHTML:$("paperBox").innerHTML;
+  const errs=[],dbs=conn?["pubmed","paperguide"]:me.dbs;
+  const lists=(await Promise.all(dbs.map(async d=>{
+    const o=d==="paperguide"?{}:build(d,me.c,me.r,me.k);if(!o)return null;
+    try{return {db:d,list:d==="paperguide"?await conn.papers(me):await DB[d].papers(o,me.n,me.sort)};}catch(e){errs.push(`${(DB[d]||{name:"Paperguide"}).name} ${WHY[e&&e.code]||WHY.network}.`);return null;}
+  }))).filter(Boolean);
+  if(sh!==me||me.id!==id)return;
+  me.full=lists.some(l=>l.list.length>=me.n);me.errs=errs;me.list=mergePapers(lists);rank(me);drawPapers();
+}
+/* Best matches first: a paper that names your choices in its title is a better lead than one that only mentions them in passing. */
+function rank(s){const has=(t,x)=>x&&!x.y&&[...(x.w||[]),...(x.m||[])].some(w=>t.includes(w.replace(/\*$/,"").toLowerCase()));
+  s.list.forEach(p=>{const t=p.title.toLowerCase(),a=(p.abstract||"").toLowerCase();[s.r,s.k,...(s.c.raw?[]:s.c.topic)].forEach((x,i)=>{if(has(t,x))p.score+=i<2?.12:.06;else if(a&&has(a,x))p.score+=.03;});});}
+const keyOf=p=>p.doi||p.pmid||p.title.toLowerCase().slice(0,120);
+const safe=u=>/^https?:\/\//i.test(u||"")?u:"";
+function paperHTML(p,n){
+  const a=p.authors||[],src=(p.src||[]).map(d=>(DB[d]||{name:"Paperguide"}).name);
+  return `<li><h4>${safe(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</h4><p class="m">${esc(a.length>3?a.slice(0,3).join(", ")+" and others":a.join(", "))}${a.length?". ":""}${esc(p.journal||"")}${p.year?` (${p.year})`:""}${p.cited?`. Cited ${plural(p.cited,"time")}`:""}${src.length?`. Found in ${src.join(", ")}`:""}</p>
+   <div class="a"><button type="button" data-save="${n}">${saved.has(keyOf(p))?"Saved (remove)":"Save"}</button>${p.abstract||p.pmid?`<button type="button" data-abs="${n}">Read summary</button>`:""}${safe(p.free)?`<a href="${esc(p.free)}" target="_blank" rel="noopener">Free full text</a>`:""}</div><p class="abs" hidden></p></li>`;}
+function wirePapers(box,list,after){
+  box.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const p=list[+b.dataset.save],k=keyOf(p);if(saved.has(k))saved.delete(k);else saved.set(k,{k,title:p.title,authors:p.authors,journal:p.journal,year:p.year,doi:p.doi,pmid:p.pmid,url:p.url,free:p.free,abstract:(p.abstract||"").slice(0,4000),src:p.src});store.set("saved",[...saved.values()]);$("savedN").textContent=saved.size;b.textContent=saved.has(k)?"Saved (remove)":"Save";if(after)after();});
+  box.querySelectorAll("[data-abs]").forEach(b=>b.onclick=async()=>{const p=list[+b.dataset.abs],t=b.closest("li").querySelector(".abs");if(!t.hidden){t.hidden=true;b.textContent="Read summary";return;}t.hidden=false;b.textContent="Hide summary";
+    if(!p.abstract&&p.pmid&&!conn){t.textContent="Loading…";try{const j=await getJSON("epmc",130,DB.epmc.url(`EXT_ID:${p.pmid} AND SRC:MED`,{pageSize:1,resultType:"core"}));p.abstract=strip((((j.resultList||{}).result||[])[0]||{}).abstractText);}catch(e){}}
+    t.textContent=p.abstract||"No summary is available for this paper.";});
+}
+function drawPapers(){
+  if(!sh||!sh.list)return;let l=sh.list.filter(p=>!sh.free||safe(p.free));
+  if(sh.sort==="new")l.sort((a,b)=>(b.year||0)-(a.year||0));else if(sh.sort==="cited")l.sort((a,b)=>(b.cited||0)-(a.cited||0));else l.sort((a,b)=>b.score-a.score);
+  const box=$("paperBox");
+  box.innerHTML=(l.length?`<ul class="papers">${l.map(paperHTML).join("")}</ul>`:`<p class="quiet">${sh.list.length?"None of these are marked as free to read.":"No papers found. That fits with a real gap, but check the other places below too."}</p>`)+(sh.errs.length?`<p class="quiet" style="margin-top:8px">${sh.errs.map(esc).join(" ")}</p>`:"")
+    +(l.length?`<p class="row" style="margin-top:12px">${sh.full&&sh.n<100?'<button type="button" class="btn" id="moreP">Show more papers</button>':""}<button type="button" class="btn" id="saveAll">Save all ${l.length}</button><button type="button" class="btn" id="risP">Export to Zotero, Mendeley or EndNote</button></p>`:"");
+  wirePapers(box,l);
+  if($("moreP"))$("moreP").onclick=e=>{e.target.disabled=true;e.target.textContent="Loading…";sh.n=sh.n===10?30:100;loadPapers();};
+  if($("saveAll"))$("saveAll").onclick=()=>{box.querySelectorAll("[data-save]").forEach(b=>{if(!saved.has(keyOf(l[+b.dataset.save])))b.click();});toast("Saved");};
+  if($("risP"))$("risP").onclick=()=>give("papers.ris",ris(l),"application/x-research-info-systems");
+}
+async function loadTrials(c,r,k,id){
+  let t=null;const me=sh;try{t=await trialsFor(c,r,k);}catch(e){}
+  if(sh!==me)return;const b=$("trialBox");if(!b)return;
+  b.innerHTML=!t?'<p class="quiet">ClinicalTrials.gov couldn\'t be reached.</p>':!t.n?'<p class="quiet">No registered studies found, so nobody appears to be filling this gap through a registered trial.</p>':`<p>${plural(t.n,"registered study","registered studies")} on ClinicalTrials.gov. <a href="${esc(t.link)}" target="_blank" rel="noopener">See all</a></p><ul class="papers">${t.list.map(s=>`<li><h4><a href="https://clinicaltrials.gov/study/${esc(s.id)}" target="_blank" rel="noopener">${esc(s.title)}</a></h4><p class="m">${esc(s.by)}. ${esc(s.status)}${s.start?`, started ${esc(s.start)}`:""}</p></li>`).join("")}</ul>`;
+}
+
+/* ================= 11. Saved papers, downloads and help ================= */
+function ris(l){return "\ufeff"+l.map(p=>["TY  - JOUR","TI  - "+p.title,...(p.authors||[]).map(a=>"AU  - "+a),p.journal&&"JO  - "+p.journal,p.year&&"PY  - "+p.year,p.doi&&"DO  - "+p.doi,p.pmid&&"AN  - PMID:"+p.pmid,p.url&&"UR  - "+p.url,p.abstract&&"AB  - "+p.abstract,"ER  - "].filter(Boolean).map(s=>s.replace(/[\r\n]+/g," ")).join("\r\n")).join("\r\n\r\n")+"\r\n";}
+const csvRow=r=>r.map(v=>{let s=String(v==null?"":v);if(/^[=+\-@]/.test(s)&&!/^-?[\d.]+$/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",");
+async function give(name,data,type){
+  const blob=data instanceof Blob?data:new Blob([data],{type:(type||"text/plain")+";charset=utf-8"});
+  if(saver){try{await saver.save({filename:name,data:blob});}catch(e){}return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+}
+function openSaved(){
+  const l=[...saved.values()].reverse();
+  show("saved",l.length?`<p class="row" style="margin-bottom:12px"><button type="button" class="btn" id="sRis">Export to Zotero, Mendeley or EndNote</button><button type="button" class="btn" id="sCsv">Download spreadsheet</button><button type="button" class="btn" id="sClear">Remove all</button></p><p class="quiet">Kept in this browser only.</p><ul class="papers">${l.map(paperHTML).join("")}</ul>`:'<p>Nothing saved yet. Open any square on the map and press Save under a paper to keep it here. You can then export the list to Zotero, Mendeley, EndNote or a spreadsheet.</p>',"Saved papers");
+  if(!l.length)return;wirePapers($("saved"),l);
+  $("sRis").onclick=()=>give("saved-papers.ris",ris(l),"application/x-research-info-systems");
+  $("sCsv").onclick=()=>give("saved-papers.csv","\ufeff"+[["Title","Authors","Journal","Year","DOI","PubMed ID","Link","Found in"],...l.map(p=>[p.title,(p.authors||[]).join("; "),p.journal,p.year,p.doi,p.pmid,p.url,(p.src||[]).map(d=>(DB[d]||{name:"Paperguide"}).name).join("; ")])].map(csvRow).join("\n"),"text/csv");
+  $("sClear").onclick=e=>{if(e.target.dataset.sure){saved.clear();store.set("saved",[]);$("savedN").textContent=0;openSaved();}else{e.target.dataset.sure=1;e.target.textContent=`Really remove ${plural(l.length,"paper")}?`;}};
+}
+function mapCSV(){
+  const c=run.cfg,out=[["Database",groupOf(c.rows).name,groupOf(c.cols).name,"Papers found","Expected","Percent of expected","z-score","Result","Search used"]];
+  c.rows.forEach((r,i)=>c.cols.forEach((k,j)=>{const x=cell(run,i,j,null);if(!x.v)return;
+    out.push(["All together",r.l,k.l,x.min===x.max?x.min:`${x.min} to ${x.max}`,x.rows.length>1?`${near(x.emin)} to ${near(x.emax)}`:near(x.emin),Math.round(x.ratio*100),x.z.toFixed(2),SAY[x.v]+(x.agree?` (${x.agree} of ${x.n} databases)`:""),""]);
+    x.rows.forEach(y=>{const q=build(y.id,c,r,k);out.push([DB[y.id].name,r.l,k.l,y.o,y.e.toFixed(2),Math.round(y.o/Math.max(y.e,.01)*100),y.z.toFixed(2),y.v==="gap"&&y.o<=.5*y.e?SAY.big:SAY[y.v],q?q.q+(q.y?` [years ${q.y[0]}-${q.y[1]}]`:""):""]);});}));
+  return "\ufeff"+out.map(csvRow).join("\n");
+}
+function methodsText(){
+  const c=run.cfg,ds=Object.keys(run.res).map(d=>DB[d].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `We used Evidence Gap Radar 2.0 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total). A combination was called a gap in a database when the count had a Poisson z-score of −2 or lower and was at most 75% of the expected count, or when no papers were found and at least 3 were expected. Combinations with fewer than 3 expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 2.0.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar`;
+}
+function mapPNG(){
+  const c=run.cfg,g=gapList(),S=2,cw=128,ch=64,lw=190,top=108,W=lw+c.cols.length*cw+48,H=top+70+c.rows.length*ch+96,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
+  const x=cv.getContext("2d");x.scale(S,S);const F=(z,w)=>{x.font=`${w||400} ${z}px "Atkinson Hyperlegible Next",Verdana,sans-serif`;};
+  const wrap=(t,X,Y,w,lh,max,al)=>{const ws=t.split(" ");let l="",n=[];ws.forEach(q=>{if(x.measureText(l+" "+q).width>w&&l){n.push(l);l=q;}else l=l?l+" "+q:q;});n.push(l);if(n.length>max){n=n.slice(0,max);n[max-1]+="…";}x.textAlign=al||"left";n.forEach((s,i)=>x.fillText(s,X,Y+i*lh));return n.length;};
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#142f2c";F(25,700);const n=wrap(`${topicName(c)}: ${plural(g.length,"research gap")}`,24,44,W-48,30,2);
+  F(14);x.fillStyle="#4b6460";wrap($("sub").textContent.replace(/^This is an example\. Change anything above to make your own\. /,""),24,44+n*30-4,W-48,19,3);
+  const y0=top+66;
+  F(14,700);x.fillStyle="#142f2c";c.cols.forEach((k,j)=>{wrap(k.l,24+lw+j*cw+cw/2,y0-44,cw-12,17,3,"center");});
+  c.rows.forEach((r,i)=>{x.fillStyle="#142f2c";F(15,700);wrap(r.l,24,y0+i*ch+ch/2,lw-14,17,2);
+    c.cols.forEach((k,j)=>{const q=cell(run,i,j,only()),X=24+lw+j*cw+2,Y=y0+i*ch+2,w=cw-4,h=ch-4;if(!q.v)return;
+      x.fillStyle={big:"#ffeadb",gap:"#ffeadb",ok:"#eef4f2",lots:"#a9d8d1",mixed:"#e9e6f4",tiny:"#ffffff"}[q.v];x.fillRect(X,Y,w,h);
+      if(q.v==="big"||q.v==="gap"){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.strokeStyle=q.v==="big"?"#ff9a5c":"#ffc199";x.lineWidth=q.v==="big"?2.2:1.3;for(let z=-h;z<w;z+=11){x.beginPath();x.moveTo(X+z,Y+h);x.lineTo(X+z+h,Y);x.stroke();}x.restore();}
+      if(q.v==="big"){x.strokeStyle="#b23a06";x.lineWidth=2;x.strokeRect(X+1,Y+1,w-2,h-2);}if(q.v==="tiny"){x.strokeStyle="#cfdcd9";x.lineWidth=1;x.setLineDash([4,3]);x.strokeRect(X+.5,Y+.5,w-1,h-1);x.setLineDash([]);}
+      const a=short(q.top.o),b=q.v==="tiny"?"Too few":q.v==="mixed"?"Unclear":SAY[q.v];x.textAlign="center";F(17,700);
+      if(q.v==="big"||q.v==="gap"){const m=x.measureText(a).width;x.fillStyle="#ffeadb";x.fillRect(X+w/2-m/2-5,Y+12,m+10,18);F(13,700);const m2=x.measureText(b).width;x.fillRect(X+w/2-m2/2-5,Y+33,m2+10,16);F(17,700);}
+      x.fillStyle=q.v==="tiny"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
+  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected if research were spread evenly. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 2.0, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
+  cv.toBlob(b=>give("evidence-gap-map.png",b,"image/png"));
+}
+$("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)return;const d=b.dataset.do;
+  if(d==="png"){try{await document.fonts.load('700 17px "Atkinson Hyperlegible Next"');}catch(_){}mapPNG();}
+  else if(d==="csv")give("evidence-gap-map.csv",mapCSV(),"text/csv");else if(d==="methods")copyText(methodsText(),"Methods text copied");
+  else if(d==="link")copyText(location.href.split("#")[0]+"#map="+b64.en(JSON.stringify(packCfg(run.cfg))),"Link copied. Whoever opens it gets fresh counts");
+  else if(d==="print")window.print();};
+function openHelp(){show("help",`<div class="help">
+  <div><h3>What it does</h3><p>You name a topic and two things to compare, such as countries and types of study. The radar counts the papers for every pair and shows which pairs have been left out.</p></div>
+  <div><h3>How it decides something is a gap</h3><p>A small country will always have fewer papers than a big one, so a low number alone proves nothing. The radar works out how many papers you'd expect for each pair if research were spread evenly.</p><p>For example, say one in five papers on your topic is a cohort study. Then about one in five of Nepal's papers should be cohort studies too. If there are far fewer, that's a gap.</p><p>Each database is judged on its own. At least two must have enough papers to judge, and more than half of those must agree before something is called a gap. PubMed and Europe PMC share many papers, so a third and fourth database make the answer stronger.</p></div>
+  <div><h3>How to use it well</h3><p>Open a gap and read the papers that do exist. Check whether a registered study is already filling it. Then try the same search in Google Scholar, and in Scopus or Web of Science if your library has them.</p></div>
+  <div><h3>What it can't do</h3><p>It counts search results. Nobody has read them to check they fit, and papers that use unusual words are missed. A gap may also exist for a good reason: the question might not matter there, or might be impossible to study.</p><p>It finds leads for a proper review. It doesn't replace one.</p></div>
+  <div><h3>Your privacy</h3><p>Your searches go straight from your browser to the databases. Saved papers and keys stay in this browser.</p></div></div>`,"How it works");}
+
+/* ================= 12. Connector version (inside an AI assistant) ================= */
+function payload(r){let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==="string"){try{p=JSON.parse(p);}catch(e){}}return p||{};}
+async function setupConnector(){
+  const w=window.claude;if(!w||typeof w.use!=="function")return;
+  const [m,s,d]=await Promise.all(["mcp","sample","downloads"].map(n=>w.use(n).catch(()=>null)));
+  saver=d;ai=s;if(!m)return;
+  const call=async(sv,t,i)=>{let last;for(let n=0;n<4;n++){try{const p=payload(await m.callTool(sv,t,i,{cache:{staleTime:300000,gcTime:86400000,refresh:n>0}}));if(p.code==="RATE_LIMIT_EXCEEDED"){await sleep(((p.details||{}).retryAfter||2)*1000+400*n);continue;}return p;}catch(e){last=e;if(e&&e.retryable&&n<2){await sleep(1500);continue;}break;}}
+    throw {code:last&&/connected|reauth|manifest|approval|policy|selection/.test(last.code||"")?"network":last?"query":"busy"};};
+  conn={papers:async s=>{const y=years(s.c,[s.r,s.k]),q=[topicName(s.c),s.r&&!s.r.y&&s.r.l,s.k&&!s.k.y&&s.k.l].filter(Boolean).join(" ").slice(0,480);const p=await call("Paperguide","search",{query:q,limit:Math.min(20,s.n),...(y?{year_min:y[0],year_max:y[1]}:{})});
+    return (p.results||[]).map(a=>({title:strip(a.title),authors:a.authors||[],journal:a.journal||"",year:parseInt(a.publication_date,10)||null,doi:doi(a.doi),cited:a.citation_count,abstract:strip(a.abstract),free:a.is_open_access?a.pdf_url||"":"",url:a.doi?"https://doi.org/"+a.doi:a.url}));}};
+  DB.pubmed.par=2;
+  DB.pubmed.count=async o=>num((await call("PubMed","search_articles",{query:o.q,max_results:1})).total_count);
+  DB.pubmed.papers=async(o,n,sort)=>{const ids=(await call("PubMed","search_articles",{query:o.q,max_results:Math.min(n,30),sort:sort==="new"?"pub_date":"relevance"})).pmids||[];if(!ids.length)return [];
+    return ((await call("PubMed","get_article_metadata",{pmids:ids})).articles||[]).map(a=>{const i=a.identifiers||{};return {title:strip(a.title),authors:(a.authors||[]).map(x=>[x.last_name,x.initials].filter(Boolean).join(" ")),journal:(a.journal||{}).title||"",year:+((a.publication_date||{}).year)||null,doi:doi(i.doi||a.doi),pmid:i.pmid||"",abstract:strip(a.abstract),url:`https://pubmed.ncbi.nlm.nih.gov/${i.pmid}/`};});};
+}
+async function draft(x,r,k,c){
+  const b=$("draftBtn"),o=$("draft"),me=sh;b.disabled=true;o.innerHTML='<p class="quiet" style="margin-top:10px">Drafting…</p>';
+  try{const d=await ai.json(`Help a public health researcher turn a possible evidence gap into a study a small team could do.
+Topic: ${topicName(c)}. Gap: ${r.l} with ${k.l}. Papers found: ${x.rows.map(y=>`${y.o} in ${DB[y.id].name} (${near(y.e)} expected)`).join(", ")}.
+Existing papers: ${(me.list||[]).slice(0,6).map(p=>p.title).join(" | ")||"none listed"}.
+Write in plain English. Don't cite or invent papers, and don't say the gap is proven.
+Reply with ONLY JSON: {"question":string,"who":string,"what":string,"compare":string,"outcome":string,"design":string,"why":string,"check":[string,string,string]}`);
+    if(sh!==me)return;if(!d||!d.question)throw 0;
+    o.innerHTML=`<div class="idea" style="margin-top:12px"><p class="verdict" style="color:var(--ink)"><b>${esc(d.question)}</b></p><ul>${[["Who",d.who],["What",d.what],["Compared with",d.compare],["Outcome",d.outcome],["Study design",d.design],["Why it matters",d.why]].filter(z=>z[1]).map(([a,t])=>`<li><b>${a}:</b> ${esc(t)}</li>`).join("")}${Array.isArray(d.check)?`<li><b>Check first:</b> ${esc(d.check.join("; "))}</li>`:""}</ul><p style="margin-top:8px">Drafted by AI. Check it before you use it.</p></div>`;
+  }catch(e){if(sh===me)o.innerHTML='<p class="quiet" style="margin-top:10px">The draft didn\'t come through. Press the button to try again.</p>';}
+  b.disabled=false;
+}
+
+/* ================= 13. Start ================= */
+(async()=>{
+  let shared=null;const h=/^#map=(.+)$/.exec(location.hash);
+  if(h){try{shared=unpackCfg(JSON.parse(b64.de(h[1])));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}
+  cfg=shared||okCfg(store.get("cfg",null))||copyOf(DEFAULT);
+  const old=store.get("run",null);run=hasMap(old)?old:DEMO&&{...DEMO,cfg:copyOf(DEFAULT)};
+  setupAsk();
+  if(window.claude){$("linkBtn").hidden=$("printBtn").hidden=true;}
+  draw();
+  await setupConnector();if(conn||ai)draw();
+  if(shared)runMap();else if(h)note("That link is damaged, so it couldn't be opened. Ask for it again.");
 })();
 })();
 </script>

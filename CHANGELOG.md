@@ -2,10 +2,29 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-23
+
+A new version of the whole tool.
+
+### Added
+- **More databases:** gaps are now judged across PubMed, Europe PMC, OpenAlex, DOAJ and ERIC. Each database votes, and more than half must agree.
+- **Plain-language topics:** type a topic in ordinary words. The radar finds similar words and shows them, and you can change them. Writing your own PubMed search still works.
+- **More than 280 ready-made choices** for places, study types, people, health problems, environment, solutions and years. You can add your own.
+- Papers from all databases in one list without repeats, with sorting, a free-to-read filter, summaries and saving.
+- Export to Zotero, Mendeley and EndNote.
+- Registered studies from ClinicalTrials.gov for each square.
+- Copy-ready searches for Scopus, Web of Science, Embase, the Cochrane Library, CINAHL and PsycINFO.
+- "Just show me the papers", for when you don't need a map.
+- Download the map as a picture, share it as a link, print it, or copy a methods paragraph.
+- A start and end year.
 
 ### Changed
-- The page names its author, and wording about the connector version is clearer.
+- A new design with one main button, plain words, hatching as well as colour for gaps, and a phone layout.
+- **Gap rule:** a database needs at least 3 expected papers before it can judge. "Well studied" now also needs 25% more papers than expected.
+- PubMed leaves out animal-only studies instead of requiring the "humans" heading, so new papers are counted sooner.
+
+### Removed
+- The separate beyond-PubMed check. OpenAlex now counts towards the map itself.
 
 ## [1.1.0] - 2026-12-23
 

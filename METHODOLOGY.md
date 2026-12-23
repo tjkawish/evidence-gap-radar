@@ -1,103 +1,102 @@
 # Methodology
 
-This page explains how Evidence Gap Radar turns PubMed search counts into gap scores. It also covers what the scores can and can't tell you.
+How Evidence Gap Radar 2.0 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
-The radar builds four kinds of queries from your inputs. Here `B` is the topic query with the optional filters added:
+Your topic is stored as one or more *ideas*, each with a list of similar words. A paper must match every idea, and any word in the list will do. Each row and column of the map works the same way. In every database, the radar counts:
 
-```
-B = (topic) [AND humans[mh]] [AND <year>:3000[dp]]
-```
-
-| Quantity | Query | Meaning |
-|---|---|---|
-| `T` | `B` | All records on the topic |
-| `Rᵢ` | `B AND (rowᵢ)` | Topic records for row *i* (e.g. Pakistan) |
-| `Cⱼ` | `B AND (colⱼ)` | Topic records for column *j* (e.g. cohort studies) |
-| `Oᵢⱼ` | `B AND (rowᵢ) AND (colⱼ)` | Observed records in the cell |
-
-A grid with *r* rows and *c* columns needs `1 + r + c + r·c` searches. Every count is the `count` that PubMed's `esearch` returns for the query. No records are downloaded or screened.
-
-## 2. Expected count
-
-If the topic's literature were spread across rows and columns independently, the share of row *i* that falls in column *j* would equal column *j*'s share of the whole topic:
-
-```
-Eᵢⱼ = Rᵢ × Cⱼ / T
-```
-
-This is the expected-frequency formula from a chi-square test of independence. In plain words: if cohort studies are 18% of all youth mental health papers, about 18% of Pakistan's youth mental health papers "should" be cohort studies too.
-
-### Why the margins aren't summed from the grid
-
-Rows and columns often overlap. A paper can mention both India and Nepal, or be both a cohort and a cross-sectional analysis. Many relevant papers also fall outside every listed row or column. So `Rᵢ` and `Cⱼ` are counted directly, not added up from the cells, and `T` is the whole topic. The baseline is therefore *the topic as a whole*, not just the rows and columns you listed.
-
-## 3. Gap score
-
-Each cell gets a Poisson z-score:
-
-```
-zᵢⱼ = (Oᵢⱼ − Eᵢⱼ) / √max(Eᵢⱼ, 0.5)
-```
-
-The floor of 0.5 stops division by very small expected values.
-
-| Rule | Shown as |
+| Quantity | Meaning |
 |---|---|
-| `z ≤ −2` and `O ≤ 0.75 × E` | Gap (dashed outline) |
-| `z ≤ −2` and `O > 0.75 × E` | Not flagged: slightly below expected |
-| `O = 0` and `E ≥ 1` | Gap with no papers (orange zero) |
-| `z ≥ 2` | Over-represented |
-| `O = 0` and `E < 1` | Not flagged, because even an even spread predicts less than one paper |
+| `T` | All papers on the topic |
+| `R` | Papers on the topic for one row, such as Pakistan |
+| `C` | Papers on the topic for one column, such as cohort studies |
+| `O` | Papers on the topic for the row and the column together |
 
-### Why a second test
+A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each database.
 
-For a fixed percentage shortfall, z grows with the square root of the expected count. A cell with 88% of about 13,000 expected papers scores near −14, yet the shortfall is modest. So a gap must also hold at most 75% of its expected papers. The 75% cut-off is a judgement, not a statistical threshold. Over-represented cells use `z ≥ 2` alone, so check the ratio before reading much into a large one.
+`R`, `C` and `T` are counted directly. They aren't added up from the squares, because one paper can mention two countries and many papers fall outside every row or column you chose. So each square is compared with the topic as a whole.
 
-Version 1.0.0 used `z ≤ −2` alone. In the demo map, the change removes one flag: India × Cohort, at 83% of expected.
+## 2. How each database is searched
 
-The **ranked gap list** shows cells with `z ≤ −1.5`, `E ≥ 2` and `O ≤ 0.75 × E`, plus empty cells with `E ≥ 1`, sorted from the most negative z.
+| Database | Where the words must appear |
+|---|---|
+| PubMed | Title, abstract, MeSH heading or publication type |
+| Europe PMC | Title or abstract |
+| OpenAlex | Title or abstract |
+| DOAJ | Title or abstract |
+| ERIC | Title or description |
 
-The **patterns** box flags a column when at least half the rows (and at least two) are flagged as gaps in it. It flags a column as over-represented when at least two-thirds of the rows have `z ≥ 2`.
+- **PubMed** leaves out studies done only on animals: `NOT (animals[mh] NOT humans[mh])`. New papers that don't have MeSH headings yet are kept. You can turn this off.
+- **Europe PMC** has MeSH headings too, but mixing them with title and abstract words returned papers that mention neither. In a test on 23 December 2026, one search rose from 146 to 792 results that way. Only words are used there.
+- **PubMed counts are usually higher** because MeSH headings also find papers that use other words.
+- If you write your own PubMed search, the radar translates it for the other databases. Field tags become title and abstract words there.
 
-### Colour scale
+## 3. Expected papers
 
-In *vs expected* mode, cell colour encodes `log₂((O + 0.5) / (E + 0.5))`, clamped to ±3 (an 8-fold difference). Orange means below expected and teal means above. In *paper count* mode, colour encodes `log₁₀(O + 1)` scaled to the largest cell.
+If research on the topic were spread evenly, each row would have the same mix of columns as the whole topic:
 
-## 4. Why a z-score and not just "zero papers"
+```
+E = R × C / T
+```
 
-Looking only for empty cells misses most real gaps. In the demo map, Pakistan has 66 youth mental health cohort studies. That isn't zero, but it's well short of the ~114 expected from the share cohorts take up in the field worldwide. Raw counts also mislead: Sri Lanka's 4 RCTs and India's 98 RCTs mean little until you scale each by how much research the country produces overall. The expected count does that scaling.
+This is the expected count in a chi-square test of independence. The distance from it is a Poisson z-score:
 
-## 5. Assumptions and caveats
+```
+z = (O − E) / √max(E, 0.5)
+```
 
-1. **Independence is a baseline, not a target.** Some combinations *should* be rare. Few economic evaluations exist in any field, and some designs suit some settings badly. A negative z says "less than the global mix", not "too little".
-2. **The baseline is global.** A South Asian country is compared with the field worldwide, which is dominated by high-income countries. A low z for RCTs may reflect a funding gap rather than a choice of research question. Both are worth knowing.
-3. **Search hits aren't studies.**
-   - Country terms in `[tiab]` also match papers that only mention the country, such as a single site in a multi-country trial.
-   - `[mh]` terms only match indexed records. MeSH indexing lags by weeks to months, so recent years undercount.
-   - Publication-type tags (`[pt]`) depend on indexing too.
-4. **Poisson noise is a rough guide.** Publication counts are over-dispersed, because papers cluster by research group, cohort and funding cycle. Treat |z| < 3 as suggestive.
-5. **One database.** PubMed under-represents social science, education, economics and non-English literature. The OpenAlex spot check and the Google Scholar link exist for this reason.
+## 4. What each database says
 
-## 6. The beyond-PubMed check
+The first rule that fits is used.
 
-When you open a cell, the radar sends a plain-language query (`"<column> <row> <topic name>"`) to **OpenAlex**, or to **Paperguide** in the connector version. It takes the top 20 results and marks a result as *on target* if its title or abstract matches the topic, the row and the column. Matching reads the terms in your own queries. For the presets and common MeSH headings it also uses short synonym lists (e.g. cohort → cohort, longitudinal, prospective). A paper with no abstract, or one that uses other wording, can be missed. A row or column made only of publication dates is applied as a year filter.
+| Rule | Reading |
+|---|---|
+| `z ≥ 2`, `O ≥ 1.25 × E` and `O ≥ 5` | Well studied |
+| `E < 3` | Too few to judge |
+| `O = 0`, or `z ≤ −2` and `O ≤ 0.75 × E` | Gap |
+| Anything else | About right |
 
-Papers that arrive with only a DOI are looked up in PubMed by that DOI. Each on-target result is then sorted into one of three groups:
+The 75% limit is there because z alone flags small shortfalls when counts are large. The limits of 75%, 125% and 3 expected papers are judgements, not statistical thresholds.
 
-- **Already counted:** it has a PubMed ID, and the cell's own search returns it.
-- **In PubMed, missed by this search:** it has a PubMed ID, but the cell's search doesn't return it. Common reasons are MeSH terms not yet assigned, or a search string that lacks the paper's wording.
-- **Not in PubMed:** neither the source nor a DOI lookup gives a PubMed ID for it. A paper without a DOI can land here even if PubMed holds it.
+## 5. Putting the databases together
 
-If three or more papers fall in the last two groups, the gap may be smaller than the count suggests.
+Counts are never added up, because the same paper is often in several databases. Each database that has enough papers gets one vote.
 
-This is a relevance spot check, not a second count. Neither OpenAlex search nor Paperguide is built for exact Boolean counting.
+- **Gap:** more than half say gap.
+- **Big gap:** a gap where the middle (median) database has at most half the expected papers.
+- **Well studied:** more than half say well studied.
+- **Databases differ:** exactly half say gap, or some say gap while others say well studied, with no majority.
+- **Too few to judge:** when several databases are searched, at least two must have enough papers. Otherwise there's no verdict.
+- **About right:** everything else. It means that no clear difference was found. With small numbers, a real shortfall can hide here.
 
-## 7. Reproducibility
+The number shown in a square comes from the database that found the most papers. The tabs above the map show each database on its own.
 
-Every count comes from a query you can see, copy and re-run. The CSV export includes the full query for each cell. PubMed counts change as records are added and indexed, so record the date of your run, which is shown above the matrix and saved in your browser.
+PubMed and Europe PMC share most of their records, so their votes aren't independent. Agreement from OpenAlex or DOAJ tells you more than agreement between those two.
 
-## 8. Suggested reporting text
+## 6. Papers inside a square
 
-> We used Evidence Gap Radar (Latif, 2026) to map PubMed records on [topic] across [rows] and [columns] on [date]. Expected cell counts were calculated under independence (row total × column total ÷ topic total). Cells with a Poisson z-score ≤ −2 and at most 75% of the expected count, and empty cells with at least one expected record, were treated as candidate gaps and checked against OpenAlex and Google Scholar. Search strings for every cell are provided in Supplementary File X.
+Papers from all the databases are merged by DOI, PubMed ID or title. "Best matches" uses each database's own ranking. Papers found by several databases, and papers that name your choices in the title, move up.
+
+"Studies already under way" is a search of ClinicalTrials.gov, so it covers registered studies only.
+
+## 7. Limits
+
+1. **An even spread is a yardstick, not a target.** Some pairs should be rare. A gap says "less than the usual mix", not "too little".
+2. **The yardstick is worldwide.** High-income countries dominate it, so a gap can reflect funding as much as neglect.
+3. **Search results aren't studies.** A paper that only mentions Pakistan counts as Pakistan.
+4. **Indexing takes time.** The newest papers often lack MeSH headings, so recent years can look thin in PubMed.
+5. **z is a rough guide.** Papers come in clusters by research group and funding round, so chance variation is larger than Poisson assumes. A big map also tests many squares at once, so expect a few false alarms.
+6. **Languages.** The words are in English. Research published only in other languages is mostly missed.
+
+## 8. Repeating a map
+
+Every square shows the exact search used in each database, and the spreadsheet holds all of them with the counts. Databases grow daily, so note the date of your map. A shared link repeats the searches and gives new counts.
+
+## 9. Text for your methods section
+
+**Copy methods text** under the map writes this paragraph with your own choices, databases and date. Attach the spreadsheet as a supplementary file.
+
+## Earlier versions
+
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Maps made with them will differ. See the [changelog](CHANGELOG.md).

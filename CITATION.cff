@@ -1,24 +1,27 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Evidence Gap Radar: live PubMed evidence-gap mapping"
+title: "Evidence Gap Radar: finding research gaps across free literature databases"
 type: software
 authors:
   - family-names: Latif
     given-names: Tajamal
     affiliation: "Islamabad, Pakistan"
-version: 1.1.0
+version: 2.0.0
 date-released: 2026-12-23
 license: MIT
 repository-code: "https://github.com/tjkawish/evidence-gap-radar"
 url: "https://tjkawish.github.io/evidence-gap-radar/"
 abstract: >-
-  A browser-based tool that crosses a research topic with two user-defined
-  axes (for example countries and study designs), counts PubMed records for
-  every combination, compares each count with its expected value under
-  independence, and flags under-studied combinations using a Poisson z-score.
-  Flagged cells can be checked against OpenAlex and Google Scholar.
+  A free browser tool that finds research gaps. The user names a topic and
+  two things to compare, such as countries and study types. The tool counts
+  papers for every pair in PubMed, Europe PMC, OpenAlex, DOAJ and ERIC,
+  compares each count with the number expected if research were spread evenly,
+  and marks a gap when most databases agree. It lists the papers that exist,
+  registered studies, and searches ready for subscription databases.
 keywords:
   - evidence gap map
+  - research gaps
+  - literature search
   - PubMed
   - bibliometrics
   - systematic review
