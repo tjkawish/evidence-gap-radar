@@ -1,6 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence Gap Radar</title>
+<meta name="claude:search" content="Evidence gap map builder for literature reviews. Pick a research topic, rows and columns; it counts PubMed papers for every combination and flags cells with far fewer than expected. A colour-coded matrix with a ranked gap list and a cell inspector showing papers, search strings and a check beyond PubMed. Also called a research gap finder or evidence and gap map.">
+<meta name="description" content="Map PubMed evidence across countries, populations and study designs, and flag the combinations that are under-studied.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e6b6b'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Crect x='18' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fb8a4c' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -148,6 +155,8 @@ table.mx th.corner{text-align:left;font-weight:400;color:var(--muted);font-size:
 footer{font-size:.78rem;color:var(--muted)}
 .toast{font-size:.76rem;color:var(--ok);font-weight:600}
 </style>
+</head>
+<body>
 <div class="wrap">
   <header class="top">
     <div>
@@ -245,7 +254,7 @@ footer{font-size:.78rem;color:var(--muted)}
     <p><b>Read with care.</b> These are search hits, not screened studies. MeSH indexing lags by months, so the newest papers carry only title and abstract terms. A low count can also mean the search string misses that field's vocabulary. Treat a flagged cell as a lead worth a proper scoping search, not a finding in itself.</p>
   </section>
 
-  <footer>Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through the PubMed connector when opened inside claude.ai. The beyond-PubMed check uses OpenAlex (or Paperguide inside claude.ai). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
+  <footer>Version 1.1.0. Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through the PubMed connector when opened inside claude.ai. The beyond-PubMed check uses OpenAlex (or Paperguide inside claude.ai). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
 </div>
 
 <script>
@@ -338,7 +347,8 @@ const unknownTerms=new Set();
 let ncbiKey="",oaKey="";try{ncbiKey=localStorage.getItem(LS+"-ncbikey")||"";oaKey=localStorage.getItem(LS+"-oakey")||"";}catch(e){}
 (function init(){
   let saved=null; try{saved=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
-  cfg=saved&&saved.cfg?saved.cfg:JSON.parse(JSON.stringify(DEMO.cfg));
+  let draft=null; try{draft=JSON.parse(localStorage.getItem(LS+"-draft")||"null");}catch(e){}
+  cfg=draft&&typeof draft.topic==="string"&&typeof draft.rowsText==="string"&&typeof draft.colsText==="string"?draft:saved&&saved.cfg?saved.cfg:JSON.parse(JSON.stringify(DEMO.cfg));
   // a run that failed before counting anything is useless, so fall back to the example map
   run=saved&&hasCounts(saved.run)?saved.run:JSON.parse(JSON.stringify(DEMO));
 })();
@@ -406,6 +416,10 @@ $("oaKey").value=oaKey;
 $("oaKey").addEventListener("change",e=>{oaKey=e.target.value.trim();try{localStorage.setItem(LS+"-oakey",oaKey);}catch(_){}if(live()&&!running)renderInspector();});
 $("humans").addEventListener("change",e=>{cfg.humans=e.target.checked;});
 $("fromYear").addEventListener("change",e=>{cfg.fromYear=e.target.value;});
+
+// keep edits to the topic, rows and columns if the page reloads before a run
+function saveDraft(){try{localStorage.setItem(LS+"-draft",JSON.stringify(cfg));}catch(e){}}
+["topicPreset","rowPreset","colPreset","topic","rows","cols","humans","fromYear"].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,saveDraft)));
 
 /* ---------------- matrix ---------------- */
 function colorFor(o,e,z){
@@ -506,6 +520,8 @@ const SYN={"rct":["randomi","trial"],"cohort":["cohort","longitudinal","prospect
   "adolescents":["adolescen","youth","teen","young people"],"under-5s":["under-five","under five","under-5","under 5","infant","newborn","neonat","toddler","preschool","pre-school"],"older adults":["older adult","older people","older person","elderly","ageing","aging","geriatric"],"refugees & displaced":["refugee","displaced","asylum"],"urban poor":["slum","informal settlement","urban poor","poverty"],"health workers":["health worker","health care worker","healthcare worker","health personnel","health professional","nurses","physicians"],
   "suicide & self-harm":["suicid","self-harm","self harm","self-injur"],"substance use":["substance use","substance abuse","substance misuse","drug use","drug abuse","addict","alcohol","tobacco","smoking"],"ptsd":["ptsd","post-traumatic","posttraumatic","post traumatic"],"psychosis":["psychosis","psychotic","schizophreni"],"help-seeking":["help-seeking","help seeking","seeking help","seek help"],
   "preterm birth":["preterm","premature birth","prematurity"],"low birth weight":["low birth weight","low birthweight","low-birth-weight","lbw"],"pre-eclampsia":["eclampsia","gestational hypertension","hypertensive disorder"],"gestational diabetes":["gestational diabetes"],"anaemia":["anaemi","anemi"],"stunting":["stunt","growth disorder","linear growth"],"dr congo":["democratic republic of the congo","democratic republic of congo","dr congo","drc"]};
+/* Everyday words for MeSH headings, since titles and abstracts rarely use the heading itself. */
+const MESH={"adolescent":["adolescen","youth","teen","young people"],"pregnancy":["pregnan","antenatal","prenatal","maternal"],"child":["child","paediatric","pediatric"],"infant":["infant","newborn","neonat","baby","babies","toddler"],"mental disorders":["mental disorder","mental illness","mental health","psychiatric","depressi","anxiety","psychosis"],"poverty areas":["slum","informal settlement","urban poor"],"urban population":["urban","city","cities"],"diet":["diet","nutrition"],"hot temperature":["heat","high temperature","hot weather"],"extreme heat":["extreme heat","heatwave","heat wave"],"vaccination coverage":["vaccination coverage","vaccine coverage","immunization coverage","immunisation coverage"],"immunization programs":["immunization program","immunisation program","vaccination program"],"maternal nutritional physiological phenomena":["maternal nutrition","maternal diet"]};
 function hasTerm(txt,t){return new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(txt);}
 /* Reads the axis's own PubMed query (AND / OR / NOT, brackets, left to right like PubMed) against a title + abstract. */
 function queryMatches(q,txt,year){
@@ -515,6 +531,7 @@ function queryMatches(q,txt,year){
     while(i<tok.length&&!/^(\(|\)|AND|OR|NOT)$/.test(tok[i])){const m=/^(.*?)(?:\[([^\]]*)\])?$/.exec(tok[i++]);if(m[1])words.push(m[1].replace(/"/g,""));if(m[2]){tag=m[2].toLowerCase();break;}}
     const t=words.join(" ").toLowerCase().trim(); if(!t)return true;
     if(tag==="dp"||tag==="pdat"){const [a,b]=t.split(":").map(x=>parseInt(x,10));return !year||(year>=a&&year<=(b||a));}
+    if(/^(mh|mesh)/.test(tag)&&MESH[t])return MESH[t].some(f=>hasTerm(txt,f));
     const k=t.indexOf(", "), forms=k>0?[t,t.slice(k+2)+" "+t.slice(0,k)]:[t];
     return forms.some(f=>hasTerm(txt,f.length>4?f.replace(/ies$/,"").replace(/s$/,""):f));
   };
@@ -527,6 +544,23 @@ function queryMatches(q,txt,year){
   return expr();
 }
 function mentions(ax,txt,year){const syn=SYN[ax.label.toLowerCase()];return syn?syn.some(t=>hasTerm(txt,t)):queryMatches(ax.q,txt,year);}
+/* Find PubMed IDs for papers that came with only a DOI. Paperguide never gives one, and OpenAlex can lag on new papers. */
+async function findPmids(items){
+  const need=items.filter(x=>!x.pmid&&/^10\.\S+$/.test(x.doi||"")&&!/"/.test(x.doi)); if(!need.length)return;
+  const q=need.map(x=>`"${x.doi}"[doi]`).join(" OR ");
+  let found=[]; // [pmid, doi]
+  if(source==="ncbi"){
+    const s=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:need.length}), ids=(s.esearchresult&&s.esearchresult.idlist)||[];
+    if(ids.length){const m=await ncbi("esummary.fcgi",{db:"pubmed",id:ids.join(",")}), res=m.result||{};
+      found=ids.map(id=>[id,((((res[id]||{}).articleids)||[]).find(a=>a.idtype==="doi")||{}).value]);}
+  }else{
+    const s=await pm("search_articles",{query:q,max_results:need.length}), ids=(s&&s.pmids)||[];
+    if(ids.length){const m=await pm("get_article_metadata",{pmids:ids});
+      found=((m&&m.articles)||[]).map(a=>[a.identifiers&&a.identifiers.pmid,(a.identifiers&&a.identifiers.doi)||a.doi]);}
+  }
+  const byDoi=new Map(found.filter(f=>f[0]&&f[1]).map(f=>[String(f[1]).toLowerCase(),String(f[0])]));
+  need.forEach(x=>{x.pmid=byDoi.get(x.doi.toLowerCase())||"";});
+}
 /* Which of these PubMed IDs does the cell's own search already count? */
 async function alreadyCounted(q,pmids){
   if(!pmids.length)return new Set();
@@ -546,9 +580,10 @@ async function loadPaperguide(r,c,q){
       const res=await beyondSearch(query,lo,hi);
       scored=res.map(x=>{const txt=((x.title||"")+" "+(x.abstract||"")).toLowerCase(), yr=parseInt(x.publication_date,10)||null;
         const pmid=String(x.pmid||"").replace(/\D/g,"");
-        return {...x,pmid,on:mentions(r,txt,yr)&&mentions(c,txt,yr)};});
+        return {...x,pmid,on:queryMatches(run.cfg.topic,txt,yr)&&mentions(r,txt,yr)&&mentions(c,txt,yr)};});
       const on=scored.filter(x=>x.on);
-      const counted=await alreadyCounted(q,on.map(x=>x.pmid).filter(Boolean)).catch(()=>{throw {code:"pm_check"};});
+      let counted;
+      try{await findPmids(on);counted=await alreadyCounted(q,on.map(x=>x.pmid).filter(Boolean));}catch(e){throw {code:"pm_check"};}
       on.forEach(x=>{x.where=x.pmid?(counted.has(x.pmid)?"counted":"missed"):"outside";});
       pgCache.set(key,scored);
     }
@@ -557,20 +592,19 @@ async function loadPaperguide(r,c,q){
     scored.forEach(x=>{if(x.on&&x.where==="outside"&&x.doi&&pmDois.includes(x.doi.toLowerCase()))x.where="counted";});
     const on=scored.filter(x=>x.on), num=w=>on.filter(x=>x.where===w).length;
     const counted=num("counted"),missed=num("missed"),outside=num("outside"), rl=esc(r.label), cl=esc(c.label);
-    const noId=source==="claude"; // Paperguide may not say whether a paper is in PubMed
     const parts=[];
     if(counted)parts.push(`${counted} ${counted===1?"is":"are"} already counted in this cell`);
     if(missed)parts.push(`<b>${missed}</b> ${missed===1?"is":"are"} in PubMed but not caught by this search string`);
-    if(outside)parts.push(`<b>${outside}</b> ${outside===1?"has":"have"} no PubMed ID${noId?" listed":""}`);
+    if(outside)parts.push(`<b>${outside}</b> ${outside===1?"isn't":"aren't"} in PubMed`);
     const extra=missed+outside;
     const verdict=!scored.length?`${bn} returned no matches for this cell.`
-      :!on.length?`None of ${bn}'s top ${scored.length} matches clearly mention both ${rl} and ${cl}. That fits with a gap, but check Google Scholar too.`
-      :`${on.length} of ${bn}'s top ${scored.length} matches mention both ${rl} and ${cl}: ${parts.join(", ")}. ${extra>=3?"The gap may be smaller than the count suggests.":extra?"That's too few to change the picture much.":"Nothing new turned up beyond the PubMed count."}`;
-    const TAG={counted:'<span class="tag dup">already counted</span>',missed:'<span class="tag new">in PubMed, missed by this search</span>',outside:`<span class="tag new">${noId?"no PubMed ID listed":"not in PubMed"}</span>`};
+      :!on.length?`None of ${bn}'s top ${scored.length} matches clearly fit your topic, ${rl} and ${cl}. That fits with a gap, but check Google Scholar too.`
+      :`${on.length} of ${bn}'s top ${scored.length} matches fit your topic, ${rl} and ${cl}: ${parts.join(", ")}. ${extra>=3?"The gap may be smaller than the count suggests.":extra?"That's too few to change the picture much.":"Nothing new turned up beyond the PubMed count."}`;
+    const TAG={counted:'<span class="tag dup">already counted</span>',missed:'<span class="tag new">in PubMed, missed by this search</span>',outside:`<span class="tag new">not in PubMed</span>`};
     const rank={outside:0,missed:1,counted:2};
     const show=on.slice().sort((a,b)=>rank[a.where]-rank[b.where]).concat(scored.filter(x=>!x.on)).slice(0,6);
     target.innerHTML=`<p class="pg-sum">${verdict}</p>`+(show.length?`<ul class="papers">${show.map(x=>`<li>${esc(x.title)}${x.on?" "+TAG[x.where]:""}
-      <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc(String(x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">${bn} ranks by relevance, so this is a spot check of its top ${scored.length} matches, not a second count.</p>`;
+      <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc(String(x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:/^https:\/\//.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`:"no link"}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">${bn} ranks by relevance, so this is a spot check of its top ${scored.length} matches, not a second count.</p>`;
   }catch(err){
     const code=err&&err.code; let m;
     if(code==="server_not_connected"||code==="selection_required")m="Paperguide isn't connected for you. Add it in claude.ai Settings → Connectors.";
@@ -740,11 +774,13 @@ async function getPapers(q){
 }
 async function beyondSearch(query,lo,hi){
   if(source==="ncbi")return openAlex(query,lo,hi);
-  const input={query,limit:20}; if(lo)input.year_min=lo;
+  const input={query,limit:20}; if(lo)input.year_min=lo; if(hi)input.year_max=hi;
   const resp=await mcp.callTool("Paperguide","search",input,{cache:{staleTime:300000,gcTime:86400000}});
   const p=payloadOf(resp); return (p&&p.results)||[];
 }
-async function countOf(q){if(source==="ncbi")return ncbiCount(q);const p=await pm("search_articles",{query:q,max_results:1});const n=p&&(p.total_count??p.count);if(typeof n!=="number")throw {code:"tool_error",message:"unexpected reply from PubMed"};return n;}
+async function countOf(q){if(source==="ncbi")return ncbiCount(q);const p=await pm("search_articles",{query:q,max_results:1});
+  const odd=p&&typeof p.hint==="string"&&/as written:\s*(.+?)\.?\s*$/.exec(p.hint); if(odd)unknownTerms.add(odd[1]);
+  const n=p&&(p.total_count??p.count);if(typeof n!=="number")throw {code:"tool_error",message:"unexpected reply from PubMed"};return n;}
 
 async function runMap(){
   if(running)return;
@@ -917,3 +953,5 @@ async function goDirect(){
 })();
 })();
 </script>
+</body>
+</html>
