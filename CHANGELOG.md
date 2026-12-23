@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- Beyond-PubMed check: papers were described as outside PubMed whenever they weren't in the five papers listed. Each one is now checked against PubMed and the cell's own search.
+- Beyond-PubMed check: rows such as time periods, "Under-5s" and "DR Congo" could never match, so the check always said it supported the gap.
+- Abstracts from OpenAlex are put back in word order, so phrases such as "focus group" can match.
+- A run that failed partway now resumes where it stopped. A run that fails completely no longer replaces the saved map with a blank one.
+- A failed connection check at page load no longer locks the page offline. Pressing **Map the gaps** tries again.
+- Axis headings for the province and outcome presets ("Provinces", "Outcomes").
+- Low-contrast text in strongly coloured cells, in both themes.
+- Google Scholar links: year ranges are passed as years, and long searches are shortened to fit Scholar's limit.
+- `evidence-gap-radar.html` now searches live when opened outside claude.ai.
+
+### Added
+- Optional OpenAlex API key, and a clear message when the keyless daily allowance runs out.
+- A warning when PubMed doesn't recognise a term in your query.
+
 ## [1.0.0] - 2026-10-05
 
 ### Added
