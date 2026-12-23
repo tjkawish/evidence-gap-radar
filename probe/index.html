@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>probe</title><pre id=o></pre><script>
+const o=document.getElementById('o'),E=encodeURIComponent;
+const T={
+epmc:["https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&resultType=lite&query="+E('(TITLE_ABS:"mental health" OR TITLE_ABS:depression) AND (TITLE_ABS:youth OR MESH:"adolescent") AND TITLE_ABS:Bangladesh'),j=>j.hitCount],
+epmc_notext:["https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&query="+E('TITLE_ABS:Bangladesh AND PUB_YEAR:[2015 TO 2019]'),j=>j.hitCount+" req "+JSON.stringify(j.request&&j.request.queryString)],
+epmc_pt:["https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&query="+E('TITLE_ABS:Bangladesh AND PUB_TYPE:"Randomized Controlled Trial"'),j=>j.hitCount],
+epmc_nopre:["https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&query="+E('TITLE_ABS:Bangladesh AND SRC:PPR'),j=>j.hitCount],
+openalex:["https://api.openalex.org/works?per-page=1&select=id&filter="+E('title_and_abstract.search:("mental health" OR depression) AND (youth OR adolescent) AND Bangladesh,publication_year:2000-2026'),j=>JSON.stringify(j.meta)],
+doaj:["https://doaj.org/api/search/articles/"+E('(bibjson.title:"mental health" OR bibjson.abstract:"mental health") AND (bibjson.title:Bangladesh OR bibjson.abstract:Bangladesh)')+"?pageSize=1",j=>j.total],
+doaj_year:["https://doaj.org/api/search/articles/"+E('bibjson.abstract:Bangladesh AND bibjson.year:[2015 TO 2019]')+"?pageSize=1",j=>j.total],
+s2:["https://api.semanticscholar.org/graph/v1/paper/search/bulk?fields=title&query="+E('("mental health" | depression) + (youth | adolescent) + Bangladesh'),j=>j.total],
+ctgov:["https://clinicaltrials.gov/api/v2/studies?countTotal=true&pageSize=1&fields=NCTId&query.term="+E('("mental health" OR depression) AND (youth OR adolescent) AND Bangladesh'),j=>j.totalCount],
+crossref:["https://api.crossref.org/works?rows=0&query.bibliographic="+E('mental health Bangladesh'),j=>j.message["total-results"]],
+openaire:["https://api.openaire.eu/graph/v1/researchProducts?pageSize=1&type=publication&search="+E('"mental health" AND Bangladesh'),j=>JSON.stringify(j.header)],
+core:["https://api.core.ac.uk/v3/search/works?limit=1&q="+E('"mental health" AND Bangladesh'),j=>j.totalHits],
+datacite:["https://api.datacite.org/dois?page[size]=1&query="+E('"mental health" AND Bangladesh'),j=>j.meta.total],
+hal:["https://api.archives-ouvertes.fr/search/?rows=0&wt=json&q="+E('"mental health" AND Bangladesh'),j=>j.response.numFound],
+plos:["https://api.plos.org/search?rows=0&wt=json&q="+E('abstract:"mental health" AND abstract:Bangladesh'),j=>j.response.numFound],
+eric:["https://api.ies.ed.gov/eric/?rows=1&format=json&search="+E('"mental health" AND Bangladesh'),j=>j.response.numFound],
+scielo:["https://search.scielo.org/?output=json&count=1&q="+E('"mental health"'),j=>JSON.stringify(j).slice(0,200)],
+worldbank:["https://search.worldbank.org/api/v3/wds?format=json&rows=0&qterm="+E('mental health Bangladesh'),j=>j.total],
+arxiv:["https://export.arxiv.org/api/query?max_results=1&search_query="+E('abs:"mental health"'),null],
+mesh:["https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=mesh&retmode=json&retmax=4&term="+E('air pollution'),j=>JSON.stringify(j.esearchresult.idlist)],
+mesh2:["https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=mesh&retmode=json&id=68000397",j=>JSON.stringify(j.result["68000397"]).slice(0,900)],
+meshlookup:["https://id.nlm.nih.gov/mesh/lookup/descriptor?label=heat%20stroke&match=contains&limit=3",j=>JSON.stringify(j)],
+unpaywall:["https://api.unpaywall.org/v2/10.1371/journal.pone.0262006?email=test@evidence-gap-radar.org",j=>j.is_oa]
+};
+(async()=>{await Promise.all(Object.entries(T).map(async([k,[u,f]])=>{const t=Date.now();let r;try{const x=await fetch(u);const b=await x.text();let v;try{v=f?f(JSON.parse(b)):b.length}catch(e){v="parse "+b.slice(0,150)}r=x.status+" "+v}catch(e){r="BLOCKED "+e.message}o.textContent+=k+" | "+(Date.now()-t)+"ms | "+r+"\n"}));o.textContent+="ALLDONE"})()
+</script>
