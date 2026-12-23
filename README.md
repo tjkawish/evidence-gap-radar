@@ -22,10 +22,10 @@ These counts were taken on 23 December 2026.
 
 | Youth mental health | Papers in PubMed | Expected in PubMed | Result across PubMed, Europe PMC and DOAJ |
 |---|---:|---:|---|
-| Pakistan and cohort studies | 81 | 152 | **Big gap**, all three agree |
-| Nepal and cohort studies | 55 | 93 | **Big gap**, all three agree |
-| Bangladesh and randomized trials | 12 | 36 | **Big gap**, all three agree |
-| Pakistan and cross-sectional surveys | 263 | 80 | Well studied |
+| Pakistan and cohort studies | 13 | 39 | **Big gap**, all three agree |
+| Nepal and cohort studies | 13 | 34 | **Big gap**, all three agree |
+| Bangladesh and randomized trials | 6 | 15 | **Big gap**, all three agree |
+| Pakistan and cross-sectional surveys | 70 | 26 | Well studied |
 
 ## How to use it
 
@@ -33,7 +33,8 @@ These counts were taken on 23 December 2026.
 2. **Choose what to compare.** Pick any two of places, study types, people, health problems, environment, solutions and years. There are more than 280 ready-made choices, and you can add your own.
 3. **Press "Find the gaps".** Most maps take well under a minute.
 4. **Open a square** to see its papers, how each database voted and whether a registered study is already filling the gap.
-5. **Take it with you.** Download the map as a picture or spreadsheet, copy a methods paragraph, share a link, or export papers to Zotero, Mendeley or EndNote.
+5. **Go wider if needed.** When a topic has too few papers to compare, the radar offers a broader one, such as heat stress disorders for heat stroke.
+6. **Take it with you.** Download the map as a picture or spreadsheet, copy a methods paragraph, share a link, or export papers to Zotero, Mendeley or EndNote.
 
 Only want papers? Press **Just show me the papers**.
 
@@ -46,11 +47,15 @@ Only want papers? Press **Just show me the papers**.
 | [OpenAlex](https://openalex.org/) | All subjects, worldwide | Papers (counts too, if you add a free key) |
 | [DOAJ](https://doaj.org/) | Free-to-read journals | Counts and papers |
 | [ERIC](https://eric.ed.gov/) | Education and school research (switch it on under "Search in") | Counts and papers |
+| [Crossref](https://www.crossref.org/) | Journal articles from most publishers | Papers |
+| [OpenAIRE](https://graph.openaire.eu/) | Journals and university repositories, including many local ones | Papers |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/) | Registered studies | Studies already under way |
 
-The radar combines the results and lists a paper found in several databases only once.
+A paper found in several databases is listed only once. The radar checks each title and summary against what you asked for. Papers that match only in part are kept behind a button.
 
-**Scopus, Web of Science, Embase, the Cochrane Library, CINAHL and PsycINFO** don't let a free web page search them. For these, every square has a search you can copy and paste in through your library. Google Scholar opens with the search filled in.
+**Google Scholar** can't be searched by other tools: Google offers no way to do it and blocks attempts. Every paper list has a button that opens the same search there.
+
+**Scopus, Web of Science, Embase, the Cochrane Library, CINAHL and PsycINFO** don't let a free web page search them. For these, every square has a search you can copy and paste in through your library.
 
 ### Free keys (optional)
 
@@ -76,7 +81,7 @@ The whole tool is one file. Download `index.html` and open it in a browser, or f
 
 ## Cite it
 
-> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
+> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.2.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
 
 Please cite the original papers too.
 

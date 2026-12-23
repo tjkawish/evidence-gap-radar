@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] - 2026-12-24
+
+Better search results. Counts differ from earlier versions.
+
+### Added
+- Papers from Crossref and OpenAIRE in every paper list.
+- "Search wider" when a topic has too few papers to compare.
+- A Google Scholar button at the top of every paper list.
+
+### Changed
+- **Cleaner PubMed searches.** Topic headings must be a main point of the paper, and age and sex headings are no longer used. They brought in many off-topic papers.
+- **Countries include their main cities and provinces,** so a paper that names only Karachi counts for Pakistan.
+- **Paper lists check each title and summary** against what you asked for. Papers that match only in part are kept behind a button.
+
 ## [2.1.0] - 2026-12-23
 
 ### Changed

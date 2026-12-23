@@ -1,6 +1,6 @@
 # Methodology
 
-How Evidence Gap Radar 2.1 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 2.2 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
@@ -21,7 +21,7 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
 
 | Database | Where the words must appear |
 |---|---|
-| PubMed | Title, abstract, MeSH heading or publication type |
+| PubMed | Title or abstract, or a MeSH heading or publication type under the rules below |
 | Europe PMC | Title or abstract |
 | OpenAlex (counted only with a free key) | Title or abstract |
 | DOAJ | Title or abstract |
@@ -29,7 +29,14 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
 
 - **PubMed** leaves out studies done only on animals: `NOT (animals[mh] NOT humans[mh])`. New papers that don't have MeSH headings yet are kept. You can turn this off.
 - **Europe PMC** has MeSH headings too, but mixing them with title and abstract words returned papers that mention neither. In a test on 23 December 2026, one search rose from 146 to 792 results that way. Only words are used there.
-- **PubMed counts are usually higher** because MeSH headings also find papers that use other words.
+- **MeSH headings in PubMed** find papers that use other words, but broad use also brings in papers on something else. So:
+  - topic headings must be a main point of the paper (`[majr]`)
+  - age and sex headings, such as Adolescent or Child, aren't used, because PubMed puts them on every study with one such participant. The words for those groups are used instead.
+  - study type headings are used without the narrower headings below them where those are too broad, as with cohort studies
+  - place and pregnancy headings are used in full (`[mh]`)
+
+  In a test on 23 December 2026, youth mental health cohort studies in Pakistan fell from 81 to 13 results under these rules. Among the newest papers in the old set were studies of haemophilia, acne and sexual dysfunction.
+- **Places** include major cities and provinces for about 35 countries, because many papers name only those. Words such as "Pakistani" are left out, because they bring in studies of families living abroad.
 - If you write your own PubMed search, the radar translates it for the other databases. Field tags become title and abstract words there.
 
 ## 3. Expected papers
@@ -75,11 +82,17 @@ The number shown in a square comes from the database that found the most papers.
 
 PubMed and Europe PMC share most of their records, so their votes aren't independent. Agreement from DOAJ or OpenAlex tells you more than agreement between those two.
 
-When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first.
+When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first, and offers a broader topic: one step up in MeSH, or a related choice from its own lists.
 
 ## 6. Papers inside a square
 
-Papers from all the databases are merged by DOI, PubMed ID or title. "Best matches" uses each database's own ranking. Papers found by several databases, and papers that name your choices in the title, move up.
+The list uses the databases on the map plus OpenAlex, Crossref and OpenAIRE, so it can be longer than the count. Crossref can't count exact matches, and OpenAIRE and OpenAlex limit how many searches anyone can make, so they aren't used for counting (OpenAlex can be, with a free key).
+
+Papers are merged by DOI, PubMed ID or title. The radar then looks for each thing you asked for in the title and summary:
+
+- **Every one is there:** the paper is listed. Papers that name them in the title, and papers found by several databases, come first.
+- **Something is missing:** the paper goes behind "Show more that match only in part". Many of these were found through a MeSH heading.
+- **There is no summary to check:** the paper is listed if a database matched the whole search and the title is on the topic.
 
 "Studies already under way" is a search of ClinicalTrials.gov, so it covers registered studies only.
 
@@ -102,4 +115,4 @@ Every square shows the exact search used in each database, and the spreadsheet h
 
 ## Earlier versions
 
-Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Maps made with them will differ. See the [changelog](CHANGELOG.md).
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Maps made with them will differ. See the [changelog](CHANGELOG.md).

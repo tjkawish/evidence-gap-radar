@@ -166,7 +166,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </div></header>
 <main><div class="in">
   <div id="notes"></div>
-  <div class="head"><div><h2 id="headline"></h2><p id="sub"></p></div></div>
+  <div class="head"><div><h2 id="headline"></h2><p id="sub"></p><p id="wide" class="row" style="margin-top:12px"></p></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="grid">
     <section aria-label="Gap map"><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">Each number comes from the database that found the most papers. The same paper is often in several databases, so the counts are not added together.</p></section>
@@ -178,7 +178,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   </div>
 </div></main>
 <footer><div class="in">
-  <p>Evidence Gap Radar 2.1 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>.</p>
+  <p>Evidence Gap Radar 2.2 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>.</p>
   <p>Counts are search results, not papers that someone has read and checked. Use a gap as a lead, then read what exists before you build on it. Please cite the original papers.</p>
 </div></footer>
 <dialog id="pick" aria-labelledby="pickT"></dialog><dialog id="words" aria-labelledby="wordsT"></dialog><dialog id="dbs" aria-labelledby="dbsT"></dialog>
@@ -189,10 +189,45 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 "use strict";
 /* ================= 1. The library: everything people can pick =================
    One line per choice:  Label | words to look for in titles and abstracts | MeSH headings (PubMed) | PubMed publication types
+   A heading can carry its own PubMed tag, such as Cohort Studies[mh:noexp]. Without one, meshTag in section 2 decides.
    "Label | words | mesh | types | also" - the optional 5th part lists words of which one must ALSO appear. */
 const L=t=>t.trim().split("\n").map(s=>{const [l,w,m,p,a]=s.split("|").map(x=>(x||"").trim());const f=x=>x?x.split(";").map(y=>y.trim()).filter(Boolean):[];
   return {l,w:f(w).length?f(w):[l],m:f(m),p:f(p),a:f(a)};});
-const place=s=>s.split(",").map(x=>{const [l,...alt]=x.trim().split("/");return {l,w:[l,...alt],m:[l],p:[],a:[]};});
+const place=s=>s.split(",").map(x=>{const [l,...alt]=x.trim().split("/");return {l,w:[l,...alt,...(TOWNS[l]||[])],m:[l],p:[],a:[]};});
+/* Many papers name only a city or province. Words like "Pakistani" are left out on purpose: they bring in studies of families living abroad. */
+const TOWNS=Object.fromEntries(`Pakistan:Karachi,Lahore,Islamabad,Rawalpindi,Peshawar,Faisalabad,Multan,Quetta,Sindh,Khyber Pakhtunkhwa,Balochistan,Gilgit,Azad Kashmir
+India:Delhi,Mumbai,Kolkata,Chennai,Bangalore,Bengaluru,Kerala,Tamil Nadu,Maharashtra,Gujarat,Uttar Pradesh,West Bengal,Karnataka,Bihar,Rajasthan,Odisha
+Bangladesh:Dhaka,Chittagong,Chattogram,Sylhet,Rajshahi,Khulna,Cox's Bazar
+Nepal:Kathmandu,Pokhara,Lalitpur
+Sri Lanka:Colombo,Jaffna,Kandy
+Afghanistan:Kabul,Herat,Kandahar
+Iran:Tehran,Shiraz,Isfahan,Mashhad,Tabriz
+Iraq:Baghdad,Basra,Mosul,Erbil
+Saudi Arabia:Riyadh,Jeddah,Makkah
+Lebanon:Beirut
+Jordan:Amman,Irbid
+Egypt:Cairo
+Turkey:Istanbul,Ankara,Izmir
+Indonesia:Jakarta,Yogyakarta,Surabaya
+Philippines:Manila,Cebu
+Vietnam:Hanoi,Ho Chi Minh City
+Thailand:Bangkok,Chiang Mai
+Malaysia:Kuala Lumpur,Selangor,Penang,Sarawak,Sabah
+Myanmar:Yangon,Mandalay
+Cambodia:Phnom Penh
+Nigeria:Lagos,Ibadan,Abuja,Kano State,Enugu
+Ethiopia:Addis Ababa,Gondar,Amhara,Oromia,Tigray
+Kenya:Nairobi,Kisumu,Mombasa
+Uganda:Kampala,Gulu
+Tanzania:Dar es Salaam,Zanzibar,Mwanza,Dodoma
+Ghana:Accra,Kumasi
+South Africa:Cape Town,Johannesburg,Durban,KwaZulu-Natal,Soweto,Gauteng
+Malawi:Blantyre,Lilongwe
+DR Congo:Kinshasa,Kivu
+China:Beijing,Shanghai,Guangzhou,Shenzhen,Wuhan,Guangdong,Sichuan
+Brazil:Sao Paulo,Rio de Janeiro,Bahia
+Mexico:Mexico City,Oaxaca,Chiapas
+Colombia:Bogota,Medellin`.split("\n").map(s=>{const [c,t]=s.split(":");return [c,t.split(",")];}));
 const COUNTRIES=place("Afghanistan,Albania,Algeria,Angola,Argentina,Armenia,Australia,Austria,Azerbaijan,Bahrain,Bangladesh,Belarus,Belgium,Benin,Bhutan,Bolivia,Bosnia and Herzegovina/Bosnia,Botswana,Brazil,Bulgaria,Burkina Faso,Burundi,Cambodia,Cameroon,Canada,Central African Republic,Chad,Chile,China,Colombia,Costa Rica,Croatia,Cuba,Cyprus,Czech Republic/Czechia,Denmark,Djibouti,Dominican Republic,DR Congo/Democratic Republic of the Congo/Democratic Republic of Congo,Ecuador,Egypt,El Salvador,Eritrea,Estonia,Eswatini/Swaziland,Ethiopia,Fiji,Finland,France,Gabon,Gambia,Georgia,Germany,Ghana,Greece,Guatemala,Guinea-Bissau,Haiti,Honduras,Hungary,Iceland,India,Indonesia,Iran,Iraq,Ireland,Israel,Italy,Ivory Coast/Cote d'Ivoire,Jamaica,Japan,Jordan,Kazakhstan,Kenya,Kuwait,Kyrgyzstan,Laos/Lao PDR,Latvia,Lebanon,Lesotho,Liberia,Libya,Lithuania,Madagascar,Malawi,Malaysia,Maldives,Mali,Malta,Mauritania,Mauritius,Mexico,Moldova,Mongolia,Morocco,Mozambique,Myanmar/Burma,Namibia,Nepal,Netherlands,New Zealand,Nicaragua,Nigeria,North Macedonia,Norway,Oman,Pakistan,Palestine/Gaza/West Bank,Panama,Papua New Guinea,Paraguay,Peru,Philippines,Poland,Portugal,Qatar,Republic of Korea/South Korea,Romania,Russia,Rwanda,Saudi Arabia,Senegal,Serbia,Sierra Leone,Singapore,Slovakia,Slovenia,Somalia,South Africa,South Sudan,Spain,Sri Lanka,Sudan,Sweden,Switzerland,Syria,Taiwan,Tajikistan,Tanzania,Thailand,Timor-Leste,Togo,Tunisia,Turkey/Turkiye,Uganda,Ukraine,United Arab Emirates/UAE,United Kingdom/England/Scotland/Wales,United States/USA,Uruguay,Uzbekistan,Venezuela,Vietnam/Viet Nam,Yemen,Zambia,Zimbabwe");
 const PAKISTAN=L(`Punjab|Punjab;Lahore;Faisalabad;Rawalpindi;Multan||| Pakistan
 Sindh|Sindh;Karachi;Hyderabad||| Pakistan
@@ -210,15 +245,15 @@ Quetta|Quetta
 Faisalabad|Faisalabad
 Multan|Multan`);
 const DESIGN=L(`Randomized trials|randomized;randomised;randomly assigned||Randomized Controlled Trial
-Cohort studies|cohort;longitudinal;follow-up study|Cohort Studies
-Cross-sectional surveys|cross-sectional;cross sectional|Cross-Sectional Studies
-Case-control studies|case-control;case control|Case-Control Studies
-Qualitative studies|qualitative;focus group;focus groups;in-depth interviews|Qualitative Research
+Cohort studies|cohort;longitudinal;prospective study;follow-up study|Cohort Studies[mh:noexp];Longitudinal Studies[mh:noexp];Prospective Studies[mh:noexp]
+Cross-sectional surveys|cross-sectional;cross sectional|Cross-Sectional Studies[mh]
+Case-control studies|case-control;case control|Case-Control Studies[mh:noexp]
+Qualitative studies|qualitative;focus group;focus groups;in-depth interviews|Qualitative Research[mh]
 Mixed-methods studies|mixed methods;mixed-methods;mixed method
 Systematic reviews|systematic review;meta-analysis||Systematic Review;Meta-Analysis
 Scoping reviews|scoping review||Scoping Review
-Cost studies|cost-effectiveness;cost effectiveness;economic evaluation;cost-benefit|Cost-Benefit Analysis
-Implementation studies|implementation science;implementation study;implementation research;scale-up;scaling up|Implementation Science
+Cost studies|cost-effectiveness;cost effectiveness;economic evaluation;cost-benefit|Cost-Benefit Analysis[mh]
+Implementation studies|implementation science;implementation study;implementation research;scale-up;scaling up|Implementation Science[mh]
 Quasi-experimental studies|quasi-experimental;interrupted time series;difference-in-differences;natural experiment
 Modelling studies|modelling study;modeling study;mathematical model;simulation model
 Case reports|case report;case series||Case Reports`);
@@ -380,15 +415,23 @@ function rawClause(db,s){
   };
   return go(parsePubmed(s));
 }
+/* PubMed's subject headings find papers that use other words, but broadly used they also bring in papers on something else.
+   Age and sex headings are put on every study with one such participant, so only the words count for those.
+   Other headings must be a main point of the paper. Places and pregnancy have no "main point" version. */
+const LOOSE=new Set(["Adolescent","Young Adult","Child","Child, Preschool","Infant","Infant, Newborn","Adult","Middle Aged","Aged","Women","Men","Humans"]);
+const bare=m=>m.replace(/\[[^\]]*\]$/,"");
+function meshTag(m,it){const t=/^(.*)(\[[^\]]*\])$/.exec(m);if(t)return `"${t[1]}"${t[2]}`;
+  if(LOOSE.has(m)&&it.w.length)return "";
+  return `"${m}"${m==="Pregnancy"||COUNTRIES.some(c=>c.l===m)?"[mh]":"[majr]"}`;}
 function clause(db,it){ // one choice (or one idea of the topic) in one database's language
   if(it.raw)return rawClause(db,it.raw);
   const out=[];
   if(it.w.length||it.m.length||it.p.length){
     let s=it.w.length?LANG[db](it.w):"";
     // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
-    const extra=db==="pubmed"?[...it.m.map(m=>`"${m}"[mh]`),...it.p.map(p=>`"${p}"[pt]`)]:[];
+    const extra=db==="pubmed"?[...it.m.map(m=>meshTag(m,it)).filter(Boolean),...it.p.map(p=>`"${p}"[pt]`)]:[];
     if(extra.length)s=s?s.slice(0,-1)+" OR "+extra.join(" OR ")+")":`(${extra.join(" OR ")})`;
-    if(!s)s=LANG[db](it.m.concat(it.p).map(x=>{const k=x.indexOf(", ");return k>0?x.slice(k+2)+" "+x.slice(0,k):x;}));
+    if(!s)s=LANG[db](it.m.map(bare).concat(it.p).map(x=>{const k=x.indexOf(", ");return k>0?x.slice(k+2)+" "+x.slice(0,k):x;}));
     out.push(s);
   }
   if(it.a&&it.a.length)out.push(LANG[db](it.a));
@@ -471,6 +514,34 @@ const DB={
 };
 function epmcPaper(a){const ft=((a.fullTextUrlList||{}).fullTextUrl||[]).find(x=>x.availabilityCode==="OA"||x.availabilityCode==="F")||{};
   return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
+/* Two more places for paper lists only. Crossref can't count exact matches, and OpenAIRE allows about 60 searches an hour. */
+const EXTRA={
+ crossref:{name:"Crossref",async papers(s,n){const y=years(s.c,[s.r,s.k]),q=[s.c.raw?s.c.text:s.c.topic.map(t=>t.w[0]||bare(t.m[0]||"")).join(" "),s.r&&!s.r.y&&s.r.w[0],s.k&&!s.k.y&&s.k.w[0]].filter(Boolean).join(" ");
+   const j=await getJSON("crossref",250,"https://api.crossref.org/works?"+new URLSearchParams({"query.bibliographic":q.slice(0,300),rows:n,select:"title,DOI,author,container-title,issued,abstract,is-referenced-by-count",filter:"type:journal-article"+(y?`,from-pub-date:${y[0]},until-pub-date:${y[1]}`:"")}));
+   return ((j.message||{}).items||[]).map(x=>({title:strip((x.title||[])[0]),authors:(x.author||[]).map(a=>[a.family,(a.given||"").split(/[\s.]+/).map(g=>g[0]||"").join("")].filter(Boolean).join(" ")||a.name).filter(Boolean),journal:strip((x["container-title"]||[])[0]),year:(((x.issued||{})["date-parts"]||[])[0]||[])[0]||null,doi:doi(x.DOI),cited:x["is-referenced-by-count"],abstract:strip(x.abstract),url:"https://doi.org/"+x.DOI}));}},
+ openaire:{name:"OpenAIRE",async papers(s,n){if(s.c.raw)return [];const y=years(s.c,[s.r,s.k]),w=[...s.c.topic.map(t=>t.w[0]),s.r&&!s.r.y&&s.r.w[0],s.k&&!s.k.y&&s.k.w[0]].filter(Boolean).slice(0,5); // it accepts four AND/OR at most
+   const j=await getJSON("openaire",400,"https://api.openaire.eu/graph/v2/researchProducts?"+new URLSearchParams({type:"publication",pageSize:n,search:w.map(x=>`"${clean(x)}"`).join(" AND "),...(y?{fromPublicationDate:`${y[0]}-01-01`,toPublicationDate:`${y[1]}-12-31`}:{})}));
+   return (j.results||[]).map(x=>{const d=doi(((x.pids||[]).find(p=>p.scheme==="doi")||{}).value);return {title:strip(x.mainTitle),authors:(x.authors||[]).map(a=>String(a.fullName||"").replace(/\bnull\b/g,"").trim()).filter(Boolean),journal:(x.container||{}).name||x.publisher||"",year:+String(x.publicationDate||"").slice(0,4)||null,doi:d,abstract:strip((x.descriptions||[])[0]),url:d?"https://doi.org/"+d:""};}).filter(x=>x.title);}}
+};
+const dbName=d=>(DB[d]||EXTRA[d]||{name:"Paperguide"}).name;
+/* PubMed's own list comes without summaries, so they are fetched from Europe PMC in one go. */
+async function addSummaries(list){
+  const need=list.filter(p=>p.pmid&&!p.abstract).slice(0,90);if(!need.length)return;
+  try{const j=await getJSON("epmc",130,DB.epmc.url(`SRC:MED AND (${need.map(p=>"EXT_ID:"+p.pmid).join(" OR ")})`,{pageSize:100,resultType:"core"})),by=new Map(((j.resultList||{}).result||[]).map(r=>[r.pmid,epmcPaper(r)]));
+    need.forEach(p=>{const e=by.get(p.pmid);if(e){p.abstract=e.abstract;p.free=p.free||e.free;if(p.cited==null)p.cited=e.cited;}});}catch(e){}
+}
+/* Does the title or summary really mention each thing asked for? */
+const rxs=new Map();
+function names(t,w){let r=rxs.get(w);if(!r){r=new RegExp("(^|[^\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?($|[^\\p{L}\\p{N}])","u");rxs.set(w,r);}return r.test(t);}
+function rate(s,p){
+  const needs=[...(s.c.raw?[]:s.c.topic),s.r,s.k].filter(x=>x&&!x.y&&x.w.length),T=p.title.toLowerCase(),A=(p.abstract||"").toLowerCase();
+  let miss=0,sc=0,core=true;
+  needs.forEach(x=>{if(x.w.some(w=>names(T,w)))sc+=2;else if(A&&x.w.some(w=>names(A,w)))sc+=1;else{miss++;if(x!==s.k)core=false;}});
+  // without a summary to read, a search engine that matched every word is trusted if the title is on topic
+  const exact=p.src.some(d=>d!=="crossref"&&d!=="paperguide");
+  p.fit=!needs.length||!miss||(!A&&exact&&(s.c.raw||s.c.topic.some(x=>x.w.some(w=>names(T,w)))));p.core=core;
+  p.score+=needs.length?sc/needs.length*.12:0;
+}
 async function trialsFor(c,r,k){
   const o=build("trials",c,r,k);if(!o)return null;
   const j=await getJSON("trials",200,"https://clinicaltrials.gov/api/v2/studies?"+new URLSearchParams({"query.term":o.q,countTotal:"true",pageSize:5,fields:"NCTId|BriefTitle|OverallStatus|StartDate|LeadSponsorName"}));
@@ -521,7 +592,7 @@ function cell(run,i,j,only){
 }
 
 /* A saved example, so the page has something to show before the first search. */
-const DEMO={"when":"2026-12-23","res":{"pubmed":{"T":390806,"R":[709,2773,507,431,267,390],"C":[27572,83992,44365,14867,10164,2073,951],"O":[[51,81,263,65,8,6,6],[185,449,749,240,51,27,30],[12,59,258,51,8,3,2],[33,55,200,63,11,8,1],[9,46,83,21,5,3,0],[18,108,83,31,6,0,2]]},"epmc":{"T":90319,"R":[162,768,181,170,72,79],"C":[6854,15078,10981,6723,4542,646,518],"O":[[22,7,50,29,4,0,3],[77,68,219,114,28,10,15],[2,8,88,23,3,2,0],[17,11,64,41,7,4,0],[6,8,17,5,2,0,0],[5,6,14,11,3,0,0]]},"doaj":{"T":27369,"R":[119,550,113,99,49,31],"C":[2466,3487,4805,3335,1539,324,250],"O":[[17,1,42,22,7,2,2],[41,40,199,89,24,8,9],[1,8,59,18,4,1,0],[11,4,43,28,4,3,0],[2,6,17,5,2,0,0],[0,4,8,3,0,0,0]]}},"demo":true};
+const DEMO={"when":"2026-12-23","res":{"pubmed":{"T":142956,"R":[206,1096,189,180,104,98],"C":[10997,26985,17849,8961,7107,973,732],"O":[[22,13,70,32,6,1,2],[85,97,320,139,39,12,19],[6,13,88,22,6,2,1],[18,13,73,39,11,4,0],[6,12,27,9,4,0,0],[8,8,18,14,4,0,0]]},"epmc":{"T":90319,"R":[174,832,184,175,72,83],"C":[6854,15431,10981,6723,4542,646,518],"O":[[22,8,56,31,4,0,3],[78,75,252,117,28,10,15],[2,10,90,23,3,2,0],[17,11,68,41,7,4,0],[6,8,17,5,2,0,0],[6,6,16,11,3,0,0]]},"doaj":{"T":27369,"R":[136,641,119,104,49,35],"C":[2466,3561,4805,3335,1539,324,250],"O":[[17,3,54,24,8,2,2],[44,44,253,96,24,8,9],[1,10,63,20,4,1,0],[11,4,46,28,4,3,0],[2,6,17,5,2,0,0],[1,5,9,4,0,0,0]]}},"demo":true};
 /* ================= 5. State ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -600,6 +671,28 @@ async function lookup(phrase){
       if(hit){const t=hit.ds_meshterms;out={heading:t[0],words:[...new Set(t.filter(x=>!x.includes(",")&&x.split(" ").length<=4).map(x=>/^[A-Z][a-z]/.test(x)?x.toLowerCase():x))].filter(x=>x!==k).slice(0,12)};}}
   }catch(e){return null;}
   meshCache.set(k,out);return out;
+}
+/* One step up in the subject headings, e.g. heat stroke -> heat stress disorders. */
+async function wider(it){
+  const t=clean(bare(it.m[0]||"")||it.w[0]||"");if(!t||conn)return null;
+  try{
+    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${t}"`,retmax:6})).esearchresult||{}).idlist||[];if(!ids.length)return null;
+    const m=(await ncbi("esummary.fcgi",{db:"mesh",id:ids.join(",")})).result||{};
+    const hit=ids.map(i=>m[i]).find(r=>r&&/^68/.test(r.uid)&&(r.ds_meshterms||[]).some(x=>x.toLowerCase()===t.toLowerCase()));
+    const up=((hit||{}).ds_idxlinks||[]).filter(l=>(l.treenum||"").split(".").length>2)[0];if(!up)return null; // stops before headings as broad as "Wounds and Injuries"
+    const p=((await ncbi("esummary.fcgi",{db:"mesh",id:String(up.parent)})).result||{})[up.parent];if(!p||!(p.ds_meshterms||[]).length)return null;
+    const words=p.ds_meshterms.filter(x=>!x.includes(",")&&x.split(" ").length<=4).map(x=>/^[A-Z][a-z]/.test(x)?x.toLowerCase():x);
+    const f=/^[A-Z][a-z]/.test(p.ds_meshterms[0])?p.ds_meshterms[0].toLowerCase():p.ds_meshterms[0];return {l:f[0].toUpperCase()+f.slice(1),w:[...new Set([f,...it.w,...words])].slice(0,18),m:[p.ds_meshterms[0]],p:[],a:[]};
+  }catch(e){return null;}
+}
+async function offerWider(){
+  const b=$("wide");b.innerHTML="";const me=run;if(!run||running||run.demo||run.cfg.raw||!thin()||gapList().length)return;
+  const got=(await Promise.all(run.cfg.topic.map(async(t,i)=>({i,x:await wider(t)})))).filter(o=>o.x);if(run!==me||running)return;
+  run.cfg.topic.forEach((t,i)=>{const f=(t.w[0]||"").toLowerCase().split(/[\s-]+/)[0];if(f.length<4||FILLER.test(f)||VAGUE.test(f))return;
+    const x=[...ENVIRON,...DISEASE,...MENTAL,...MATERNAL].find(y=>y.w.concat(y.l).some(w=>w.toLowerCase().split(/[\s-]+/).includes(f))&&!y.w.some(w=>t.w.some(v=>v.toLowerCase()===w.toLowerCase())));
+    if(x)got.push({i,x:{...copyOf(x),w:[...new Set([...x.w,...t.w])].slice(0,24),m:[...new Set([...x.m,...t.m])]}});});
+  got.slice(0,3).forEach(({i,x})=>{const n=document.createElement("button");n.type="button";n.className="btn";n.textContent=`Search wider: ${low(x.l)}`;
+    n.onclick=()=>{cfg=copyOf(me.cfg);const old=cfg.topic[i];cfg.topic[i]=x;const re=new RegExp(old.w[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");cfg.text=cfg.topic.length===1?x.l:re.test(cfg.text)?cfg.text.replace(re,low(x.l)):cfg.topic.map(t=>t.w[0]).join(" and ");$("topic").value=cfg.text;keep();drawAsk();runMap();};b.append(n);});
 }
 /* A long phrase the headings don't know, such as "quality of dengue care", is split into the parts they do know. */
 const VAGUE=/^(quality|care|service|services|management|use|uptake|need|needs|current|new|recent|high|low|health)$/;
@@ -725,7 +818,7 @@ function openDbs(){
 const WHY={network:"couldn't be reached",busy:"was too busy",quota:"has reached your key's limit for today",key:"didn't accept your key",query:"didn't understand the search"};
 async function runMap(){
   if(running||!topicOK())return;
-  note("");
+  note("");$("wide").innerHTML="";
   const c=copyOf(cfg),before=run,skipped=[],dbs=usable();
   const need=1+c.rows.length+c.cols.length+c.rows.length*c.cols.length;
   run={cfg:c,when:new Date().toISOString().slice(0,10),res:{}};tab="all";running=true;stop=false;
@@ -755,7 +848,7 @@ async function runMap(){
   Object.entries(fails).forEach(([d,w])=>skipped.push(`${DB[d].name} ${WHY[w]||WHY.network}.${run.res[d]?" The part it finished is used.":""}${w==="quota"?" It resets at midnight UTC.":""}`));
   if(!hasMap(run)){run=before;note(Object.keys(fails).length?`No map this time. ${skipped.map(esc).join(" ")} Check your internet connection, or whether an ad blocker or office network blocks research sites, then try again.`:stop?"Stopped before there was enough to show.":"No papers found for this topic. Try fewer ideas or more common words under “Change words”.");}
   else{store.set("run",run);if(stop)skipped.unshift("Stopped early, so some squares are empty. Press “Find the gaps” to carry on.");else if(Object.keys(fails).length)skipped.push("Press “Find the gaps” to try the missing part again.");note(skipped.map(esc).join(" "));}
-  draw();
+  draw();offerWider();
 }
 
 /* ================= 9. Showing the map ================= */
@@ -786,7 +879,7 @@ function draw(){
   const c=run.cfg,ds=Object.keys(run.res);if(tab!=="all"&&!run.res[tab])tab="all";const g=running?[]:gapList(),th=running||g.length?null:thin();
   $("headline").textContent=running?`Searching for ${topicLow(c)}…`:g.length?`${plural(g.length,"gap")} in research on ${topicLow(c)}`:th?`Very little research on ${topicLow(c)} here`:`No clear gaps in research on ${topicLow(c)}`;
   const when=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  $("sub").textContent=running?"The map fills in as each database answers.":(run.demo?"This is an example. Change anything above to make your own. ":"")+`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:th?`${th.db} has ${plural(th.total,"paper")} on this topic in all, but ${andList(th.rows.slice(0,3).map(x=>`${x.n?fmt(x.n):"none"} for ${x.r.l}`))}. That is too few to compare square by square. For a full map, try a wider topic. `:"Try other choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
+  $("sub").textContent=running?"The map fills in as each database answers.":(run.demo?"This is an example. Change anything above to make your own. ":"")+`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:th?`${th.db} has ${plural(th.total,"paper")} on this topic in all, but ${th.rows[0].n?"only ":""}${andList(th.rows.slice(0,3).map(x=>`${x.n?fmt(x.n):"none"} for ${x.r.l}`))}. That is too few to compare square by square. For a full map, search a wider topic. `:"Try other choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
   $("tabs").innerHTML=(ds.length>1&&!running?[["all","All together"],...ds.map(d=>[d,DB[d].name])].map(([k,n])=>`<button type="button" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join(""):"")+(running?"":`<label class="push"><input type="checkbox" id="viewBox" ${view==="simple"?"":"checked"} style="width:20px;height:20px;accent-color:var(--link)"> Show expected numbers</label>`);
   drawMap();
   $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="mixed"||(ds.length>1&&tab==="all")).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");
@@ -819,50 +912,50 @@ function verdict(x,r,k,c){
   return `<b>About right.</b> The number of papers isn't clearly different from what you'd expect.`;
 }
 function gapSentence(x,r,k,c){const ds=x.rows.map(y=>DB[y.id].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 2.1; Latif, 2026).`;}
+  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 2.2; Latif, 2026).`;}
 function openSheet(o){
   if(!conn&&!keys.openalex&&!o.dbs.includes("openalex"))o={...o,dbs:[...o.dbs,"openalex"]};
   const {c,i,j}=o,r=i!=null?c.rows[i]:null,k=j!=null?c.cols[j]:null,x=r&&k&&run&&run.cfg===c?cell(run,i,j,null):null;
-  sh={...o,r,k,n:10,sort:"best",free:false,list:null,errs:[],id:Math.random()};
+  sh={...o,r,k,n:25,sort:"best",free:false,list:null,errs:[],id:Math.random()};
   const title=r&&k?esc(pairName(r,k)):r||k?esc((r||k).l):"Papers on "+esc(topicLow(c));
   show("sheet",`${x&&x.v?`<p class="verdict">${verdict(x,r,k,c)}</p><dl class="bars">${(()=>{const m=Math.max(...x.rows.map(y=>Math.max(y.o,y.e)),1);return x.rows.map(y=>`<div><dt>${DB[y.id].name}<span>${fmt(y.o)} found, ${near(y.e)} expected</span></dt><dd><i style="width:${y.o/m*100}%"></i><i class="e" style="width:${y.e/m*100}%"></i></dd></div>`).join("");})()}</dl>
       <p class="quiet" style="margin-top:10px">Dark bar: papers found. Light bar: papers expected if this topic's research were spread evenly.</p>
       ${x.v!=="tiny"?`<div class="row" style="margin-top:14px"><button type="button" class="btn small" id="copyGap">Copy a sentence for my proposal</button>${ai?'<button type="button" class="btn small" id="draftBtn">Draft a research question with AI</button>':""}</div><div id="draft"></div>`:""}`:""}
     <h3>Papers that exist</h3>
+    <p class="row" style="align-items:center;margin:0 0 12px"><a class="btn small" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${esc(scholar(c,r,k))}" target="_blank" rel="noopener">See this search in Google Scholar</a><span class="quiet" style="flex:1 1 220px">Opens in a new tab. Google doesn't let other tools read Scholar.</span></p>
+    ${conn?"":'<p class="quiet" style="margin:0 0 12px">This list also looks in OpenAlex, Crossref and OpenAIRE, so it can be longer than the number on the map.</p>'}
     <div class="row" style="align-items:center;margin-bottom:8px"><label class="quiet" for="sortBy">Show</label><select class="field" id="sortBy" style="flex:0 1 190px;min-height:42px"><option value="best">best matches</option><option value="new">newest first</option><option value="cited">most cited</option></select>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="freeOnly" style="width:20px;height:20px;accent-color:var(--link)">Free to read only</label></div>
-    <div id="paperBox"><p class="quiet">Looking in ${o.dbs.map(d=>DB[d].name).join(", ")}…</p></div>
+    <div id="paperBox"><p class="quiet">Looking in ${(conn?["pubmed","paperguide"]:[...o.dbs,...Object.keys(EXTRA)]).map(dbName).join(", ")}…</p></div>
     ${conn?"":`<h3>Studies already under way</h3><div id="trialBox"><p class="quiet">Checking ClinicalTrials.gov…</p></div>`}
     <h3>Check other places</h3>
-    <p class="quiet">Google Scholar opens ready to go. For the others, copy the search and paste it in through your library.</p>
-    <p style="margin:10px 0"><a class="btn small" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${esc(scholar(c,r,k))}" target="_blank" rel="noopener">Open Google Scholar</a></p>
+    <p class="quiet">These need a subscription. Copy the search and paste it in through your library.</p>
     ${Object.entries(OTHER).map(([d,[n,u]])=>str(n,build(d,c,r,k),u)).join("")}
     <h3>Exact searches used</h3>${o.dbs.map(d=>{const q=build(d,c,r,k);return str(DB[d].name,q,q&&DB[d].link(q.q),true);}).join("")}`,title);
   $("sheet").querySelector(".db").scrollTop=0;
   $("sheet").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.closest("details").querySelector(".str").textContent,"Search copied"));
   if($("copyGap"))$("copyGap").onclick=()=>copyText(gapSentence(x,r,k,c),"Sentence copied");
   if($("draftBtn"))$("draftBtn").onclick=()=>draft(x,r,k,c);
-  $("sortBy").onchange=e=>{sh.sort=e.target.value;sh.n=10;loadPapers();};$("freeOnly").onchange=e=>{sh.free=e.target.checked;drawPapers();};
+  $("sortBy").onchange=e=>{sh.sort=e.target.value;sh.n=25;loadPapers();};$("freeOnly").onchange=e=>{sh.free=e.target.checked;drawPapers();};
   loadPapers();if(!conn)loadTrials(c,r,k,sh.id);
 }
 const str=(n,q,u,open)=>q?`<details><summary>${n}</summary><div class="str" tabindex="0">${esc(q.q)}${q.y?` [years ${q.y[0]} to ${q.y[1]}]`:""}</div><p class="row" style="margin:0 0 12px"><button type="button" class="btn small" data-copy>Copy search</button>${u?`<a class="btn small" style="text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener">Open ${n.replace(/ \(.*/,"")}</a>`:""}</p></details>`:"";
 async function loadPapers(){
   const me=sh,id=sh.id=Math.random();$("paperBox").innerHTML=me.list?$("paperBox").innerHTML:$("paperBox").innerHTML;
-  const errs=[],dbs=conn?["pubmed","paperguide"]:me.dbs;
+  const errs=[],dbs=conn?["pubmed","paperguide"]:[...me.dbs,...Object.keys(EXTRA)];
   const lists=(await Promise.all(dbs.map(async d=>{
-    const o=d==="paperguide"?{}:build(d,me.c,me.r,me.k);if(!o)return null;
-    try{return {db:d,list:d==="paperguide"?await conn.papers(me):await DB[d].papers(o,me.n,me.sort)};}catch(e){if(!(d==="openalex"&&!keys.openalex))errs.push(`${(DB[d]||{name:"Paperguide"}).name} ${WHY[e&&e.code]||WHY.network}.`);return null;}
+    const o=DB[d]?build(d,me.c,me.r,me.k):{};if(!o)return null;
+    try{return {db:d,list:d==="paperguide"?await conn.papers(me):EXTRA[d]?await EXTRA[d].papers(me,Math.min(me.n,50)):await DB[d].papers(o,me.n,me.sort)};}catch(e){if(!EXTRA[d]&&!(d==="openalex"&&!keys.openalex))errs.push(`${dbName(d)} ${WHY[e&&e.code]||WHY.network}.`);return null;}
   }))).filter(Boolean);
   if(sh!==me||me.id!==id)return;
-  me.full=lists.some(l=>l.list.length>=me.n);me.errs=errs;me.list=mergePapers(lists);rank(me);drawPapers();
+  const all=mergePapers(lists);if(!conn)await addSummaries(all);if(sh!==me||me.id!==id)return;
+  all.forEach(p=>rate(me,p));me.full=lists.some(l=>l.list.length>=me.n);me.errs=errs;
+  me.list=all.filter(p=>p.fit||p.core||p.src.some(d=>d!=="crossref"));drawPapers();
 }
-/* Best matches first: a paper that names your choices in its title is a better lead than one that only mentions them in passing. */
-function rank(s){const has=(t,x)=>x&&!x.y&&[...(x.w||[]),...(x.m||[])].some(w=>t.includes(w.replace(/\*$/,"").toLowerCase()));
-  s.list.forEach(p=>{const t=p.title.toLowerCase(),a=(p.abstract||"").toLowerCase();[s.r,s.k,...(s.c.raw?[]:s.c.topic)].forEach((x,i)=>{if(has(t,x))p.score+=i<2?.12:.06;else if(a&&has(a,x))p.score+=.03;});});}
 const keyOf=p=>p.doi||p.pmid||p.title.toLowerCase().slice(0,120);
 const safe=u=>/^https?:\/\//i.test(u||"")?u:"";
 function paperHTML(p,n){
-  const a=p.authors||[],src=(p.src||[]).map(d=>(DB[d]||{name:"Paperguide"}).name);
+  const a=p.authors||[],src=(p.src||[]).map(dbName);
   return `<li><h4>${safe(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</h4><p class="m">${esc(a.length>3?a.slice(0,3).join(", ")+" and others":a.join(", "))}${a.length?". ":""}${esc(p.journal||"")}${p.year?` (${p.year})`:""}${p.cited?`. Cited ${plural(p.cited,"time")}`:""}${src.length?`. Found in ${src.join(", ")}`:""}</p>
    <div class="a"><button type="button" data-save="${n}">${saved.has(keyOf(p))?"Saved (remove)":"Save"}</button>${p.abstract||p.pmid?`<button type="button" data-abs="${n}">Read summary</button>`:""}${safe(p.free)?`<a href="${esc(p.free)}" target="_blank" rel="noopener">Free full text</a>`:""}</div><p class="abs" hidden></p></li>`;}
 function wirePapers(box,list,after){
@@ -872,13 +965,15 @@ function wirePapers(box,list,after){
     t.textContent=p.abstract||"No summary is available for this paper.";});
 }
 function drawPapers(){
-  if(!sh||!sh.list)return;let l=sh.list.filter(p=>!sh.free||safe(p.free));
-  if(sh.sort==="new")l.sort((a,b)=>(b.year||0)-(a.year||0));else if(sh.sort==="cited")l.sort((a,b)=>(b.cited||0)-(a.cited||0));else l.sort((a,b)=>b.score-a.score);
+  if(!sh||!sh.list)return;let l=sh.list.filter(p=>!sh.free||safe(p.free));const part=l.filter(p=>!p.fit).length;if(!sh.part)l=l.filter(p=>p.fit);
+  if(sh.sort==="new")l.sort((a,b)=>(b.year||0)-(a.year||0));else if(sh.sort==="cited")l.sort((a,b)=>(b.cited||0)-(a.cited||0));else l.sort((a,b)=>b.fit-a.fit||b.score-a.score);
   const box=$("paperBox");
-  box.innerHTML=(l.length?`<ul class="papers">${l.map(paperHTML).join("")}</ul>`:`<p class="quiet">${sh.list.length?"None of these are marked as free to read.":"No papers found. That fits with a real gap, but check the other places below too."}</p>`)+(sh.errs.length?`<p class="quiet" style="margin-top:8px">${sh.errs.map(esc).join(" ")}</p>`:"")
+  box.innerHTML=(l.length?`<ul class="papers">${l.map(paperHTML).join("")}</ul>`:`<p class="quiet">${part&&!sh.part?"No paper names everything you asked for in its title or summary.":sh.list.length?"None of these are marked as free to read.":"No papers found. That fits with a real gap, but check the other places below too."}</p>`)+(sh.errs.length?`<p class="quiet" style="margin-top:8px">${sh.errs.map(esc).join(" ")}</p>`:"")
+    +(part&&!sh.part?`<p style="margin-top:12px"><button type="button" class="btn small" id="partP">Show ${part} more that match only in part</button></p>`:"")
     +(l.length?`<p class="row" style="margin-top:12px">${sh.full&&sh.n<100?'<button type="button" class="btn" id="moreP">Show more papers</button>':""}<button type="button" class="btn" id="saveAll">Save all ${l.length}</button><button type="button" class="btn" id="risP">Export to Zotero, Mendeley or EndNote</button></p>`:"");
   wirePapers(box,l);
-  if($("moreP"))$("moreP").onclick=e=>{e.target.disabled=true;e.target.textContent="Loading…";sh.n=sh.n===10?30:100;loadPapers();};
+  if($("partP"))$("partP").onclick=()=>{sh.part=true;drawPapers();};
+  if($("moreP"))$("moreP").onclick=e=>{e.target.disabled=true;e.target.textContent="Loading…";sh.n=sh.n===25?60:100;loadPapers();};
   if($("saveAll"))$("saveAll").onclick=()=>{box.querySelectorAll("[data-save]").forEach(b=>{if(!saved.has(keyOf(l[+b.dataset.save])))b.click();});toast("Saved");};
   if($("risP"))$("risP").onclick=()=>give("papers.ris",ris(l),"application/x-research-info-systems");
 }
@@ -901,7 +996,7 @@ function openSaved(){
   show("saved",l.length?`<p class="row" style="margin-bottom:12px"><button type="button" class="btn" id="sRis">Export to Zotero, Mendeley or EndNote</button><button type="button" class="btn" id="sCsv">Download spreadsheet</button><button type="button" class="btn" id="sClear">Remove all</button></p><p class="quiet">Kept in this browser only.</p><ul class="papers">${l.map(paperHTML).join("")}</ul>`:'<p>Nothing saved yet. Open any square on the map and press Save under a paper to keep it here. You can then export the list to Zotero, Mendeley, EndNote or a spreadsheet.</p>',"Saved papers");
   if(!l.length)return;wirePapers($("saved"),l);
   $("sRis").onclick=()=>give("saved-papers.ris",ris(l),"application/x-research-info-systems");
-  $("sCsv").onclick=()=>give("saved-papers.csv","\ufeff"+[["Title","Authors","Journal","Year","DOI","PubMed ID","Link","Found in"],...l.map(p=>[p.title,(p.authors||[]).join("; "),p.journal,p.year,p.doi,p.pmid,p.url,(p.src||[]).map(d=>(DB[d]||{name:"Paperguide"}).name).join("; ")])].map(csvRow).join("\n"),"text/csv");
+  $("sCsv").onclick=()=>give("saved-papers.csv","\ufeff"+[["Title","Authors","Journal","Year","DOI","PubMed ID","Link","Found in"],...l.map(p=>[p.title,(p.authors||[]).join("; "),p.journal,p.year,p.doi,p.pmid,p.url,(p.src||[]).map(dbName).join("; ")])].map(csvRow).join("\n"),"text/csv");
   $("sClear").onclick=e=>{if(e.target.dataset.sure){saved.clear();store.set("saved",[]);$("savedN").textContent=0;openSaved();}else{e.target.dataset.sure=1;e.target.textContent=`Really remove ${plural(l.length,"paper")}?`;}};
 }
 function mapCSV(){
@@ -913,7 +1008,7 @@ function mapCSV(){
 }
 function methodsText(){
   const c=run.cfg,ds=Object.keys(run.res).map(d=>DB[d].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `We used Evidence Gap Radar 2.1 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total). A combination was called a gap in a database when the count had a Poisson z-score of −2 or lower and was at most 75% of the expected count, or when no papers were found and at least 3 were expected. Combinations with fewer than 3 expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 2.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar`;
+  return `We used Evidence Gap Radar 2.2 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total). A combination was called a gap in a database when the count had a Poisson z-score of −2 or lower and was at most 75% of the expected count, or when no papers were found and at least 3 were expected. Combinations with fewer than 3 expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 2.2.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar`;
 }
 function mapPNG(){
   const c=run.cfg,g=gapList(),S=2,cw=128,ch=64,lw=190,top=108,W=lw+c.cols.length*cw+48,H=top+70+c.rows.length*ch+96,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
@@ -931,7 +1026,7 @@ function mapPNG(){
       const a=short(q.top.o),b=q.v==="tiny"?"Too few":q.v==="mixed"?"Unclear":SAY[q.v];x.textAlign="center";F(17,700);
       if(q.v==="big"||q.v==="gap"){const m=x.measureText(a).width;x.fillStyle="#ffeadb";x.fillRect(X+w/2-m/2-5,Y+12,m+10,18);F(13,700);const m2=x.measureText(b).width;x.fillRect(X+w/2-m2/2-5,Y+33,m2+10,16);F(17,700);}
       x.fillStyle=q.v==="tiny"||q.v==="none"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
-  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected if research were spread evenly. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 2.1, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
+  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected if research were spread evenly. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 2.2, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
   cv.toBlob(b=>give("evidence-gap-map.png",b,"image/png"));
 }
 $("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)return;const d=b.dataset.do;
@@ -980,6 +1075,8 @@ Reply with ONLY JSON: {"question":string,"who":string,"what":string,"compare":st
   if(h){try{shared=unpackCfg(JSON.parse(b64.de(h[1])));}catch(e){}history.replaceState(null,"",location.pathname+location.search);}
   cfg=shared||okCfg(store.get("cfg",null))||copyOf(DEFAULT);
   const old=store.get("run",null);run=hasMap(old)?old:DEMO&&{...DEMO,cfg:copyOf(DEFAULT)};
+  if(store.get("ver",0)!==22){ // the word lists changed, so saved choices are refreshed and old maps dropped
+    const f=x=>findItem(x.l)||x;cfg.rows=cfg.rows.map(f);cfg.cols=cfg.cols.map(f);run=DEMO&&{...DEMO,cfg:copyOf(DEFAULT)};store.set("ver",22);store.set("run",null);keep();}
   setupAsk();
   if(window.claude){$("linkBtn").hidden=$("printBtn").hidden=true;}
   draw();
