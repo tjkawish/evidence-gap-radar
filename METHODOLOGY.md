@@ -75,12 +75,15 @@ Looking only for empty cells misses most real gaps. In the demo map, Pakistan ha
 
 ## 6. The beyond-PubMed check
 
-When you open a cell, the radar sends a plain-language query (`"<column> <row> <topic name>"`) to **OpenAlex**, or to **Paperguide** inside claude.ai. It takes the top 20 results and marks a result as *on target* if its title or abstract mentions both:
+When you open a cell, the radar sends a plain-language query (`"<column> <row> <topic name>"`) to **OpenAlex**, or to **Paperguide** inside claude.ai. It takes the top 20 results and marks a result as *on target* if its title or abstract matches both the row and the column. Matching uses a short synonym list for the presets (e.g. cohort → cohort, longitudinal, prospective) and otherwise the terms in your own query. A row or column made only of publication dates is applied as a year filter.
 
-- the row label (e.g. "Pakistan"), and
-- the column label or a synonym (e.g. cohort → cohort, longitudinal, prospective).
+Each on-target result is then sorted into one of three groups:
 
-On-target results whose DOI isn't among the PubMed papers listed above are tagged as possibly missing from PubMed. If several such papers turn up, the gap may be partly a database artefact.
+- **Already counted:** it has a PubMed ID, and the cell's own search returns it.
+- **In PubMed, missed by this search:** it has a PubMed ID, but the cell's search doesn't return it. Common reasons are MeSH terms not yet assigned, or a search string that lacks the paper's wording.
+- **Not in PubMed:** OpenAlex lists no PubMed ID for it. Very recent papers can land here before the ID is added.
+
+If three or more papers fall in the last two groups, the gap may be smaller than the count suggests.
 
 This is a relevance spot check, not a second count. Neither OpenAlex search nor Paperguide is built for exact Boolean counting.
 
