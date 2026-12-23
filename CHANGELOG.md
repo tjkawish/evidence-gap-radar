@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- **Gap rule:** a cell is now flagged only when z ≤ −2 *and* it holds at most 75% of its expected papers. Before, z alone could flag small shortfalls in cells with many papers. Empty cells with at least one expected paper are still flagged. Maps made with 1.0.0 may show more gaps than the same map does now.
+- The CSV export has a "Flagged gap" column.
+
 ### Fixed
 - Beyond-PubMed check: papers were described as outside PubMed whenever they weren't in the five papers listed. Each one is now checked against PubMed and the cell's own search.
 - Beyond-PubMed check: rows such as time periods, "Under-5s" and "DR Congo" could never match, so the check always said it supported the gap.
