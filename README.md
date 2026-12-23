@@ -41,8 +41,8 @@ Across the region, youth mental health research leans heavily on cross-sectional
 ## Features
 
 - **Gap matrix:** live PubMed counts for every row × column cell, coloured by how far each sits above or below its expected count, or by raw count.
-- **Gap score:** each cell gets a Poisson z-score, and cells with z ≤ −2 get a dashed outline. See the [methodology](METHODOLOGY.md).
-- **Ranked gap list:** the biggest shortfalls in order, plus patterns across the whole map, such as "Cohort falls short in 4 of 6 countries".
+- **Gap score:** each cell gets a Poisson z-score, and cells with z ≤ −2 that hold at most 75% of their expected papers get a dashed outline. See the [methodology](METHODOLOGY.md).
+- **Ranked gap list:** the biggest shortfalls in order, plus patterns across the whole map, such as "Cohort falls short in 3 of 6 countries".
 - **Cell inspector:**
   - the exact search string, with a copy button and a link to open it in PubMed
   - the five most relevant PubMed papers, with DOIs
@@ -135,7 +135,7 @@ This is the independence model behind a chi-square contingency table. The gap sc
 z = (O − E) / √E
 ```
 
-where `O` is the observed count. A cell is flagged when `z ≤ −2`, or when `O = 0` and `E ≥ 1`.
+where `O` is the observed count. A cell is flagged when `z ≤ −2` and `O ≤ 0.75 × E`, or when `O = 0` and `E ≥ 1`.
 
 Full details, assumptions and caveats are in [METHODOLOGY.md](METHODOLOGY.md).
 

@@ -241,7 +241,7 @@ footer{font-size:.78rem;color:var(--muted)}
     <h2 id="h-h">How the radar decides what's a gap</h2>
     <p><b>Counts.</b> Each cell is the number of PubMed records matching <code>topic AND row AND column</code>, plus the humans and year filters if they're on. Row and column totals use the topic with one axis only.</p>
     <p><b>Expected.</b> If the topic's literature were spread evenly, a cell would hold <code>row total × column total ÷ topic total</code> papers. That's the same independence model as a chi-square table. Say cohort designs are 18% of youth mental health papers worldwide. Then about 18% of Pakistan's papers on it should be cohorts too.</p>
-    <p><b>Gap score.</b> <code>z = (observed − expected) ÷ √expected</code>, a Poisson z-score. A cell with z ≤ −2 gets a dashed border. A cell with no papers is marked in orange whenever at least one paper was expected.</p>
+    <p><b>Gap score.</b> <code>z = (observed − expected) ÷ √expected</code>, a Poisson z-score. A cell gets a dashed border when z ≤ −2 and it holds at most 75% of the expected papers. The second test matters because z grows with the number of papers, so a small shortfall in a big cell can look dramatic. A cell with no papers is marked in orange whenever at least one paper was expected.</p>
     <p><b>Read with care.</b> These are search hits, not screened studies. MeSH indexing lags by months, so the newest papers carry only title and abstract terms. A low count can also mean the search string misses that field's vocabulary. Treat a flagged cell as a lead worth a proper scoping search, not a finding in itself.</p>
   </section>
 
@@ -367,10 +367,14 @@ function cellQuery(c,r,col){let q=baseQuery(c);if(r)q+=" AND ("+r.q+")";if(col)q
 function axesOf(c){return {rows:parseAxis(c.rowsText),cols:parseAxis(c.colsText)};}
 function expected(i,j){const R=run.R[i],C=run.C[j];if(R==null||C==null||!run.T)return null;return R*C/run.T;}
 function zOf(o,e){if(o==null||e==null||typeof o!=="number")return null;return (o-e)/Math.sqrt(Math.max(e,0.5));}
+/* A gap must be both statistically clear (z) and large enough to matter (share of expected). z alone flags tiny shortfalls in cells with thousands of papers. */
+const GAP_SHARE=0.75;
+function short(o,e){return o/e<=GAP_SHARE;}
+function isGap(o,e,z){return typeof o==="number"&&e!=null&&((o===0&&e>=1)||(z<=-2&&short(o,e)));}
 function cellClass(o,e,z){
   if(typeof o!=="number"||e==null)return "";
   if(o===0&&e>=1)return "gap blank";
-  if(z!=null&&z<=-2)return "gap";
+  if(isGap(o,e,z))return "gap";
   return "";
 }
 
@@ -439,7 +443,7 @@ function renderMatrix(){
   h+="</tbody>";
   $("mx").innerHTML=h;
   $("legend").innerHTML=mode==="oe"
-    ? `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--under) 68%,var(--surface)),var(--surface),color-mix(in oklab,var(--over) 68%,var(--surface)))"></span></span><span>fewer than expected · as expected · more than expected</span><span><span class="sw gapsw"></span>gap (z ≤ −2, or zero papers when ≥1 expected)</span>`
+    ? `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--under) 68%,var(--surface)),var(--surface),color-mix(in oklab,var(--over) 68%,var(--surface)))"></span></span><span>fewer than expected · as expected · more than expected</span><span><span class="sw gapsw"></span>gap (z ≤ −2 and at most 75% of expected, or zero papers when ≥1 expected)</span>`
     : `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--seq) 8%,var(--surface)),color-mix(in oklab,var(--seq) 80%,var(--surface)))"></span></span><span>few papers → many papers (log scale)</span><span><span class="sw gapsw"></span>gap</span>`;
   const when=run.when?new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   $("snapshot").textContent=run.demo?`Example map: a saved PubMed snapshot from ${when}. Press “Map the gaps” to run your own live.`:running?"Searching PubMed…":`Live PubMed counts from ${when}${run.partial?" (unfinished, some cells missing)":""}.`;
@@ -457,7 +461,7 @@ function allCells(){
 }
 function renderGaps(){
   const cells=allCells();
-  const gaps=cells.filter(x=>(x.z<=-1.5&&x.e>=2)||(x.o===0&&x.e>=1)).sort((a,b)=>a.z-b.z).slice(0,7);
+  const gaps=cells.filter(x=>(x.z<=-1.5&&x.e>=2&&short(x.o,x.e))||(x.o===0&&x.e>=1)).sort((a,b)=>a.z-b.z).slice(0,7);
   $("gaps").innerHTML=gaps.length?gaps.map(g=>`<li><button type="button" data-i="${g.i}" data-j="${g.j}">
       <span class="t">${esc(g.r.label)} × ${esc(g.c.label)}</span>
       <span class="z num">${g.z.toFixed(1)}</span>
@@ -467,7 +471,7 @@ function renderGaps(){
   const {rows,cols}=run.axes; const lines=[];
   if(cells.length&&rows.length>1){
     cols.forEach((c,j)=>{
-      const col=cells.filter(x=>x.j===j);const under=col.filter(x=>x.z<=-2).length;const over=col.filter(x=>x.z>=2).length;
+      const col=cells.filter(x=>x.j===j);const under=col.filter(x=>isGap(x.o,x.e,x.z)).length;const over=col.filter(x=>x.z>=2).length;
       if(under>=Math.max(2,Math.ceil(rows.length/2)))lines.push(`<b>${esc(c.label)}</b> falls short in ${under} of ${rows.length} ${esc((run.rowLabel||"rows").toLowerCase())}.`);
       else if(over>=Math.max(2,Math.ceil(rows.length*0.66)))lines.push(`<b>${esc(c.label)}</b> is over-represented in ${over} of ${rows.length}, so the field leans on it.`);
     });
@@ -591,8 +595,9 @@ function renderInspector(){
   let verdict="",vcls="";
   if(typeof o!=="number"){verdict="No count yet for this cell.";}
   else if(o===0&&e<1){verdict=`No papers, but an even spread would predict fewer than one here too. That's too small to call a gap. Widen the row or column first.`;}
-  else if(z<=-2||(o===0&&e>=1)){vcls="under";verdict=`<b>Under-studied.</b> ${fmt(o)} paper${o===1?"":"s"} where about ${fmtE(e)} would be expected if ${esc(c.label.toLowerCase())} made up the same share of ${esc(r.label)}'s research as it does across the topic worldwide.`;}
+  else if(isGap(o,e,z)){vcls="under";verdict=`<b>Under-studied.</b> ${fmt(o)} paper${o===1?"":"s"} where about ${fmtE(e)} would be expected if ${esc(c.label.toLowerCase())} made up the same share of ${esc(r.label)}'s research as it does across the topic worldwide.`;}
   else if(z>=2){vcls="over";verdict=`<b>Well covered.</b> ${fmt(o)} papers against about ${fmtE(e)} expected. The field leans on this combination, so a new study here needs a sharper angle.`;}
+  else if(z<=-2){verdict=`<b>Slightly below expected.</b> ${fmt(o)} papers against about ${fmtE(e)}, or ${Math.round(o/e*100)}%. The z-score looks large only because this cell holds many papers, so it isn't flagged as a gap.`;}
   else {verdict=`<b>About as expected.</b> ${fmt(o)} papers against about ${fmtE(e)}. No strong signal either way.`;}
   box.innerHTML=`
     <div><p class="label">Cell inspector</p><h2 style="text-transform:none;font-size:1.35rem;letter-spacing:0">${esc(r.label)} × ${esc(c.label)}</h2></div>
@@ -600,7 +605,7 @@ function renderInspector(){
       <div class="stat"><span class="label">Found</span><b class="num">${typeof o==="number"?fmt(o):"–"}</b></div>
       <div class="stat"><span class="label">Expected</span><b class="num">${fmtE(e)}</b></div>
       <div class="stat"><span class="label">Ratio</span><b class="num">${typeof o==="number"&&e?((o/e).toFixed(2)+"×"):"–"}</b></div>
-      <div class="stat"><span class="label">Gap z</span><b class="num" style="color:${z!=null&&z<=-2?"var(--under)":z!=null&&z>=2?"var(--over)":"inherit"}">${z!=null?(z>=0?"+":"")+z.toFixed(1):"–"}</b></div>
+      <div class="stat"><span class="label">Gap z</span><b class="num" style="color:${isGap(o,e,z)?"var(--under)":z!=null&&z>=2?"var(--over)":"inherit"}">${z!=null?(z>=0?"+":"")+z.toFixed(1):"–"}</b></div>
     </div>
     <p class="verdict ${vcls}">${verdict}</p>
     <div>
@@ -861,9 +866,9 @@ $("suggestBtn").addEventListener("click",suggestCols);
 
 /* ---------------- export ---------------- */
 function tableRows(){
-  const {rows,cols}=run.axes; const out=[["Row","Column","Found","Expected","Gap z","PubMed query"]];
+  const {rows,cols}=run.axes; const out=[["Row","Column","Found","Expected","Gap z","Flagged gap","PubMed query"]];
   rows.forEach((r,i)=>cols.forEach((c,j)=>{const o=run.O[i]?run.O[i][j]:null,e=expected(i,j),z=zOf(o,e);
-    out.push([r.label,c.label,typeof o==="number"?o:"",e!=null?e.toFixed(2):"",z!=null?z.toFixed(2):"",cellQuery(run.cfg,r,c)]);}));
+    out.push([r.label,c.label,typeof o==="number"?o:"",e!=null?e.toFixed(2):"",z!=null?z.toFixed(2):"",z!=null?(isGap(o,e,z)?"yes":"no"):"",cellQuery(run.cfg,r,c)]);}));
   return out;
 }
 $("copyTsv").addEventListener("click",()=>{
