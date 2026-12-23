@@ -46,7 +46,7 @@ Across the region, youth mental health research leans heavily on cross-sectional
 - **Cell inspector:**
   - the exact search string, with a copy button and a link to open it in PubMed
   - the five most relevant PubMed papers, with DOIs
-  - a **beyond-PubMed check** against OpenAlex (about 250 million works), which tags relevant papers that PubMed missed
+  - a **beyond-PubMed check** against OpenAlex (about 250 million works), which sorts relevant papers into already counted, in PubMed but missed by your search string, and not in PubMed
   - a **Google Scholar** button that opens the same search in Scholar
 - **Presets:**
   - topics: youth mental health, heat and pregnancy, zero-dose immunization, urban slums, maternal nutrition
@@ -66,7 +66,7 @@ Across the region, youth mental health research leans heavily on cross-sectional
 2. Open `index.html` in any modern browser.
 3. Press **Map the gaps**.
 
-That's all. The page talks directly to NCBI E-utilities (PubMed) and OpenAlex. Both are free public APIs that need no login.
+That's all. The page talks directly to NCBI E-utilities (PubMed) and OpenAlex. Both work without a login, and free API keys raise their limits (see [Optional: API keys](#optional-api-keys)).
 
 ### Option 2: run a local server (optional)
 
@@ -79,7 +79,7 @@ python3 -m http.server 8000
 
 ### Option 3: use it inside claude.ai
 
-`evidence-gap-radar.html` is the version built as a Claude artifact. Inside claude.ai it searches through your own **PubMed** and **Paperguide** connectors. It can also ask Claude to **draft a research question** (population, intervention, comparison, outcome and design) for any gap.
+`evidence-gap-radar.html` is the same app packaged as a Claude artifact. Opened as an ordinary file it behaves like `index.html`. Inside claude.ai it searches through your own **PubMed** and **Paperguide** connectors. It can also ask Claude to **draft a research question** (population, intervention, comparison, outcome and design) for any gap.
 
 ---
 
@@ -98,9 +98,13 @@ python3 -m http.server 8000
 6. **Inspect a gap.** Click a cell to see its papers, run the OpenAlex check and open it in Scholar.
 7. **Export.** Download the CSV and keep it with your protocol.
 
-### Optional: NCBI API key
+### Optional: API keys
 
-Without a key, NCBI allows 3 requests per second, and the radar spaces its requests to match. A free [NCBI API key](https://www.ncbi.nlm.nih.gov/account/settings/) (created under your NCBI account settings) raises that to 10 per second, which makes big grids about 3× faster. Paste it under **NCBI API key** in the builder. It's stored only in your browser's local storage.
+Paste keys under **API keys** in the builder. They're stored only in your browser's local storage.
+
+**NCBI (PubMed).** Without a key, NCBI allows 3 requests per second, and the radar spaces its requests to match. A free [NCBI API key](https://www.ncbi.nlm.nih.gov/account/settings/) (created under your NCBI account settings) raises that to 10 per second, which makes big grids about 3× faster.
+
+**OpenAlex.** Since February 2026, OpenAlex gives keyless users only a small daily allowance. Each cell you open uses one search. When the allowance runs out, the beyond-PubMed check pauses until the next day, and PubMed counts carry on as normal. A free [OpenAlex key](https://openalex.org/settings/api) gives ten times more.
 
 ---
 
@@ -109,7 +113,7 @@ Without a key, NCBI allows 3 requests per second, and the radar spaces its reque
 | Source | Used for | Access |
 |---|---|---|
 | [PubMed](https://pubmed.ncbi.nlm.nih.gov/) via [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | All counts, top papers | Public API, no login |
-| [OpenAlex](https://openalex.org/) | Beyond-PubMed spot check | Public API, no login |
+| [OpenAlex](https://openalex.org/) | Beyond-PubMed spot check | Public API, small daily allowance without a free key |
 | [Google Scholar](https://scholar.google.com/) | Manual cross-check (opens in a new tab) | Link only. Scholar offers no public API, so the radar doesn't scrape it |
 | PubMed and Paperguide connectors | Same roles, inside claude.ai | Your own connectors |
 

@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence Gap Radar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -5,7 +7,7 @@
 /* Layout: a lab instrument. Query builder rail on the left, the gap matrix as the main stage, gap shortlist + cell inspector below it. */
 :root{
   --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eaeef2; --line:#d5dce3;
-  --fg:#121922; --muted:#5b6876; --accent:#0e6b6b; --accent-fg:#ffffff;
+  --fg:#121922; --muted:#5b6876; --accent:#0e6b6b; --accent-fg:#ffffff; --on-mid:#121922; --on-strong:#121922;
   --over:#0e6b6b; --under:#c2410c; --seq:#0e6b6b; --ok:#2f7d4f; --warn:#b45309;
   --font-display:"Archivo", "Arial Narrow", system-ui, sans-serif;
   --font-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -13,14 +15,16 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0d1217; --surface:#151c24; --surface-2:#1d2630; --line:#2b3642;
-  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f;
+  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f; --on-mid:#ffffff; --on-strong:#000000;
   --over:#4fbdb5; --under:#fb8a4c; --seq:#4fbdb5; --ok:#6fcf97; --warn:#f0b35a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1217; --surface:#151c24; --surface-2:#1d2630; --line:#2b3642;
-  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f;
+  --fg:#e3e9ef; --muted:#93a1af; --accent:#5cc8c0; --accent-fg:#06201f; --on-mid:#ffffff; --on-strong:#000000;
   --over:#4fbdb5; --under:#fb8a4c; --seq:#4fbdb5; --ok:#6fcf97; --warn:#f0b35a; color-scheme:dark}
 
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14.5px;line-height:1.5;padding-inline:16px;padding-block:22px 56px}
 .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
@@ -89,9 +93,8 @@ table.mx tbody th{text-align:right;white-space:nowrap;vertical-align:middle}
 table.mx th.corner{text-align:left;font-weight:400;color:var(--muted);font-size:.72rem;min-width:110px}
 .cell{width:100%;min-width:86px;height:58px;border:1px solid transparent;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;background:var(--surface-2)}
 .cell b{font-family:var(--font-mono);font-size:1rem;font-weight:600}
-.cell small{font-family:var(--font-mono);font-size:.68rem;opacity:.8;white-space:nowrap}
+.cell small{font-family:var(--font-mono);font-size:.68rem;white-space:nowrap}
 .cell.gap{border:2px dashed var(--under)}
-.cell.blank b{color:var(--under)}
 .cell[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:1px}
 .cell.pending{animation:pulse 1.2s ease-in-out infinite}
 .cell.err b{color:var(--under);font-size:.8rem}
@@ -145,11 +148,10 @@ table.mx th.corner{text-align:left;font-weight:400;color:var(--muted);font-size:
 footer{font-size:.78rem;color:var(--muted)}
 .toast{font-size:.76rem;color:var(--ok);font-weight:600}
 </style>
-
 <div class="wrap">
   <header class="top">
     <div>
-      <p class="label">PubMed · Paperguide · Google Scholar · gap detection</p>
+      <p class="label">PubMed · OpenAlex · Google Scholar · gap detection</p>
       <h1>Evidence Gap Radar</h1>
       <p class="lede">Cross a research topic with places and study types, or with populations and outcomes. The radar counts PubMed papers for every combination. It then flags the cells with far fewer papers than you'd expect from the rest of the field. Those cells are where a thesis, grant or review can add something new.</p>
     </div>
@@ -184,6 +186,15 @@ footer{font-size:.78rem;color:var(--muted)}
         <p class="hint">One per line: <span class="mono">Label = PubMed query</span>. Use [tiab], [mh], [pt] tags. No wildcards.</p>
       </div>
 
+      <details id="settings" class="field" hidden>
+        <summary class="label" style="cursor:pointer">API keys (optional)</summary>
+        <label class="hint" for="ncbiKey">NCBI (PubMed)</label>
+        <input type="text" id="ncbiKey" autocomplete="off" spellcheck="false" placeholder="paste key">
+        <p class="hint">Raises PubMed's limit from 3 to 10 searches a second, so big maps run about 3× faster. Get one free under NCBI account settings.</p>
+        <label class="hint" for="oaKey">OpenAlex</label>
+        <input type="text" id="oaKey" autocomplete="off" spellcheck="false" placeholder="paste key">
+        <p class="hint">Without a key, OpenAlex allows only a small number of beyond-PubMed checks a day. A free key from <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org/settings/api</a> gives ten times more. Both keys are stored only in this browser.</p>
+      </details>
       <div class="field">
         <div class="run-row">
           <button class="btn primary" id="runBtn" type="button">Map the gaps</button>
@@ -234,7 +245,7 @@ footer{font-size:.78rem;color:var(--muted)}
     <p><b>Read with care.</b> These are search hits, not screened studies. MeSH indexing lags by months, so the newest papers carry only title and abstract terms. A low count can also mean the search string misses that field's vocabulary. Treat a flagged cell as a lead worth a proper scoping search, not a finding in itself.</p>
   </section>
 
-  <footer>Counts and article details come from PubMed (US National Library of Medicine), searched with your own PubMed connector. The beyond-PubMed check uses your Paperguide connector; the Google Scholar button opens a normal Scholar search. Cite articles by their DOIs.</footer>
+  <footer>Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through the PubMed connector when opened inside claude.ai. The beyond-PubMed check uses OpenAlex (or Paperguide inside claude.ai). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
 </div>
 
 <script>
@@ -308,6 +319,8 @@ Stunting = "growth disorders"[mh] OR stunting[tiab]`},
   custom:{label:"Custom…",text:""}
 };
 
+const AXIS_NAME={sasia:"Countries",pkprov:"Provinces",lmic:"Countries",design:"Study designs",pop:"Populations",mhout:"Outcomes",mchout:"Outcomes",years:"Time periods"};
+
 /* Snapshot taken with PubMed on 5 Oct 2026 for the default configuration */
 const DEMO={
   cfg:{topicId:"ymh",topic:TOPICS[0].q,humans:true,fromYear:"",rowId:"sasia",rowsText:AXES.sasia.text,colId:"design",colsText:AXES.design.text},
@@ -318,12 +331,18 @@ const DEMO={
 const LS="evidence-gap-radar-v1";
 
 /* ---------------- state ---------------- */
-let cfg, run, mode="oe", sel=null, mcp=null, sampleFn=null, downloads=null, running=false, stopFlag=false;
+let source="demo", cfg, run, mode="oe", sel=null, mcp=null, sampleFn=null, downloads=null, running=false, stopFlag=false;
 const paperCache=new Map();
+const countCache=new Map(); // counts from an unfinished run, so running again picks up where it stopped
+const unknownTerms=new Set();
+let ncbiKey="",oaKey="";try{ncbiKey=localStorage.getItem(LS+"-ncbikey")||"";oaKey=localStorage.getItem(LS+"-oakey")||"";}catch(e){}
 (function init(){
   let saved=null; try{saved=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
-  if(saved&&saved.cfg&&saved.run){cfg=saved.cfg;run=saved.run;}else{cfg=JSON.parse(JSON.stringify(DEMO.cfg));run=JSON.parse(JSON.stringify(DEMO));delete run.cfg;}
+  cfg=saved&&saved.cfg?saved.cfg:JSON.parse(JSON.stringify(DEMO.cfg));
+  // a run that failed before counting anything is useless, so fall back to the example map
+  run=saved&&hasCounts(saved.run)?saved.run:JSON.parse(JSON.stringify(DEMO));
 })();
+function hasCounts(r){return !!(r&&r.cfg&&typeof r.T==="number"&&Array.isArray(r.O)&&r.O.flat().some(v=>typeof v==="number"));}
 function persist(){try{localStorage.setItem(LS,JSON.stringify({cfg,run}));}catch(e){}}
 
 /* ---------------- helpers ---------------- */
@@ -368,7 +387,8 @@ function renderBuilder(){
 function updateHint(){
   const {rows,cols}=axesOf(cfg);
   const n=rows.length*cols.length+rows.length+cols.length+1;
-  $("runHint").textContent=`${rows.length} rows × ${cols.length} columns = ${n} PubMed searches. A run takes about ${Math.max(1,Math.round(n*0.7/60))} min.`;
+  $("runHint").textContent=`${rows.length} rows × ${cols.length} columns = ${n} PubMed searches. A run takes about ${Math.max(1,Math.round(n*0.7/60))} min.`
+    +([cfg.rowsText,cfg.colsText].some(t=>t.split(/\n/).filter(l=>l.trim()).length>12)?" Only the first 12 lines of each axis are used.":"");
 }
 $("topicPreset").addEventListener("change",e=>{const t=TOPICS.find(x=>x.id===e.target.value);cfg.topicId=t.id;if(t.q)cfg.topic=t.q;$("topic").value=cfg.topic;if(t.id==="custom")$("topic").focus();updateHint();});
 $("rowPreset").addEventListener("change",e=>{cfg.rowId=e.target.value;if(AXES[cfg.rowId].text)cfg.rowsText=AXES[cfg.rowId].text;$("rows").value=cfg.rowsText;updateHint();});
@@ -376,6 +396,10 @@ $("colPreset").addEventListener("change",e=>{cfg.colId=e.target.value;if(AXES[cf
 $("topic").addEventListener("input",e=>{cfg.topic=e.target.value;cfg.topicId="custom";$("topicPreset").value="custom";});
 $("rows").addEventListener("input",e=>{cfg.rowsText=e.target.value;cfg.rowId="custom";$("rowPreset").value="custom";updateHint();});
 $("cols").addEventListener("input",e=>{cfg.colsText=e.target.value;cfg.colId="custom";$("colPreset").value="custom";updateHint();});
+$("ncbiKey").value=ncbiKey;
+$("ncbiKey").addEventListener("change",e=>{ncbiKey=e.target.value.trim();try{localStorage.setItem(LS+"-ncbikey",ncbiKey);}catch(_){}});
+$("oaKey").value=oaKey;
+$("oaKey").addEventListener("change",e=>{oaKey=e.target.value.trim();try{localStorage.setItem(LS+"-oakey",oaKey);}catch(_){}if(live()&&!running)renderInspector();});
 $("humans").addEventListener("change",e=>{cfg.humans=e.target.checked;});
 $("fromYear").addEventListener("change",e=>{cfg.fromYear=e.target.value;});
 
@@ -385,13 +409,14 @@ function colorFor(o,e,z){
   if(mode==="n"){
     const max=Math.max(1,...run.O.flat().filter(v=>typeof v==="number"));
     const t=o===0?0:Math.log10(o+1)/Math.log10(max+1);
-    return `background:color-mix(in oklab,var(--seq) ${Math.round(8+t*72)}%,var(--surface));color:${t>0.6?"var(--accent-fg)":"var(--fg)"}`;
+    const pct=Math.round(8+t*64);
+    return `background:color-mix(in oklab,var(--seq) ${pct}%,var(--surface));color:${pct>64?"var(--on-strong)":"var(--on-mid)"}`;
   }
   if(e==null)return "";
   const r=Math.log2((o+0.5)/(e+0.5)); const k=Math.min(1,Math.abs(r)/3);
   const v=r<0?"--under":"--over";
   const pct=Math.round(6+k*62);
-  return `background:color-mix(in oklab,var(${v}) ${pct}%,var(--surface));color:${pct>50?"var(--accent-fg)":"var(--fg)"}`;
+  return `background:color-mix(in oklab,var(${v}) ${pct}%,var(--surface));color:${pct>64?"var(--on-strong)":"var(--on-mid)"}`;
 }
 function renderMatrix(){
   const {rows,cols}=run.axes;
@@ -405,7 +430,7 @@ function renderMatrix(){
       const pend=o==null&&running, err=o&&typeof o==="object";
       const cls=["cell",cellClass(o,e,z),pend?"pending":"",err?"err":""].join(" ");
       const pressed=sel&&sel.i===i&&sel.j===j;
-      const lab=`${r.label} × ${c.label}: ${typeof o==="number"?o+" papers":"no count yet"}${e!=null?", about "+fmtE(e)+" expected":""}`;
+      const lab=`${r.label} × ${c.label}: ${typeof o==="number"?o+(o===1?" paper":" papers"):"no count yet"}${e!=null?", about "+fmtE(e)+" expected":""}`;
       h+=`<td><button type="button" class="${cls}" data-i="${i}" data-j="${j}" aria-pressed="${pressed}" aria-label="${esc(lab)}" style="${colorFor(o,e,z)}">
         <b>${err?"error":typeof o==="number"?fmt(o):"·"}</b><small>${typeof o==="number"&&e!=null?(mode==="oe"?"exp "+fmtE(e):"z "+(z>=0?"+":"")+z.toFixed(1)):""}</small></button></td>`;
     });
@@ -417,7 +442,7 @@ function renderMatrix(){
     ? `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--under) 68%,var(--surface)),var(--surface),color-mix(in oklab,var(--over) 68%,var(--surface)))"></span></span><span>fewer than expected · as expected · more than expected</span><span><span class="sw gapsw"></span>gap (z ≤ −2, or zero papers when ≥1 expected)</span>`
     : `<span><span class="ramp" style="background:linear-gradient(90deg,color-mix(in oklab,var(--seq) 8%,var(--surface)),color-mix(in oklab,var(--seq) 80%,var(--surface)))"></span></span><span>few papers → many papers (log scale)</span><span><span class="sw gapsw"></span>gap</span>`;
   const when=run.when?new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-  $("snapshot").textContent=run.demo?`Example map: a saved PubMed snapshot from ${when}. Press “Map the gaps” to run your own live.`:running?"Searching PubMed…":`Live PubMed counts from ${when}${run.partial?" (stopped early, some cells missing)":""}.`;
+  $("snapshot").textContent=run.demo?`Example map: a saved PubMed snapshot from ${when}. Press “Map the gaps” to run your own live.`:running?"Searching PubMed…":`Live PubMed counts from ${when}${run.partial?" (unfinished, some cells missing)":""}.`;
 }
 $("mx").addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;sel={i:+b.dataset.i,j:+b.dataset.j};renderMatrix();renderInspector();
   if(window.matchMedia("(max-width:980px)").matches)$("inspector").scrollIntoView({behavior:"smooth",block:"start"});});
@@ -436,7 +461,7 @@ function renderGaps(){
   $("gaps").innerHTML=gaps.length?gaps.map(g=>`<li><button type="button" data-i="${g.i}" data-j="${g.j}">
       <span class="t">${esc(g.r.label)} × ${esc(g.c.label)}</span>
       <span class="z num">${g.z.toFixed(1)}</span>
-      <span class="s num">${fmt(g.o)} papers · about ${fmtE(g.e)} expected · ${g.o===0?"none found":Math.round(g.o/g.e*100)+"% of expected"}</span></button></li>`).join("")
+      <span class="s num">${fmt(g.o)} paper${g.o===1?"":"s"} · about ${fmtE(g.e)} expected · ${g.o===0?"none found":Math.round(g.o/g.e*100)+"% of expected"}</span></button></li>`).join("")
     : `<li class="muted" style="font-size:.86rem">${cells.length?"No cell is clearly below its expected count. Try narrower rows or a different column axis.":"Run a map to find gaps."}</li>`;
   // axis-level insight: which column is under-used across most rows
   const {rows,cols}=run.axes; const lines=[];
@@ -456,44 +481,102 @@ function plainTopic(t){
   return t.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").replace(/\(\s+/g,"(").replace(/\s+\)/g,")").trim();
 }
 function topicName(){const t=TOPICS.find(x=>x.id===run.cfg.topicId);return t&&t.q?t.label:plainTopic(run.cfg.topic).replace(/[()"]/g,"").replace(/\b(AND|OR|NOT)\b/g," ").replace(/\s+/g," ").slice(0,90);}
-function scholarLink(r,c){
-  const q=`"${r.label}" ${c.label} ${plainTopic(run.cfg.topic)}`;
-  const y=parseInt(run.cfg.fromYear,10);
-  return "https://scholar.google.com/scholar?q="+encodeURIComponent(q)+(isFinite(y)&&y>1900?"&as_ylo="+y:"");
+/* An axis made only of publication dates (e.g. 2015:2019[dp]) is a year range, not a search word. */
+function yearsOf(ax){const m=/^\(?\s*(\d{4})\s*(?::\s*(\d{4}))?\s*\[(?:dp|pdat|date - publication)\]\s*\)?$/i.exec(ax.q);return m?[+m[1],+(m[2]||m[1])]:null;}
+function yearRange(r,c){
+  const y=parseInt(run.cfg.fromYear,10); let lo=isFinite(y)&&y>1900?y:null, hi=null;
+  [r,c].forEach(ax=>{const p=yearsOf(ax);if(!p)return;lo=lo==null?p[0]:Math.max(lo,p[0]);hi=hi==null?p[1]:Math.min(hi,p[1]);});
+  return {lo,hi:hi!=null&&hi>2100?null:hi};
 }
-const SYN={"rct":["randomi","trial"],"cohort":["cohort","longitudinal","prospective"],"cross-sectional":["cross-sectional","cross sectional","survey"],"qualitative":["qualitative","interview","focus group"],"systematic review":["systematic review","meta-analys"],"economic evaluation":["cost","economic"],"implementation":["implementation","scale-up","scale up"]};
-function termsFor(label){const k=label.toLowerCase();if(SYN[k])return SYN[k];return k.split(/[^a-z0-9-]+/).filter(w=>w.length>3).slice(0,3).concat(k.length<=4?[k]:[]);}
+function scholarLink(r,c){
+  // quote plain names ("Sri Lanka"), leave labels such as "Suicide & self-harm" as loose words
+  const word=ax=>yearsOf(ax)?"":/^[A-Za-z][A-Za-z-]*( [A-Za-z][A-Za-z-]*)*$/.test(ax.label)?`"${ax.label}"`:ax.label.replace(/[&"]/g," ");
+  const lead=[word(r),yearsOf(c)?"":c.label.replace(/[&"]/g," ")].filter(Boolean).join(" ").replace(/\s+/g," ");
+  let q=`${lead} ${plainTopic(run.cfg.topic)}`.trim();
+  if(q.length>250)q=`${lead} ${topicName()}`.trim().slice(0,250); // Scholar cuts off longer searches
+  const {lo,hi}=yearRange(r,c);
+  return "https://scholar.google.com/scholar?q="+encodeURIComponent(q)+(lo?"&as_ylo="+lo:"")+(hi?"&as_yhi="+hi:"");
+}
+/* Words that show a title or abstract is about a row or column. Presets whose PubMed term is indexing jargon get a plain list here; everything else is read from its own query. */
+const SYN={"rct":["randomi","trial"],"cohort":["cohort","longitudinal","prospective"],"cross-sectional":["cross-sectional","cross sectional","survey"],"qualitative":["qualitative","interview","focus group"],"systematic review":["systematic review","meta-analys"],"economic evaluation":["cost","economic"],"implementation":["implementation","scale-up","scale up"],
+  "adolescents":["adolescen","youth","teen","young people"],"under-5s":["under-five","under five","under-5","under 5","infant","newborn","neonat","toddler","preschool","pre-school"],"older adults":["older adult","older people","older person","elderly","ageing","aging","geriatric"],"refugees & displaced":["refugee","displaced","asylum"],"urban poor":["slum","informal settlement","urban poor","poverty"],"health workers":["health worker","health care worker","healthcare worker","health personnel","health professional","nurses","physicians"],
+  "suicide & self-harm":["suicid","self-harm","self harm","self-injur"],"substance use":["substance use","substance abuse","substance misuse","drug use","drug abuse","addict","alcohol","tobacco","smoking"],"ptsd":["ptsd","post-traumatic","posttraumatic","post traumatic"],"psychosis":["psychosis","psychotic","schizophreni"],"help-seeking":["help-seeking","help seeking","seeking help","seek help"],
+  "preterm birth":["preterm","premature birth","prematurity"],"low birth weight":["low birth weight","low birthweight","low-birth-weight","lbw"],"pre-eclampsia":["eclampsia","gestational hypertension","hypertensive disorder"],"gestational diabetes":["gestational diabetes"],"anaemia":["anaemi","anemi"],"stunting":["stunt","growth disorder","linear growth"],"dr congo":["democratic republic of the congo","democratic republic of congo","dr congo","drc"]};
+function hasTerm(txt,t){return new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(txt);}
+/* Reads the axis's own PubMed query (AND / OR / NOT, brackets, left to right like PubMed) against a title + abstract. */
+function queryMatches(q,txt,year){
+  const tok=q.match(/\(|\)|"[^"]*"(?:\[[^\]]*\])?|\[[^\]]*\]|[^\s()"\[]+/g)||[]; let i=0;
+  const leaf=()=>{
+    let words=[],tag="";
+    while(i<tok.length&&!/^(\(|\)|AND|OR|NOT)$/.test(tok[i])){const m=/^(.*?)(?:\[([^\]]*)\])?$/.exec(tok[i++]);if(m[1])words.push(m[1].replace(/"/g,""));if(m[2]){tag=m[2].toLowerCase();break;}}
+    const t=words.join(" ").toLowerCase().trim(); if(!t)return true;
+    if(tag==="dp"||tag==="pdat"){const [a,b]=t.split(":").map(x=>parseInt(x,10));return !year||(year>=a&&year<=(b||a));}
+    const k=t.indexOf(", "), forms=k>0?[t,t.slice(k+2)+" "+t.slice(0,k)]:[t];
+    return forms.some(f=>hasTerm(txt,f.length>4?f.replace(/ies$/,"").replace(/s$/,""):f));
+  };
+  const atom=()=>{if(tok[i]==="("){i++;const v=expr();if(tok[i]===")")i++;return v;}return leaf();};
+  const expr=()=>{
+    let v=atom();
+    while(i<tok.length&&tok[i]!==")"){let op="AND";if(/^(AND|OR|NOT)$/.test(tok[i]))op=tok[i++];if(i>=tok.length)break;const start=i,w=atom();if(i===start)i++;v=op==="OR"?v||w:op==="NOT"?v&&!w:v&&w;}
+    return v;
+  };
+  return expr();
+}
+function mentions(ax,txt,year){const syn=SYN[ax.label.toLowerCase()];return syn?syn.some(t=>hasTerm(txt,t)):queryMatches(ax.q,txt,year);}
+/* Which of these PubMed IDs does the cell's own search already count? */
+async function alreadyCounted(q,pmids){
+  if(!pmids.length)return new Set();
+  const qq=`(${q}) AND (${pmids.map(p=>p+"[uid]").join(" OR ")})`;
+  if(source==="ncbi"){const j=await ncbi("esearch.fcgi",{db:"pubmed",term:qq,retmax:pmids.length});return new Set(((j.esearchresult&&j.esearchresult.idlist)||[]).map(String));}
+  const p=await pm("search_articles",{query:qq,max_results:pmids.length});return new Set(((p&&p.pmids)||[]).map(String));
+}
 const pgCache=new Map();
 async function loadPaperguide(r,c,q){
   const target=$("pg"); if(!target)return;
-  const query=`${c.label} ${r.label} ${topicName()}`.slice(0,480);
+  const query=[yearsOf(c)?"":c.label,yearsOf(r)?"":r.label,topicName()].filter(Boolean).join(" ").replace(/[&"]/g," ").replace(/\s+/g," ").slice(0,480);
+  const {lo,hi}=yearRange(r,c), stale=()=>!target.isConnected||($("qbox")&&$("qbox").textContent!==q);
   try{
-    let res=pgCache.get(query);
-    if(!res){
-      const y=parseInt(run.cfg.fromYear,10);
-      const input={query,limit:20}; if(isFinite(y)&&y>1900)input.year_min=y;
-      const resp=await mcp.callTool("Paperguide","search",input,{cache:{staleTime:300000,gcTime:86400000}});
-      const p=payloadOf(resp); res=(p&&p.results)||[]; pgCache.set(query,res);
+    const bn=beyondName(), key=[bn,query,lo,hi,q].join("|");
+    let scored=pgCache.get(key);
+    if(!scored){
+      const res=await beyondSearch(query,lo,hi);
+      scored=res.map(x=>{const txt=((x.title||"")+" "+(x.abstract||"")).toLowerCase(), yr=parseInt(x.publication_date,10)||null;
+        const pmid=String(x.pmid||"").replace(/\D/g,"");
+        return {...x,pmid,on:mentions(r,txt,yr)&&mentions(c,txt,yr)};});
+      const on=scored.filter(x=>x.on);
+      const counted=await alreadyCounted(q,on.map(x=>x.pmid).filter(Boolean)).catch(()=>{throw {code:"pm_check"};});
+      on.forEach(x=>{x.where=x.pmid?(counted.has(x.pmid)?"counted":"missed"):"outside";});
+      pgCache.set(key,scored);
     }
-    if($("qbox")&&$("qbox").textContent!==q)return;
+    if(stale())return;
     let pmDois=[];try{pmDois=JSON.parse(($("papers")&&$("papers").dataset.dois)||"[]");}catch(_){}
-    const rowT=termsFor(r.label).length?[r.label.toLowerCase()]:[], colT=termsFor(c.label);
-    const scored=res.map(x=>{const txt=((x.title||"")+" "+(x.abstract||"")).toLowerCase();
-      const onRow=rowT.some(t=>txt.includes(t)), onCol=colT.some(t=>txt.includes(t));
-      const doi=(x.doi||"").toLowerCase(); return {...x,onRow,onCol,dup:!!doi&&pmDois.includes(doi)};});
-    const on=scored.filter(x=>x.onRow&&x.onCol), extra=on.filter(x=>!x.dup);
-    const verdict=on.length===0?`None of Paperguide's top ${res.length} matches mention both ${esc(r.label)} and ${esc(c.label.toLowerCase())}. That supports the gap.`
-      :`${on.length} of Paperguide's top ${res.length} matches mention both ${esc(r.label)} and ${esc(c.label.toLowerCase())}${extra.length?`, and <b>${extra.length}</b> of them ${extra.length===1?"isn't":"aren't"} among the PubMed papers above`:""}. ${extra.length>=3?"Some of this literature sits outside PubMed, so the gap may be smaller than the count suggests.":"The gap mostly holds."}`;
-    const show=on.concat(scored.filter(x=>!(x.onRow&&x.onCol))).slice(0,6);
-    target.innerHTML=`<p class="pg-sum">${verdict}</p>`+(show.length?`<ul class="papers">${show.map(x=>`<li>${esc(x.title)}${x.onRow&&x.onCol?(x.dup?'<span class="tag dup">also in PubMed list</span>':'<span class="tag new">on target</span>'):""}
-      <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc((x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">Paperguide ranks by relevance and gives no total count, so this is a spot check of its top ${res.length}, not a second count.</p>`;
+    scored.forEach(x=>{if(x.on&&x.where==="outside"&&x.doi&&pmDois.includes(x.doi.toLowerCase()))x.where="counted";});
+    const on=scored.filter(x=>x.on), num=w=>on.filter(x=>x.where===w).length;
+    const counted=num("counted"),missed=num("missed"),outside=num("outside"), rl=esc(r.label), cl=esc(c.label);
+    const noId=source==="claude"; // Paperguide may not say whether a paper is in PubMed
+    const parts=[];
+    if(counted)parts.push(`${counted} ${counted===1?"is":"are"} already counted in this cell`);
+    if(missed)parts.push(`<b>${missed}</b> ${missed===1?"is":"are"} in PubMed but not caught by this search string`);
+    if(outside)parts.push(`<b>${outside}</b> ${outside===1?"has":"have"} no PubMed ID${noId?" listed":""}`);
+    const extra=missed+outside;
+    const verdict=!scored.length?`${bn} returned no matches for this cell.`
+      :!on.length?`None of ${bn}'s top ${scored.length} matches clearly mention both ${rl} and ${cl}. That fits with a gap, but check Google Scholar too.`
+      :`${on.length} of ${bn}'s top ${scored.length} matches mention both ${rl} and ${cl}: ${parts.join(", ")}. ${extra>=3?"The gap may be smaller than the count suggests.":extra?"That's too few to change the picture much.":"Nothing new turned up beyond the PubMed count."}`;
+    const TAG={counted:'<span class="tag dup">already counted</span>',missed:'<span class="tag new">in PubMed, missed by this search</span>',outside:`<span class="tag new">${noId?"no PubMed ID listed":"not in PubMed"}</span>`};
+    const rank={outside:0,missed:1,counted:2};
+    const show=on.slice().sort((a,b)=>rank[a.where]-rank[b.where]).concat(scored.filter(x=>!x.on)).slice(0,6);
+    target.innerHTML=`<p class="pg-sum">${verdict}</p>`+(show.length?`<ul class="papers">${show.map(x=>`<li>${esc(x.title)}${x.on?" "+TAG[x.where]:""}
+      <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc(String(x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">${bn} ranks by relevance, so this is a spot check of its top ${scored.length} matches, not a second count.</p>`;
   }catch(err){
     const code=err&&err.code; let m;
     if(code==="server_not_connected"||code==="selection_required")m="Paperguide isn't connected for you. Add it in claude.ai Settings → Connectors.";
     else if(code==="needs_reauth")m="Reconnect Paperguide in claude.ai Settings → Connectors.";
     else if(code==="not_in_manifest")m="Paperguide isn't allowed on this page. Allow it from the page's Permissions menu.";
-    else m="Paperguide didn't answer"+(err&&err.message?": "+err.message:".")+" Pick the cell again to retry.";
-    if(target)target.innerHTML=`<p class="muted" style="font-size:.86rem">${esc(m)}</p>`;
+    else if(code==="oa_limit")m="OpenAlex's free daily allowance for this network is used up. Paste a free OpenAlex key under API keys, or try again tomorrow. PubMed counts aren't affected.";
+    else if(code==="pm_check")m="PubMed didn't answer while checking which of these papers are already counted. Pick the cell again to retry.";
+    else if(code==="oa_key")m="OpenAlex didn't accept the key under API keys. Check it, or clear the box to go without one.";
+    else m=beyondName()+" didn't answer"+(err&&err.message?": "+err.message:".")+" Pick the cell again to retry.";
+    if(!stale())target.innerHTML=`<p class="muted" style="font-size:.86rem">${esc(m)}</p>`;
   }
 }
 function pubmedLink(q){return "https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(q);}
@@ -527,11 +610,11 @@ function renderInspector(){
     </div>
     <div>
       <span class="label">Most relevant papers</span>
-      <div id="papers"><p class="muted" style="font-size:.86rem;margin-top:6px">${typeof o==="number"&&o===0?"No papers to list.":mcp?"Loading from PubMed…":"Connect PubMed to list papers here, or open the search in PubMed."}</p></div>
+      <div id="papers"><p class="muted" style="font-size:.86rem;margin-top:6px">${typeof o==="number"&&o===0?"No papers to list.":live()?"Loading from PubMed…":"Run the radar live to list papers here, or open the search in PubMed."}</p></div>
     </div>
     <div class="beyond">
       <span class="label">Beyond PubMed: is the gap real?</span>
-      <div id="pg"><p class="muted" style="font-size:.86rem">${mcp?"Checking Paperguide's 200M-paper index…":"Connect Paperguide to check this gap outside PubMed."}</p></div>
+      <div id="pg"><p class="muted" style="font-size:.86rem">${live()?(source==="claude"?"Checking Paperguide's 200M-paper index…":"Checking OpenAlex's 250M-work index…"):"Run the radar live to check this gap outside PubMed."}</p></div>
       <div class="scholar"><span><b>Google Scholar</b> <span class="muted">· opens in a new tab with this cell's search</span></span>
         <a class="btn small" href="${scholarLink(r,c)}" target="_blank" rel="noopener">Search Google Scholar ↗</a></div>
     </div>
@@ -543,8 +626,8 @@ function renderInspector(){
       <div id="rqOut" style="margin-top:8px"></div>
     </div>`;
   $("copyQ").addEventListener("click",()=>copy(q,$("qToast"),$("qbox")));
-  if(mcp&&typeof o==="number"&&o>0)loadPapers(q).then(()=>loadPaperguide(r,c,q));
-  else if(mcp&&typeof o==="number")loadPaperguide(r,c,q);
+  if(live()&&typeof o==="number"&&o>0)loadPapers(q).then(()=>loadPaperguide(r,c,q));
+  else if(live()&&typeof o==="number")loadPaperguide(r,c,q);
   const rqBtn=$("rqBtn"); if(rqBtn)rqBtn.addEventListener("click",()=>draftRQ(r,c,o,e,z,q));
 }
 function copy(text,toast,fallbackEl){
@@ -582,21 +665,94 @@ function errCopy(err){
     case "server_unavailable":return "PubMed didn't answer in time. Wait a minute and run again; finished cells are kept.";
     case "tool_error":return "PubMed rejected a search: "+(err.message||"check the query syntax in that row or column.");
     case "rate_limited":return "PubMed asked us to slow down. Wait a minute and run again; finished cells are kept.";
+    case "network":return "Couldn't reach the search service. Check your internet connection and run again; finished cells are kept.";
     case "not_granted":case "capability_disabled":case "capability_removed":return "Live PubMed searches aren't available in this view. Open the page in claude.ai to run your own map.";
     default:return "A PubMed search failed"+(err&&err.message?": "+err.message:".");
   }
 }
-async function countOf(q){const p=await pm("search_articles",{query:q,max_results:1});const n=p&&(p.total_count??p.count);if(typeof n!=="number")throw {code:"tool_error",message:"unexpected reply from PubMed"};return n;}
+/* ---- direct sources for the standalone (GitHub Pages) build ---- */
+let lastReq=0;
+async function throttle(){const gap=ncbiKey?110:380;const now=Date.now();const wait=Math.max(0,lastReq+gap-now);lastReq=now+wait;if(wait)await sleep(wait);}
+function timeoutSignal(ms){try{return AbortSignal.timeout(ms);}catch(e){return undefined;}}
+async function ncbi(path,params){
+  const u=new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"+path);
+  Object.entries(Object.assign({},params,{tool:"evidence-gap-radar",retmode:"json"})).forEach(([k,v])=>u.searchParams.set(k,v));
+  if(ncbiKey)u.searchParams.set("api_key",ncbiKey);
+  for(let a=0;a<5;a++){
+    await throttle();
+    let r;
+    try{r=await fetch(u.toString(),{signal:timeoutSignal(20000)});}
+    catch(e){if(a<3){await sleep(1200*(a+1));continue;}throw {code:"network",message:"Couldn't reach NCBI."};}
+    if(r.status===429||r.status>=500){await sleep(1000*(a+1)+Math.random()*400);continue;}
+    if(!r.ok)throw {code:"tool_error",message:"NCBI returned HTTP "+r.status};
+    const j=await r.json();
+    const er=j.error||(j.esearchresult&&j.esearchresult.ERROR);
+    if(er){if(/rate limit/i.test(er)){await sleep(1200*(a+1));continue;}throw {code:"tool_error",message:er};}
+    return j;
+  }
+  throw {code:"rate_limited"};
+}
+async function ncbiCount(q){const j=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:0});
+  const er=j.esearchresult||{}, el=er.errorlist||{}, wl=er.warninglist||{};
+  [].concat(el.phrasesnotfound||[],el.fieldsnotfound||[],wl.quotedphrasesnotfound||[]).forEach(t=>unknownTerms.add(t));
+  const n=parseInt(j.esearchresult&&j.esearchresult.count,10);if(!isFinite(n))throw {code:"tool_error",message:"unexpected reply from NCBI"};return n;}
+async function ncbiPapers(q){
+  const s=await ncbi("esearch.fcgi",{db:"pubmed",term:q,retmax:5,sort:"relevance"});
+  const ids=(s.esearchresult&&s.esearchresult.idlist)||[]; if(!ids.length)return [];
+  const m=await ncbi("esummary.fcgi",{db:"pubmed",id:ids.join(",")});
+  const res=m.result||{};
+  return (res.uids||ids).map(id=>res[id]).filter(Boolean).map(a=>({pmid:a.uid,title:a.title,journal:a.source,year:(a.pubdate||"").slice(0,4),
+    first:(a.sortfirstauthor||"").split(" ")[0],doi:((a.articleids||[]).find(x=>x.idtype==="doi")||{}).value||""}));
+}
+// OpenAlex stores abstracts as word -> positions, so put the words back in order or phrases never match
+function abstractText(ix){if(!ix)return "";const out=[];Object.entries(ix).forEach(([w,ps])=>ps.forEach(p=>{out[p]=w;}));return out.join(" ");}
+async function openAlex(query,lo,hi){
+  const u=new URL("https://api.openalex.org/works");
+  u.searchParams.set("search",query);u.searchParams.set("per-page","20");
+  u.searchParams.set("select","id,ids,display_name,doi,publication_year,cited_by_count,primary_location,authorships,abstract_inverted_index");
+  if(lo||hi)u.searchParams.set("filter",`publication_year:${lo||""}-${hi||""}`);
+  if(oaKey)u.searchParams.set("api_key",oaKey);
+  let r;try{r=await fetch(u.toString(),{signal:timeoutSignal(20000)});}catch(e){throw {code:"network",message:"Couldn't reach OpenAlex."};}
+  if(r.status===429)throw {code:"oa_limit"};
+  if(oaKey&&(r.status===401||r.status===403))throw {code:"oa_key"};
+  if(!r.ok)throw {code:"tool_error",message:"OpenAlex returned HTTP "+r.status};
+  const j=await r.json();
+  return (j.results||[]).map(w=>({title:w.display_name,abstract:abstractText(w.abstract_inverted_index),pmid:w.ids&&w.ids.pmid||"",
+    authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean),
+    journal:w.primary_location&&w.primary_location.source?w.primary_location.source.display_name:"",
+    publication_date:String(w.publication_year||""),citation_count:w.cited_by_count||0,
+    doi:w.doi?String(w.doi).replace(/^https?:\/\/doi\.org\//i,""):"",url:w.id}));
+}
+function live(){return source==="claude"||source==="ncbi";}
+function beyondName(){return source==="claude"?"Paperguide":"OpenAlex";}
+async function getPapers(q){
+  if(source==="ncbi")return ncbiPapers(q);
+  const s=await pm("search_articles",{query:q,max_results:5,sort:"relevance"});
+  const ids=(s&&s.pmids)||[]; if(!ids.length)return [];
+  const m=await pm("get_article_metadata",{pmids:ids});
+  return ((m&&m.articles)||[]).map(a=>({pmid:a.identifiers&&a.identifiers.pmid,doi:(a.identifiers&&a.identifiers.doi)||a.doi,title:a.title,
+    journal:a.journal&&(a.journal.iso_abbreviation||a.journal.title),year:a.publication_date&&a.publication_date.year,first:a.authors&&a.authors[0]?a.authors[0].last_name:""}));
+}
+async function beyondSearch(query,lo,hi){
+  if(source==="ncbi")return openAlex(query,lo,hi);
+  const input={query,limit:20}; if(lo)input.year_min=lo;
+  const resp=await mcp.callTool("Paperguide","search",input,{cache:{staleTime:300000,gcTime:86400000}});
+  const p=payloadOf(resp); return (p&&p.results)||[];
+}
+async function countOf(q){if(source==="ncbi")return ncbiCount(q);const p=await pm("search_articles",{query:q,max_results:1});const n=p&&(p.total_count??p.count);if(typeof n!=="number")throw {code:"tool_error",message:"unexpected reply from PubMed"};return n;}
 
 async function runMap(){
   if(running)return;
   const msg=$("runMsg"); msg.hidden=true; msg.classList.remove("err");
-  if(!mcp){msg.hidden=false;msg.classList.add("err");msg.textContent="Live PubMed searches aren't available in this view. Open the page in claude.ai with the PubMed connector added (Settings → Connectors).";return;}
+  if(!live()&&!(window.claude&&mcp)){ // the first connection check may have failed; try again before giving up
+    $("runBtn").disabled=true; setStatus("","Checking PubMed connection…"); await goDirect(); $("runBtn").disabled=false;}
+  if(!live()){msg.hidden=false;msg.classList.add("err");msg.textContent=window.claude?"Live PubMed search isn't available in this view. Add the PubMed connector in claude.ai Settings → Connectors, or use the standalone page.":"Couldn't reach PubMed. Check your internet connection, or whether an ad blocker or office network blocks ncbi.nlm.nih.gov, then press the button again.";return;}
   const {rows,cols}=axesOf(cfg);
   if(!cfg.topic.trim()||!rows.length||!cols.length){msg.hidden=false;msg.classList.add("err");msg.textContent="Add a topic and at least one row and one column.";return;}
   if(/\*/.test(cfg.topic+cfg.rowsText+cfg.colsText)){msg.hidden=false;msg.classList.add("err");msg.textContent="PubMed searches here can't use * wildcards. Spell out the word forms instead.";return;}
-  const c=JSON.parse(JSON.stringify(cfg));
-  run={cfg:c,axes:{rows,cols},rowLabel:AXES[c.rowId]&&c.rowId!=="custom"?AXES[c.rowId].label.split(" · ")[0]:"Rows",colLabel:AXES[c.colId]&&c.colId!=="custom"?AXES[c.colId].label.split(" · ").pop():"Columns",
+  const c=JSON.parse(JSON.stringify(cfg)), prevRun=run;
+  unknownTerms.clear();
+  run={cfg:c,axes:{rows,cols},rowLabel:AXIS_NAME[c.rowId]||"Rows",colLabel:AXIS_NAME[c.colId]||"Columns",
     T:null,R:rows.map(()=>null),C:cols.map(()=>null),O:rows.map(()=>cols.map(()=>null)),when:new Date().toISOString().slice(0,10),live:true,demo:false};
   sel=null; running=true; stopFlag=false;
   $("runBtn").disabled=true; $("stopBtn").hidden=false;
@@ -610,7 +766,8 @@ async function runMap(){
     while(idx<jobs.length&&!stopFlag&&!fatal){
       const jb=jobs[idx++];
       try{
-        const n=await countOf(jb.q);
+        let n=countCache.get(jb.q);
+        if(n===undefined){n=await countOf(jb.q);countCache.set(jb.q,n);}
         if(jb.k==="T")run.T=n;else if(jb.k==="R")run.R[jb.i]=n;else if(jb.k==="C")run.C[jb.j]=n;else run.O[jb.i][jb.j]=n;
       }catch(err){
         if(jb.k==="O"&&err&&err.code==="tool_error"){run.O[jb.i][jb.j]={error:err.message||"error"};}
@@ -623,8 +780,11 @@ async function runMap(){
   await Promise.all([worker(),worker()]);
   running=false; $("runBtn").disabled=false; $("stopBtn").hidden=true;
   run.partial=stopFlag||!!fatal;
+  if(!run.partial)countCache.clear(); // a finished map is recounted from scratch next time
+  if(run.partial&&!hasCounts(run))run=prevRun; // nothing usable came back, so keep the last map on screen
   if(fatal){msg.hidden=false;msg.classList.add("err");msg.textContent=errCopy(fatal);}
-  else if(stopFlag){msg.hidden=false;msg.textContent="Stopped. Cells already counted are kept.";}
+  else if(stopFlag){msg.hidden=false;msg.textContent="Stopped. Counts so far are kept; run again to finish.";}
+  if(!fatal&&unknownTerms.size){msg.hidden=false;msg.textContent=(msg.textContent&&stopFlag?msg.textContent+" ":"")+"PubMed doesn't recognise "+[...unknownTerms].slice(0,4).join(", ")+". Check the spelling or tag, because those cells may be undercounted.";}
   persist(); renderAll();
   setTimeout(()=>{$("bar").style.width="0";},1200);
 }
@@ -635,16 +795,7 @@ async function loadPapers(q){
   const target=$("papers"); if(!target)return;
   try{
     let list=paperCache.get(q);
-    if(!list){
-      const s=await pm("search_articles",{query:q,max_results:5,sort:"relevance"});
-      const ids=(s&&s.pmids)||[];
-      if(!ids.length){list=[];}
-      else{const m=await pm("get_article_metadata",{pmids:ids});list=((m&&m.articles)||[]).map(a=>({
-        pmid:a.identifiers&&a.identifiers.pmid,doi:(a.identifiers&&a.identifiers.doi)||a.doi,title:a.title,
-        journal:a.journal&&(a.journal.iso_abbreviation||a.journal.title),year:a.publication_date&&a.publication_date.year,
-        first:a.authors&&a.authors[0]?a.authors[0].last_name:""}));}
-      paperCache.set(q,list);
-    }
+    if(!list){list=await getPapers(q);paperCache.set(q,list);}
     if($("qbox")&&$("qbox").textContent!==q)return; // selection changed
     target.innerHTML=list.length?`<ul class="papers">${list.map(p=>`<li>${esc(p.title)}<div class="pm">${esc(p.first)}${p.first?" et al. · ":""}${esc(p.journal||"")} ${esc(p.year||"")} · ${p.doi?`<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">doi:${esc(p.doi)}</a>`:`<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" target="_blank" rel="noopener">PMID ${esc(p.pmid)}</a>`}</div></li>`).join("")}</ul><p class="hint" style="margin-top:6px">From PubMed, ranked by relevance.</p>`
       :'<p class="muted" style="font-size:.86rem;margin-top:6px">No papers returned.</p>';
@@ -722,7 +873,9 @@ $("copyTsv").addEventListener("click",()=>{
 });
 $("dlCsv").addEventListener("click",async()=>{
   const csv=tableRows().map(r=>r.map(v=>{const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",")).join("\n");
-  try{await downloads.save({filename:"evidence-gap-map.csv",data:new Blob([csv],{type:"text/csv"})});}catch(e){}
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  if(downloads){try{await downloads.save({filename:"evidence-gap-map.csv",data:blob});}catch(e){}return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="evidence-gap-map.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 });
 
 /* ---------------- boot ---------------- */
@@ -731,24 +884,29 @@ function setStatus(kind,text){$("dot").className="dot "+kind;$("statusText").tex
 // make sure the demo/saved run carries what the renderers need
 if(!run.cfg)run.cfg=JSON.parse(JSON.stringify(cfg));
 if(!run.axes)run.axes=axesOf(run.cfg);
-if(!run.rowLabel){run.rowLabel="Countries";run.colLabel="Study designs";}
+run.rowLabel=AXIS_NAME[run.cfg.rowId]||"Rows"; run.colLabel=AXIS_NAME[run.cfg.colId]||"Columns";
 renderBuilder(); renderAll();
 setStatus("", "Checking PubMed connection…");
 
+async function goDirect(){
+  try{await ncbiCount("humans[mh] AND 2020[dp]");source="ncbi";setStatus("live","Live: PubMed via NCBI · OpenAlex");$("settings").hidden=false;$("dlCsv").hidden=false;}
+  catch(e){setStatus("off","Offline: showing a saved map");}
+  renderInspector();
+}
 (async()=>{
   const w=window.claude;
-  if(!w||typeof w.use!=="function"){setStatus("off","Example only: open in claude.ai to search live");return;}
+  if(!w||typeof w.use!=="function"){await goDirect();return;}
   const [m,s,d]=await Promise.all([w.use("mcp").catch(()=>null),w.use("sample").catch(()=>null),w.use("downloads").catch(()=>null)]);
   mcp=m; sampleFn=s; downloads=d;
   if(downloads)$("dlCsv").hidden=false;
   if(sampleFn)$("suggestBtn").hidden=false;
-  if(!mcp){setStatus("off","Live search unavailable here: showing a saved map");renderInspector();return;}
+  if(!mcp){await goDirect();return;}
   try{
     const lt=await mcp.listTools("PubMed");
     const srv=lt&&lt.servers&&lt.servers[0];
     if(!srv)setStatus("off","Add PubMed in Settings → Connectors to search live");
     else if(srv.authStatus==="needs_reauth")setStatus("off","Reconnect PubMed in Settings → Connectors");
-    else setStatus("live","PubMed ready for live searches");
+    else {source="claude";setStatus("live","PubMed ready for live searches");}
   }catch(e){setStatus("off",errCopy(e));}
   renderInspector();
 })();
