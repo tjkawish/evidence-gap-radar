@@ -193,7 +193,7 @@ Ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If the radar helps your work, please cite it. GitHub shows a **"Cite this repository"** button built from [`CITATION.cff`](CITATION.cff).
 
-> Latif, T. (2026). *Evidence Gap Radar: live PubMed evidence-gap mapping* (Version 1.0.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
+> Latif, T. (2026). *Evidence Gap Radar: live PubMed evidence-gap mapping* (Version 1.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
 
 ---
 
