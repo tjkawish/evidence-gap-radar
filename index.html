@@ -6,6 +6,7 @@
 <title>Evidence Gap Radar</title>
 <meta name="description" content="Map PubMed evidence across countries, populations and study designs, and flag the combinations that are under-studied.">
 <meta name="color-scheme" content="light dark">
+<meta name="author" content="Tajamal Latif">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Evidence Gap Radar">
 <meta property="og:description" content="Map PubMed evidence across countries, populations and study designs, and flag the combinations that are under-studied.">
@@ -194,7 +195,7 @@ footer{font-size:.78rem;color:var(--muted)}
 
       <div class="field">
         <div class="field-head"><label class="label" for="colPreset">Columns</label>
-          <button class="btn link" id="suggestBtn" type="button" hidden>Suggest with Claude</button></div>
+          <button class="btn link" id="suggestBtn" type="button" hidden>Suggest with AI</button></div>
         <select id="colPreset"></select>
         <textarea id="cols" class="axis" aria-label="Column definitions, one per line: Label = PubMed query" spellcheck="false"></textarea>
         <p class="hint">One per line: <span class="mono">Label = PubMed query</span>. Use [tiab], [mh], [pt] tags. No wildcards.</p>
@@ -259,7 +260,7 @@ footer{font-size:.78rem;color:var(--muted)}
     <p><b>Read with care.</b> These are search hits, not screened studies. MeSH indexing lags by months, so the newest papers carry only title and abstract terms. A low count can also mean the search string misses that field's vocabulary. Treat a flagged cell as a lead worth a proper scoping search, not a finding in itself.</p>
   </section>
 
-  <footer>Version 1.1.0. Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through the PubMed connector when opened inside claude.ai. The beyond-PubMed check uses OpenAlex (or Paperguide inside claude.ai). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
+  <footer>Evidence Gap Radar 1.1.0 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Counts and article details come from PubMed (US National Library of Medicine) through NCBI E-utilities, or through a PubMed connector in the connector version. The beyond-PubMed check uses OpenAlex (or Paperguide in the connector version). The Google Scholar button opens an ordinary Scholar search. Cite articles by their DOIs. <a href="https://github.com/tjkawish/evidence-gap-radar">Source on GitHub</a>.</footer>
 </div>
 
 <script>
@@ -612,8 +613,8 @@ async function loadPaperguide(r,c,q){
       <div class="pm">${esc((x.authors&&x.authors[0])||"")}${x.authors&&x.authors.length>1?" et al.":""} · ${esc(x.journal||"")} ${esc(String(x.publication_date||"").slice(0,4))} · ${fmt(x.citation_count||0)} citations · ${x.doi?`<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>`:/^https:\/\//.test(x.url||"")?`<a href="${esc(x.url)}" target="_blank" rel="noopener">view</a>`:"no link"}</div></li>`).join("")}</ul>`:"")+`<p class="hint" style="margin-top:4px">${bn} ranks by relevance, so this is a spot check of its top ${scored.length} matches, not a second count.</p>`;
   }catch(err){
     const code=err&&err.code; let m;
-    if(code==="server_not_connected"||code==="selection_required")m="Paperguide isn't connected for you. Add it in claude.ai Settings → Connectors.";
-    else if(code==="needs_reauth")m="Reconnect Paperguide in claude.ai Settings → Connectors.";
+    if(code==="server_not_connected"||code==="selection_required")m="Paperguide isn't connected for you. Add it in Settings → Connectors.";
+    else if(code==="needs_reauth")m="Reconnect Paperguide in Settings → Connectors.";
     else if(code==="not_in_manifest")m="Paperguide isn't allowed on this page. Allow it from the page's Permissions menu.";
     else if(code==="oa_limit")m="OpenAlex's free daily allowance for this network is used up. Paste a free OpenAlex key under API keys, or try again tomorrow. PubMed counts aren't affected.";
     else if(code==="pm_check")m="PubMed didn't answer while checking which of these papers are already counted. Pick the cell again to retry.";
@@ -658,7 +659,7 @@ function renderInspector(){
     </div>
     <div class="beyond">
       <span class="label">Beyond PubMed: is the gap real?</span>
-      <div id="pg"><p class="muted" style="font-size:.86rem">${live()?(source==="claude"?"Checking Paperguide's 200M-paper index…":"Checking OpenAlex's 250M-work index…"):"Run the radar live to check this gap outside PubMed."}</p></div>
+      <div id="pg"><p class="muted" style="font-size:.86rem">${live()?(source==="connector"?"Checking Paperguide's 200M-paper index…":"Checking OpenAlex's 250M-work index…"):"Run the radar live to check this gap outside PubMed."}</p></div>
       <div class="scholar"><span><b>Google Scholar</b> <span class="muted">· opens in a new tab with this cell's search</span></span>
         <a class="btn small" href="${scholarLink(r,c)}" target="_blank" rel="noopener">Search Google Scholar ↗</a></div>
     </div>
@@ -702,15 +703,15 @@ async function pm(tool,input){
 function errCopy(err){
   const code=err&&err.code;
   switch(code){
-    case "needs_reauth":return "PubMed needs to be reconnected. Reconnect it in claude.ai Settings → Connectors, then run again.";
-    case "server_not_connected":case "selection_required":return "PubMed isn't connected for you. Add the PubMed connector in claude.ai Settings → Connectors, then run again.";
+    case "needs_reauth":return "PubMed needs to be reconnected. Reconnect it in Settings → Connectors, then run again.";
+    case "server_not_connected":case "selection_required":return "PubMed isn't connected for you. Add the PubMed connector in Settings → Connectors, then run again.";
     case "not_in_manifest":return "PubMed isn't allowed on this page. Allow it from the page's Permissions menu.";
     case "blocked_by_policy":case "approval_required":return "Your organization's settings block PubMed searches from this page.";
     case "server_unavailable":return "PubMed didn't answer in time. Wait a minute and run again; finished cells are kept.";
     case "tool_error":return "PubMed rejected a search: "+(err.message||"check the query syntax in that row or column.");
     case "rate_limited":return "PubMed asked us to slow down. Wait a minute and run again; finished cells are kept.";
     case "network":return "Couldn't reach the search service. Check your internet connection and run again; finished cells are kept.";
-    case "not_granted":case "capability_disabled":case "capability_removed":return "Live PubMed searches aren't available in this view. Open the page in claude.ai to run your own map.";
+    case "not_granted":case "capability_disabled":case "capability_removed":return "Live PubMed searches aren't available in this view. Open the page itself to run your own map.";
     default:return "A PubMed search failed"+(err&&err.message?": "+err.message:".");
   }
 }
@@ -767,8 +768,8 @@ async function openAlex(query,lo,hi){
     publication_date:String(w.publication_year||""),citation_count:w.cited_by_count||0,
     doi:w.doi?String(w.doi).replace(/^https?:\/\/doi\.org\//i,""):"",url:w.id}));
 }
-function live(){return source==="claude"||source==="ncbi";}
-function beyondName(){return source==="claude"?"Paperguide":"OpenAlex";}
+function live(){return source==="connector"||source==="ncbi";}
+function beyondName(){return source==="connector"?"Paperguide":"OpenAlex";}
 async function getPapers(q){
   if(source==="ncbi")return ncbiPapers(q);
   const s=await pm("search_articles",{query:q,max_results:5,sort:"relevance"});
@@ -792,7 +793,7 @@ async function runMap(){
   const msg=$("runMsg"); msg.hidden=true; msg.classList.remove("err");
   if(!live()&&!(window.claude&&mcp)){ // the first connection check may have failed; try again before giving up
     $("runBtn").disabled=true; setStatus("","Checking PubMed connection…"); await goDirect(); $("runBtn").disabled=false;}
-  if(!live()){msg.hidden=false;msg.classList.add("err");msg.textContent=window.claude?"Live PubMed search isn't available in this view. Add the PubMed connector in claude.ai Settings → Connectors, or use the standalone page.":"Couldn't reach PubMed. Check your internet connection, or whether an ad blocker or office network blocks ncbi.nlm.nih.gov, then press the button again.";return;}
+  if(!live()){msg.hidden=false;msg.classList.add("err");msg.textContent=window.claude?"Live PubMed search isn't available in this view. Add the PubMed connector in Settings → Connectors, or use the standalone page.":"Couldn't reach PubMed. Check your internet connection, or whether an ad blocker or office network blocks ncbi.nlm.nih.gov, then press the button again.";return;}
   const {rows,cols}=axesOf(cfg);
   if(!cfg.topic.trim()||!rows.length||!cols.length){msg.hidden=false;msg.classList.add("err");msg.textContent="Add a topic and at least one row and one column.";return;}
   if(/\*/.test(cfg.topic+cfg.rowsText+cfg.colsText)){msg.hidden=false;msg.classList.add("err");msg.textContent="PubMed searches here can't use * wildcards. Spell out the word forms instead.";return;}
@@ -850,7 +851,7 @@ async function loadPapers(q){
   }catch(err){ if(target)target.innerHTML=`<p class="msg err" style="margin-top:6px">${esc(errCopy(err))}</p>`; }
 }
 
-/* ---------------- Claude features ---------------- */
+/* ---------------- AI drafting (connector version only) ---------------- */
 let rqCtl=null;
 async function draftRQ(r,c,o,e,z,q){
   const out=$("rqOut"),btn=$("rqBtn"),stop=$("rqStop");
@@ -877,14 +878,14 @@ Reply with ONLY a JSON object:
       <dl class="pico"><dt>Population</dt><dd>${esc(d.population)}</dd><dt>Exposure / intervention</dt><dd>${esc(d.exposure_or_intervention)}</dd><dt>Comparison</dt><dd>${esc(d.comparison)}</dd><dt>Outcome</dt><dd>${esc(d.outcome)}</dd><dt>Design</dt><dd>${esc(d.design)}</dd><dt>Sample &amp; setting</dt><dd>${esc(d.sample_and_setting)}</dd></dl>
       <p><b>Why it matters.</b> ${esc(d.why_it_matters)}</p>
       ${Array.isArray(d.check_first)?`<div><b>Check before you commit</b><ul style="margin:4px 0 0;padding-left:18px">${d.check_first.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
-      <p class="hint">Drafted by Claude from the counts above. Verify before using.</p></div>`;
+      <p class="hint">Drafted by AI from the counts above. Verify before using.</p></div>`;
   }catch(err){
     const code=err&&err.code;
     if(code==="cancelled"){out.innerHTML="";}
     else if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(code)){$("rqWrap").hidden=true;}
     else if(code==="rate_limited"){out.innerHTML='<p class="msg err">Too many requests right now. Try again in a little while.</p>';}
     else if(code==="invalid_json"||code==="empty_completion"){out.innerHTML='<p class="msg err">The draft came back in the wrong shape. Press the button to try again.</p>';}
-    else if(code==="refused"){out.innerHTML='<p class="msg err">Claude declined this one. Try a different cell.</p>';}
+    else if(code==="refused"){out.innerHTML='<p class="msg err">The AI declined this one. Try a different cell.</p>';}
     else{out.innerHTML='<p class="msg err">The draft was interrupted. Press the button to try again.</p>';}
   }finally{btn.disabled=false;stop.hidden=true;}
 }
@@ -952,7 +953,7 @@ async function goDirect(){
     const srv=lt&&lt.servers&&lt.servers[0];
     if(!srv)setStatus("off","Add PubMed in Settings → Connectors to search live");
     else if(srv.authStatus==="needs_reauth")setStatus("off","Reconnect PubMed in Settings → Connectors");
-    else {source="claude";setStatus("live","PubMed ready for live searches");}
+    else {source="connector";setStatus("live","PubMed ready for live searches");}
   }catch(e){setStatus("off",errCopy(e));}
   renderInspector();
 })();

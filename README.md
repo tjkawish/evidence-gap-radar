@@ -77,9 +77,9 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-### Option 3: use it inside claude.ai
+### Option 3: the connector version
 
-`evidence-gap-radar.html` is the same app packaged as a Claude artifact. Opened as an ordinary file it behaves like `index.html`. Inside claude.ai it searches through your own **PubMed** and **Paperguide** connectors. It can also ask Claude to **draft a research question** (population, intervention, comparison, outcome and design) for any gap.
+`evidence-gap-radar.html` is the same app, packaged for an AI assistant that has **PubMed** and **Paperguide** connectors. There it searches through your own connectors. It can also use AI to **draft a research question** (population, intervention, comparison, outcome and design) for any gap. Opened as an ordinary file, it behaves like `index.html`.
 
 ---
 
@@ -115,7 +115,7 @@ Paste keys under **API keys** in the builder. They're stored only in your browse
 | [PubMed](https://pubmed.ncbi.nlm.nih.gov/) via [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | All counts, top papers | Public API, no login |
 | [OpenAlex](https://openalex.org/) | Beyond-PubMed spot check | Public API, small daily allowance without a free key |
 | [Google Scholar](https://scholar.google.com/) | Manual cross-check (opens in a new tab) | Link only. Scholar offers no public API, so the radar doesn't scrape it |
-| PubMed and Paperguide connectors | Same roles, inside claude.ai | Your own connectors |
+| PubMed and Paperguide connectors | Same roles, in the connector version | Your own connectors |
 
 Please cite the original articles by DOI, and follow the [NCBI usage guidelines](https://www.ncbi.nlm.nih.gov/books/NBK25497/) and the [OpenAlex terms](https://openalex.org/terms).
 
@@ -163,7 +163,7 @@ Full details, assumptions and caveats are in [METHODOLOGY.md](METHODOLOGY.md).
 ```
 evidence-gap-radar/
 ├── index.html                # The app: standalone, single file (NCBI + OpenAlex)
-├── evidence-gap-radar.html   # claude.ai artifact version (PubMed + Paperguide connectors, Claude drafting)
+├── evidence-gap-radar.html   # Connector version (PubMed + Paperguide connectors, AI drafting)
 ├── METHODOLOGY.md            # Statistics, assumptions, caveats
 ├── screenshot-light.png
 ├── screenshot-dark.png
@@ -199,7 +199,7 @@ If the radar helps your work, please cite it. GitHub shows a **"Cite this reposi
 
 ## Author
 
-**Tajamal Latif**, public health researcher, Islamabad, Pakistan.
+**Tajamal Latif** ([@tjkawish](https://github.com/tjkawish)), public health researcher, Islamabad, Pakistan.
 
 ## License
 

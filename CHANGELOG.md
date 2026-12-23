@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The page names its author, and wording about the connector version is clearer.
+
 ## [1.1.0] - 2026-12-23
 
 ### Changed
@@ -14,14 +17,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - Beyond-PubMed check: papers were described as outside PubMed whenever they weren't in the five papers listed. Each one is now checked against PubMed and the cell's own search.
 - Beyond-PubMed check: rows such as time periods, "Under-5s" and "DR Congo" could never match, so the check always said it supported the gap.
 - Beyond-PubMed check: a paper must now match your topic as well as the row and column.
-- Beyond-PubMed check: papers that arrive with only a DOI are looked up in PubMed. Paperguide gives no PubMed IDs, so inside claude.ai every paper would otherwise look as if it were missing from PubMed.
+- Beyond-PubMed check: papers that arrive with only a DOI are looked up in PubMed. Paperguide gives no PubMed IDs, so in the connector version every paper would otherwise look as if it were missing from PubMed.
 - Abstracts from OpenAlex are put back in word order, so phrases such as "focus group" can match.
 - A run that failed partway now resumes where it stopped. A run that fails completely no longer replaces the saved map with a blank one.
 - A failed connection check at page load no longer locks the page offline. Pressing **Map the gaps** tries again.
 - Axis headings for the province and outcome presets ("Provinces", "Outcomes").
 - Low-contrast text in strongly coloured cells, in both themes.
 - Google Scholar links: year ranges are passed as years, and long searches are shortened to fit Scholar's limit.
-- `evidence-gap-radar.html` now searches live when opened outside claude.ai.
+- `evidence-gap-radar.html` now searches live when opened as an ordinary file.
 
 ### Added
 - Optional OpenAlex API key, and a clear message when the keyless daily allowance runs out.
@@ -37,7 +40,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Two colour modes: *vs expected* (diverging) and *paper count* (log scale).
 - Ranked list of the biggest gaps, plus patterns across the map.
 - Cell inspector showing the search string, a PubMed link and the top five PubMed papers with DOIs.
-- Beyond-PubMed spot check against OpenAlex, or Paperguide in the claude.ai version.
+- Beyond-PubMed spot check against OpenAlex, or Paperguide in the connector version.
 - Google Scholar link for each cell.
 - Presets:
   - topics: youth mental health, heat and pregnancy, zero-dose immunization, urban slums, maternal nutrition
@@ -45,5 +48,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Optional NCBI API key setting.
 - Copy-as-table and CSV export with search strings.
 - Built-in example map (a PubMed snapshot from 5 October 2026).
-- claude.ai artifact version with PubMed and Paperguide connectors and Claude-drafted research questions.
+- Connector version with PubMed and Paperguide connectors and AI-drafted research questions.
 - GitHub Pages deployment workflow.

@@ -28,7 +28,7 @@ Edit `index.html`, reload the page and test.
 - Keep colours in the CSS custom properties (`:root`) so both themes keep working.
 - Test at phone width (about 400 px) and in dark mode.
 - If you change the statistics, update `docs/METHODOLOGY.md` in the same pull request.
-- If you change `index.html`, consider mirroring the change in `claude/evidence-gap-radar.html` (the claude.ai version), or note in the PR that it's standalone only.
+- If you change `index.html`, consider mirroring the change in `evidence-gap-radar.html` (the connector version), or note in the PR that it's standalone only.
 
 ### Preset format
 

@@ -82,7 +82,7 @@ Looking only for empty cells misses most real gaps. In the demo map, Pakistan ha
 
 ## 6. The beyond-PubMed check
 
-When you open a cell, the radar sends a plain-language query (`"<column> <row> <topic name>"`) to **OpenAlex**, or to **Paperguide** inside claude.ai. It takes the top 20 results and marks a result as *on target* if its title or abstract matches the topic, the row and the column. Matching reads the terms in your own queries. For the presets and common MeSH headings it also uses short synonym lists (e.g. cohort → cohort, longitudinal, prospective). A paper with no abstract, or one that uses other wording, can be missed. A row or column made only of publication dates is applied as a year filter.
+When you open a cell, the radar sends a plain-language query (`"<column> <row> <topic name>"`) to **OpenAlex**, or to **Paperguide** in the connector version. It takes the top 20 results and marks a result as *on target* if its title or abstract matches the topic, the row and the column. Matching reads the terms in your own queries. For the presets and common MeSH headings it also uses short synonym lists (e.g. cohort → cohort, longitudinal, prospective). A paper with no abstract, or one that uses other wording, can be missed. A row or column made only of publication dates is applied as a year filter.
 
 Papers that arrive with only a DOI are looked up in PubMed by that DOI. Each on-target result is then sorted into one of three groups:
 
