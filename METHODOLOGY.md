@@ -1,6 +1,6 @@
 # Methodology
 
-How Evidence Gap Radar 2.0 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 2.1 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
@@ -23,7 +23,7 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
 |---|---|
 | PubMed | Title, abstract, MeSH heading or publication type |
 | Europe PMC | Title or abstract |
-| OpenAlex | Title or abstract |
+| OpenAlex (counted only with a free key) | Title or abstract |
 | DOAJ | Title or abstract |
 | ERIC | Title or description |
 
@@ -68,11 +68,14 @@ Counts are never added up, because the same paper is often in several databases.
 - **Well studied:** more than half say well studied.
 - **Databases differ:** exactly half say gap, or some say gap while others say well studied, with no majority.
 - **Too few to judge:** when several databases are searched, at least two must have enough papers. Otherwise there's no verdict.
+- **No papers:** too few to judge, and nothing was found in any database. The topic may never have been studied there, but the numbers alone can't prove it.
 - **About right:** everything else. It means that no clear difference was found. With small numbers, a real shortfall can hide here.
 
 The number shown in a square comes from the database that found the most papers. The tabs above the map show each database on its own.
 
-PubMed and Europe PMC share most of their records, so their votes aren't independent. Agreement from OpenAlex or DOAJ tells you more than agreement between those two.
+PubMed and Europe PMC share most of their records, so their votes aren't independent. Agreement from DOAJ or OpenAlex tells you more than agreement between those two.
+
+When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first.
 
 ## 6. Papers inside a square
 

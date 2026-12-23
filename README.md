@@ -4,7 +4,7 @@
 
 ### [Open the tool](https://tjkawish.github.io/evidence-gap-radar/)
 
-It's free, works on a phone and needs no account or installation.
+It's free, works on a phone and needs no account, key or installation. The tool sets no limit on how many maps you make.
 
 ![A gap map of youth mental health research across six South Asian countries and seven study types](screenshot-light.png)
 
@@ -43,7 +43,7 @@ Only want papers? Press **Just show me the papers**.
 |---|---|---|
 | [PubMed](https://pubmed.ncbi.nlm.nih.gov/) | Medicine and health | Counts and papers |
 | [Europe PMC](https://europepmc.org/) | PubMed plus preprints and European records | Counts and papers |
-| [OpenAlex](https://openalex.org/) | All subjects, worldwide | Counts and papers |
+| [OpenAlex](https://openalex.org/) | All subjects, worldwide | Papers (counts too, if you add a free key) |
 | [DOAJ](https://doaj.org/) | Free-to-read journals | Counts and papers |
 | [ERIC](https://eric.ed.gov/) | Education and school research (switch it on under "Search in") | Counts and papers |
 | [ClinicalTrials.gov](https://clinicaltrials.gov/) | Registered studies | Studies already under way |
@@ -56,7 +56,7 @@ The radar combines the results and lists a paper found in several databases only
 
 Add them under **Search in**. They stay in your browser.
 
-- **OpenAlex** allows about 100 free searches a day, which is roughly one full map. A [free key](https://openalex.org/settings/api) allows about ten times more. If the allowance runs out, the map uses the other databases.
+- **OpenAlex:** a [free key](https://openalex.org/settings/api) adds it to the map as one more vote. OpenAlex limits daily searches, so the radar doesn't depend on it.
 - **PubMed** runs faster with a [free NCBI key](https://www.ncbi.nlm.nih.gov/account/settings/).
 
 ## What it can't do
@@ -76,7 +76,7 @@ The whole tool is one file. Download `index.html` and open it in a browser, or f
 
 ## Cite it
 
-> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.0.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
+> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
 
 Please cite the original papers too.
 

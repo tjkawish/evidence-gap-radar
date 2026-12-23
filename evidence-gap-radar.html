@@ -88,11 +88,11 @@ table.map{border-collapse:separate;border-spacing:4px;width:100%}
 .c.gap span,.c.big span{color:var(--gap);font-weight:700}
 .c.gap b,.c.big b,.c.gap span,.c.big span{background:var(--gap-fill);padding-inline:5px;border-radius:3px}
 .c.mixed{background:var(--mixed)}.c.mixed span{color:var(--mixed-ink)}
-.c.tiny{background:none;border:1px dashed var(--line);color:var(--quiet)}
+.c.tiny,.c.none{background:none;border:1px dashed var(--line);color:var(--quiet)}
 .c.wait{background:var(--soft);animation:p 1.3s ease-in-out infinite}@keyframes p{50%{opacity:.45}}
 .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:16px 0 0;font-size:.95rem}
 .key li{display:flex;gap:9px;align-items:start;line-height:1.35}.sw{flex:none;width:26px;height:20px;border-radius:4px;border:2px solid transparent;margin-top:2px}
-.sw.ok{background:var(--soft);border:1px solid var(--line)}.sw.lots{background:var(--lots)}.sw.mixed{background:var(--mixed)}.sw.tiny{border:1px dashed var(--quiet)}
+.sw.ok{background:var(--soft);border:1px solid var(--line)}.sw.lots{background:var(--lots)}.sw.mixed{background:var(--mixed)}.sw.tiny,.sw.none{border:1px dashed var(--quiet)}
 aside h3{font-size:1.25rem;margin-bottom:4px}aside>p{color:var(--quiet);font-size:.98rem;margin-bottom:8px}
 .gaps li+li{border-top:1px solid var(--line)}
 .gaps button{width:100%;background:none;border:0;text-align:start;padding:12px 6px;line-height:1.35;border-radius:4px}.gaps button:hover{background:var(--soft)}
@@ -170,7 +170,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   <div class="tabs" id="tabs"></div>
   <div class="grid">
     <section aria-label="Gap map"><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">Each number comes from the database that found the most papers. The same paper is often in several databases, so the counts are not added together.</p></section>
-    <aside><h3>Clearest gaps</h3><p>Pick one to see its papers and check whether the gap is real.</p><ul class="gaps" id="gaps"></ul></aside>
+    <aside><h3 id="gapsT">Clearest gaps</h3><p id="gapsP">Pick one to see its papers and check whether the gap is real.</p><ul class="gaps" id="gaps"></ul></aside>
   </div>
   <div class="tools" id="tools">
     <button class="btn" data-do="png">Download picture</button><button class="btn" data-do="csv">Download spreadsheet</button>
@@ -178,7 +178,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   </div>
 </div></main>
 <footer><div class="in">
-  <p>Evidence Gap Radar 2.0 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>.</p>
+  <p>Evidence Gap Radar 2.1 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>.</p>
   <p>Counts are search results, not papers that someone has read and checked. Use a gap as a lead, then read what exists before you build on it. Please cite the original papers.</p>
 </div></footer>
 <dialog id="pick" aria-labelledby="pickT"></dialog><dialog id="words" aria-labelledby="wordsT"></dialog><dialog id="dbs" aria-labelledby="dbsT"></dialog>
@@ -434,10 +434,7 @@ async function getJSON(name,gap,url){
 }
 const E_UTILS="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
 const ncbi=(path,p)=>getJSON("ncbi",keys.ncbi?115:380,E_UTILS+path+"?"+new URLSearchParams({...p,retmode:"json",tool:"evidence-gap-radar",...(keys.ncbi?{api_key:keys.ncbi}:{})}));
-const oaSpent=()=>{const d=new Date().toISOString().slice(0,10),s=store.get("oa",{d,n:0});return s.d===d?s:{d,n:0};};
-const OA_FREE=95; // OpenAlex gives about 100 free searches a day without a key
-const oaLeft=()=>keys.openalex?1e6:Math.max(0,OA_FREE-oaSpent().n);
-function oaURL(o,extra){const s=oaSpent();s.n++;store.set("oa",s);
+function oaURL(o,extra){ // OpenAlex caps searches per day, so without a key it is used for paper lists (one search each) and never for counting
   const f=["title_and_abstract.search:"+o.q];if(o.y)f.push(`publication_year:${o.y[0]}-${o.y[1]}`);
   return "https://api.openalex.org/works?"+new URLSearchParams({filter:f.join(","),...extra,...(keys.openalex?{api_key:keys.openalex}:{})});}
 const unindex=ix=>{if(!ix)return "";const o=[];for(const w in ix)ix[w].forEach(p=>{o[p]=w;});return o.join(" ");};
@@ -518,6 +515,7 @@ function cell(run,i,j,only){
   const ratio=median((n?vote:rows).map(x=>x.o/Math.max(x.e,.01))),z=median((n?vote:rows).map(x=>x.z));
   let v=!n||(rows.length>1&&n<2)?"tiny":g>n/2?"gap":l>n/2?"lots":g>=n/2||(g&&l)?"mixed":"ok";
   if(v==="gap"&&ratio<=.5)v="big";
+  if(v==="tiny"&&rows.every(x=>x.o===0))v="none";
   const top=[...rows].sort((a,b)=>b.o-a.o||b.e-a.e)[0]; // the largest count is the one shown: the same paper is often in several databases, so counts are never added up
   return {v,rows,n,top,agree:v==="gap"||v==="big"?g:v==="lots"?l:null,ratio,z,min:Math.min(...rows.map(x=>x.o)),max:Math.max(...rows.map(x=>x.o)),emin:Math.min(...rows.map(x=>x.e)),emax:Math.max(...rows.map(x=>x.e))};
 }
@@ -533,7 +531,7 @@ const copyOf=o=>JSON.parse(JSON.stringify(o));
 const plural=(n,one,many)=>`${fmt(n)} ${n===1?one:many||one+"s"}`;
 const low=s=>/^[A-Z][a-z]+(?:[\s-][a-z]|$)/.test(s)&&!COUNTRIES.concat(PAKISTAN,CITIES).some(x=>x.l===s)?s[0].toLowerCase()+s.slice(1):s;
 const MAXN=12;
-const DEFAULT={text:EXAMPLES[0].t,topic:EXAMPLES[0].c,raw:"",rows:GROUPS[0].sets[0][1],cols:GROUPS[1].sets[0][1],dbs:["pubmed","epmc","openalex","doaj"],lo:"",hi:"",noAnimals:true};
+const DEFAULT={text:EXAMPLES[0].t,topic:EXAMPLES[0].c,raw:"",rows:GROUPS[0].sets[0][1],cols:GROUPS[1].sets[0][1],dbs:["pubmed","epmc","doaj"],lo:"",hi:"",noAnimals:true};
 let cfg,run=null,tab="all",view="simple",running=false,stop=false,conn=null,ai=null,saver=null;
 const counts=new Map(); // counts from an unfinished run, so running again carries on
 const saved=new Map(store.get("saved",[]).map(p=>[p.k,p]));
@@ -629,7 +627,7 @@ let topicReady=Promise.resolve();
 /* ================= 7. The question form ================= */
 const keep=()=>store.set("cfg",cfg);
 const listOf=a=>a.slice(0,3).map(x=>x.l).join(", ")+(a.length>3?` and ${a.length-3} more`:"");
-const usable=()=>cfg.dbs.filter(d=>!conn||d==="pubmed");
+const usable=()=>{if(conn)return ["pubmed"];const l=cfg.dbs.filter(d=>d!=="openalex"||keys.openalex);return l.length?l:[...DEFAULT.dbs];};
 function drawAsk(){
   if(document.activeElement!==$("topic"))$("topic").value=cfg.text;
   const pickText=a=>{const g=groupOf(a);return `${esc(g.name==="Choices"?plural(a.length,"choice"):`${g.name} (${a.length})`)}<small>${esc(listOf(a))}</small>`;};
@@ -712,25 +710,24 @@ function drawWords(){
 }
 function openDbs(){
   const d=show("dbs",`<p>Each database covers different journals, so searching several gives a fairer picture. The radar checks each one separately and tells you how many agree.</p>
-    ${Object.entries(DB).map(([k,b])=>{const off=conn&&k!=="pubmed";return `<label class="dbopt"><input type="checkbox" value="${k}" ${cfg.dbs.includes(k)&&!off?"checked":""} ${off?"disabled":""}><div><b>${b.name}</b><span>${b.about}. ${b.size}.${off?" Available on the website version.":""}${k==="openalex"&&!keys.openalex&&!off?` Without a free key you get about ${OA_FREE} searches a day (${oaLeft()} left today).`:""}</span></div></label>`;}).join("")}
+    ${Object.entries(DB).map(([k,b])=>{const lock=k==="openalex"&&!keys.openalex&&!conn,off=lock||conn&&k!=="pubmed";return `<label class="dbopt"><input type="checkbox" value="${k}" ${cfg.dbs.includes(k)&&!off?"checked":""} ${off?"disabled":""}><div><b>${b.name}</b><span>${b.about}. ${b.size}.${lock?" Already used for the paper lists. Add a free key below to count with it too.":off?" Available on the website version.":""}</span></div></label>`;}).join("")}
     <label class="dbopt"><input type="checkbox" id="noAn" ${cfg.noAnimals?"checked":""}><div><b>Leave out animal studies</b><span>Works in PubMed only.</span></div></label>
-    ${conn?"":`<details><summary>Add free access keys to search faster</summary><p class="quiet">Optional. Keys stay in this browser and are sent only to the database they belong to.</p>
-      <label for="kO" style="display:block;margin-top:10px;font-weight:600">OpenAlex key</label><p class="quiet">Ten times more searches a day. <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">Get one free</a></p><input class="field" id="kO" autocomplete="off" spellcheck="false" value="${esc(keys.openalex)}">
+    ${conn?"":`<details><summary>Add free access keys (optional)</summary><p class="quiet">Optional. Keys stay in this browser and are sent only to the database they belong to.</p>
+      <label for="kO" style="display:block;margin-top:10px;font-weight:600">OpenAlex key</label><p class="quiet">Adds OpenAlex to the map. OpenAlex limits how many searches a key can make in a day. <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">Get one free</a></p><input class="field" id="kO" autocomplete="off" spellcheck="false" value="${esc(keys.openalex)}">
       <label for="kN" style="display:block;margin-top:12px;font-weight:600">PubMed (NCBI) key</label><p class="quiet">About three times faster. <a href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener">Get one free</a></p><input class="field" id="kN" autocomplete="off" spellcheck="false" value="${esc(keys.ncbi)}"></details>`}
     <details><summary>What about Scopus, Web of Science and others?</summary><p class="quiet" style="padding-bottom:12px">Scopus, Web of Science, Embase, CINAHL and PsycINFO only work with a paid subscription, so no free tool can count papers there. Open any square on the map to copy a ready-made search for each of them, and paste it in through your library. Google Scholar has no counting service, but every square links to it.</p></details>`,
     "Where to search",`<span></span><button type="button" class="btn main" id="dbsOk" style="min-height:44px;font-size:1rem">Use these</button>`);
   $("dbsOk").onclick=()=>{const l=[...d.querySelectorAll('.dbopt input[value]')].filter(x=>x.checked).map(x=>x.value).filter(x=>DB[x]);if(!l.length)return toast("Choose at least one database");
-    if(!conn){cfg.dbs=l;keys.openalex=$("kO").value.trim();keys.ncbi=$("kN").value.trim();store.set("keys",keys);}cfg.noAnimals=$("noAn").checked;keep();drawAsk();d.close();};
+    if(!conn){const had=keys.openalex;keys.openalex=$("kO").value.trim();if(keys.openalex&&!had&&!l.includes("openalex"))l.push("openalex");cfg.dbs=l;keys.ncbi=$("kN").value.trim();store.set("keys",keys);}cfg.noAnimals=$("noAn").checked;keep();drawAsk();d.close();};
 }
 
 /* ================= 8. Making the map ================= */
-const WHY={network:"couldn't be reached",busy:"was too busy",quota:"has used up today's free searches",key:"didn't accept your key",query:"didn't understand the search"};
+const WHY={network:"couldn't be reached",busy:"was too busy",quota:"has reached your key's limit for today",key:"didn't accept your key",query:"didn't understand the search"};
 async function runMap(){
   if(running||!topicOK())return;
   note("");
-  const c=copyOf(cfg),before=run,skipped=[];let dbs=usable();
+  const c=copyOf(cfg),before=run,skipped=[],dbs=usable();
   const need=1+c.rows.length+c.cols.length+c.rows.length*c.cols.length;
-  if(dbs.includes("openalex")&&!keys.openalex&&oaLeft()<need&&dbs.length>1){dbs=dbs.filter(d=>d!=="openalex");skipped.push(`OpenAlex was left out: this map needs ${need} searches and about ${oaLeft()} of today's free ones remain. A free key under “Search in” gives you ten times more.`);}
   run={cfg:c,when:new Date().toISOString().slice(0,10),res:{}};tab="all";running=true;stop=false;
   dbs.forEach(d=>run.res[d]={T:null,R:c.rows.map(()=>null),C:c.cols.map(()=>null),O:c.rows.map(()=>c.cols.map(()=>null))});
   $("goBtn").disabled=true;$("stopBtn").hidden=false;$("progLine").hidden=false;
@@ -755,21 +752,26 @@ async function runMap(){
   // a database that never got its totals can't be judged, so it is left out
   for(const d in run.res)if(!(run.res[d].T>0)||!run.res[d].O.flat().some(n=>typeof n==="number")){if(!fails[d]&&run.res[d].T===0)skipped.push(`${DB[d].name} has no papers on this topic.`);delete run.res[d];}
   run.partial=stop||Object.keys(fails).length>0;if(!run.partial)counts.clear();
-  Object.entries(fails).forEach(([d,w])=>skipped.push(`${DB[d].name} ${WHY[w]||WHY.network}.${run.res[d]?" The part it finished is used.":""}${w==="quota"?" It resets at midnight UTC, or add a free key under “Search in”.":""}`));
+  Object.entries(fails).forEach(([d,w])=>skipped.push(`${DB[d].name} ${WHY[w]||WHY.network}.${run.res[d]?" The part it finished is used.":""}${w==="quota"?" It resets at midnight UTC.":""}`));
   if(!hasMap(run)){run=before;note(Object.keys(fails).length?`No map this time. ${skipped.map(esc).join(" ")} Check your internet connection, or whether an ad blocker or office network blocks research sites, then try again.`:stop?"Stopped before there was enough to show.":"No papers found for this topic. Try fewer ideas or more common words under “Change words”.");}
   else{store.set("run",run);if(stop)skipped.unshift("Stopped early, so some squares are empty. Press “Find the gaps” to carry on.");else if(Object.keys(fails).length)skipped.push("Press “Find the gaps” to try the missing part again.");note(skipped.map(esc).join(" "));}
   draw();
 }
 
 /* ================= 9. Showing the map ================= */
-const SAY={big:"Big gap",gap:"Gap",ok:"About right",lots:"Well studied",mixed:"Databases differ",tiny:"Too few to judge"};
-const KEYTEXT={big:"at most half the papers you'd expect",gap:"clearly fewer papers than expected",ok:"no clear difference from what you'd expect",lots:"more papers than expected",mixed:"some say gap, others don't",tiny:"fewer than 3 papers expected in most databases"};
+const SAY={big:"Big gap",gap:"Gap",ok:"About right",lots:"Well studied",mixed:"Databases differ",tiny:"Too few to judge",none:"No papers"};
+const KEYTEXT={big:"at most half the papers you'd expect",gap:"clearly fewer papers than expected",ok:"no clear difference from what you'd expect",lots:"more papers than expected",mixed:"some say gap, others don't",tiny:"fewer than 3 papers expected in most databases",none:"nothing found, but fewer than 3 were expected"};
 const short=n=>n>=10000?Math.round(n/1000)+"k":n>=1000?(n/1000).toFixed(1).replace(".0","")+"k":near(n);
-const found=x=>`${short(x.top.o)} ${x.top.o===1?"paper":"papers"}${x.rows.length>1?" in "+DB[x.top.id].name:""}`;
+const found=x=>!x.top.o?"no papers":`${short(x.top.o)} ${x.top.o===1?"paper":"papers"}${x.rows.length>1?" in "+DB[x.top.id].name:""}`;
 const only=()=>tab==="all"?null:tab;
 const pairName=(r,k)=>`${r.l} and ${low(k.l)}`;
 function agreeText(x){if(only()||x.rows.length<2||!x.agree)return "";const w=x.n<x.rows.length?" with enough papers":"";return x.agree===x.n?(x.n===2?`Both databases${w} agree.`:`All ${x.n} databases${w} agree.`):`${x.agree} of ${x.n} databases${w} agree.`;}
 function allCells(){const o=[];run.cfg.rows.forEach((r,i)=>run.cfg.cols.forEach((k,j)=>{const x=cell(run,i,j,only());if(x.v)o.push({i,j,r,k,...x});}));return o;}
+/* Too few papers to compare square by square: the honest answer is that hardly anything exists, not that there is no gap. */
+function thin(){const a=allCells(),few=a.filter(x=>x.v==="tiny"||x.v==="none").length;if(!a.length||few<=a.length/2)return null;
+  const ds=only()?[only()]:Object.keys(run.res),top=ds.filter(d=>run.res[d].T>0).sort((p,q)=>run.res[q].T-run.res[p].T)[0];if(!top)return null;
+  const rows=run.cfg.rows.map((r,i)=>({r,i,n:Math.max(...ds.map(d=>run.res[d].R[i]).filter(n=>typeof n==="number"),0)})).sort((p,q)=>p.n-q.n);
+  return {rows,total:run.res[top].T,db:DB[top].name};}
 const gapList=()=>allCells().filter(x=>x.v==="big"||x.v==="gap").sort((a,b)=>b.agree/b.n-a.agree/a.n||a.z-b.z);
 function drawMap(){
   if(!run)return;const c=run.cfg,g1=groupOf(c.rows),g2=groupOf(c.cols),o=only(),ds=o?[o]:Object.keys(run.res);
@@ -781,14 +783,15 @@ function drawMap(){
 function draw(){
   drawAsk();$("tools").hidden=!run||running;
   if(!run){$("headline").textContent="Your map will appear here";$("sub").textContent="";$("map").innerHTML="";$("tabs").innerHTML="";$("gaps").innerHTML="";return;}
-  const c=run.cfg,ds=Object.keys(run.res),g=running?[]:gapList();if(tab!=="all"&&!run.res[tab])tab="all";
-  $("headline").textContent=running?`Searching for ${topicLow(c)}…`:g.length?`${plural(g.length,"gap")} in research on ${topicLow(c)}`:`No clear gaps in research on ${topicLow(c)}`;
+  const c=run.cfg,ds=Object.keys(run.res);if(tab!=="all"&&!run.res[tab])tab="all";const g=running?[]:gapList(),th=running||g.length?null:thin();
+  $("headline").textContent=running?`Searching for ${topicLow(c)}…`:g.length?`${plural(g.length,"gap")} in research on ${topicLow(c)}`:th?`Very little research on ${topicLow(c)} here`:`No clear gaps in research on ${topicLow(c)}`;
   const when=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  $("sub").textContent=running?"The map fills in as each database answers.":(run.demo?"This is an example. Change anything above to make your own. ":"")+`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:"Try narrower choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
+  $("sub").textContent=running?"The map fills in as each database answers.":(run.demo?"This is an example. Change anything above to make your own. ":"")+`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:th?`${th.db} has ${plural(th.total,"paper")} on this topic in all, but ${andList(th.rows.slice(0,3).map(x=>`${x.n?fmt(x.n):"none"} for ${x.r.l}`))}. That is too few to compare square by square. For a full map, try a wider topic. `:"Try other choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
   $("tabs").innerHTML=(ds.length>1&&!running?[["all","All together"],...ds.map(d=>[d,DB[d].name])].map(([k,n])=>`<button type="button" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join(""):"")+(running?"":`<label class="push"><input type="checkbox" id="viewBox" ${view==="simple"?"":"checked"} style="width:20px;height:20px;accent-color:var(--link)"> Show expected numbers</label>`);
   drawMap();
   $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="mixed"||(ds.length>1&&tab==="all")).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");
-  $("gaps").innerHTML=g.length?g.slice(0,8).map(x=>`<li><button type="button" data-i="${x.i}" data-j="${x.j}"><b>${esc(pairName(x.r,x.k))}</b><span class="meter"><i style="width:${Math.min(100,Math.round(x.top.o/Math.max(x.top.e,.01)*100))}%"></i></span><span>${found(x)}, about ${short(x.top.e)} expected. ${agreeText(x)}</span></button></li>`).join(""):`<li class="quiet" style="padding:10px 6px">${running?"Waiting for the counts…":"Nothing stands out as missing."}</li>`;
+  $("gapsT").textContent=th?"Least studied":"Clearest gaps";$("gapsP").textContent=th?"Total papers for each, fewest first. Pick one to see its papers.":"Pick one to see its papers and check whether the gap is real.";
+  $("gaps").innerHTML=th?th.rows.slice(0,8).map(x=>`<li><button type="button" data-r="${x.i}"><b>${esc(x.r.l)}</b><span>${x.n?plural(x.n,"paper"):"No papers found"}</span></button></li>`).join(""):g.length?g.slice(0,8).map(x=>`<li><button type="button" data-i="${x.i}" data-j="${x.j}"><b>${esc(pairName(x.r,x.k))}</b><span class="meter"><i style="width:${Math.min(100,Math.round(x.top.o/Math.max(x.top.e,.01)*100))}%"></i></span><span>${found(x)}, about ${short(x.top.e)} expected. ${agreeText(x)}</span></button></li>`).join(""):`<li class="quiet" style="padding:10px 6px">${running?"Waiting for the counts…":"Nothing stands out as missing."}</li>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-tab],#map button,.gaps button");if(!b||!run)return;
@@ -811,12 +814,14 @@ function verdict(x,r,k,c){
   if(x.v==="big"||x.v==="gap")return `<b>${SAY[x.v]}.</b> ${pc?`${x.rows.length>1?"Databases typically hold":"There are"} only about ${pc}% of the papers you'd expect.`:"No papers were found where some would be expected."} ${agreeText(x)}`;
   if(x.v==="lots")return `<b>Well studied.</b> There are more papers than you'd expect (${found(x)}, about ${short(x.top.e)} expected). A new study here needs a fresh angle. ${agreeText(x)}`;
   if(x.v==="mixed")return `<b>The databases differ.</b> Some show a gap here and others don't, so look at each one below before you decide.`;
+  if(x.v==="none")return `<b>No papers found</b> in ${x.rows.length>1?`any of the ${x.rows.length} databases`:DB[x.rows[0].id].name}. Fewer than 3 would be expected here, so the numbers alone can't prove a gap. If the question matters, check the other places below: it may never have been studied.`;
   if(x.v==="tiny")return `<b>Too few to judge.</b> Even with an even spread, fewer than 3 papers would be expected in most of the databases searched. Try a broader choice, such as a whole region instead of one place.`;
   return `<b>About right.</b> The number of papers isn't clearly different from what you'd expect.`;
 }
 function gapSentence(x,r,k,c){const ds=x.rows.map(y=>DB[y.id].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 2.0; Latif, 2026).`;}
+  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 2.1; Latif, 2026).`;}
 function openSheet(o){
+  if(!conn&&!keys.openalex&&!o.dbs.includes("openalex"))o={...o,dbs:[...o.dbs,"openalex"]};
   const {c,i,j}=o,r=i!=null?c.rows[i]:null,k=j!=null?c.cols[j]:null,x=r&&k&&run&&run.cfg===c?cell(run,i,j,null):null;
   sh={...o,r,k,n:10,sort:"best",free:false,list:null,errs:[],id:Math.random()};
   const title=r&&k?esc(pairName(r,k)):r||k?esc((r||k).l):"Papers on "+esc(topicLow(c));
@@ -846,7 +851,7 @@ async function loadPapers(){
   const errs=[],dbs=conn?["pubmed","paperguide"]:me.dbs;
   const lists=(await Promise.all(dbs.map(async d=>{
     const o=d==="paperguide"?{}:build(d,me.c,me.r,me.k);if(!o)return null;
-    try{return {db:d,list:d==="paperguide"?await conn.papers(me):await DB[d].papers(o,me.n,me.sort)};}catch(e){errs.push(`${(DB[d]||{name:"Paperguide"}).name} ${WHY[e&&e.code]||WHY.network}.`);return null;}
+    try{return {db:d,list:d==="paperguide"?await conn.papers(me):await DB[d].papers(o,me.n,me.sort)};}catch(e){if(!(d==="openalex"&&!keys.openalex))errs.push(`${(DB[d]||{name:"Paperguide"}).name} ${WHY[e&&e.code]||WHY.network}.`);return null;}
   }))).filter(Boolean);
   if(sh!==me||me.id!==id)return;
   me.full=lists.some(l=>l.list.length>=me.n);me.errs=errs;me.list=mergePapers(lists);rank(me);drawPapers();
@@ -908,7 +913,7 @@ function mapCSV(){
 }
 function methodsText(){
   const c=run.cfg,ds=Object.keys(run.res).map(d=>DB[d].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `We used Evidence Gap Radar 2.0 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total). A combination was called a gap in a database when the count had a Poisson z-score of −2 or lower and was at most 75% of the expected count, or when no papers were found and at least 3 were expected. Combinations with fewer than 3 expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 2.0.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar`;
+  return `We used Evidence Gap Radar 2.1 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total). A combination was called a gap in a database when the count had a Poisson z-score of −2 or lower and was at most 75% of the expected count, or when no papers were found and at least 3 were expected. Combinations with fewer than 3 expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 2.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar`;
 }
 function mapPNG(){
   const c=run.cfg,g=gapList(),S=2,cw=128,ch=64,lw=190,top=108,W=lw+c.cols.length*cw+48,H=top+70+c.rows.length*ch+96,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
@@ -920,13 +925,13 @@ function mapPNG(){
   F(14,700);x.fillStyle="#142f2c";c.cols.forEach((k,j)=>{wrap(k.l,24+lw+j*cw+cw/2,y0-44,cw-12,17,3,"center");});
   c.rows.forEach((r,i)=>{x.fillStyle="#142f2c";F(15,700);wrap(r.l,24,y0+i*ch+ch/2,lw-14,17,2);
     c.cols.forEach((k,j)=>{const q=cell(run,i,j,only()),X=24+lw+j*cw+2,Y=y0+i*ch+2,w=cw-4,h=ch-4;if(!q.v)return;
-      x.fillStyle={big:"#ffeadb",gap:"#ffeadb",ok:"#eef4f2",lots:"#a9d8d1",mixed:"#e9e6f4",tiny:"#ffffff"}[q.v];x.fillRect(X,Y,w,h);
+      x.fillStyle={big:"#ffeadb",gap:"#ffeadb",ok:"#eef4f2",lots:"#a9d8d1",mixed:"#e9e6f4",tiny:"#ffffff",none:"#ffffff"}[q.v];x.fillRect(X,Y,w,h);
       if(q.v==="big"||q.v==="gap"){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.strokeStyle=q.v==="big"?"#ff9a5c":"#ffc199";x.lineWidth=q.v==="big"?2.2:1.3;for(let z=-h;z<w;z+=11){x.beginPath();x.moveTo(X+z,Y+h);x.lineTo(X+z+h,Y);x.stroke();}x.restore();}
-      if(q.v==="big"){x.strokeStyle="#b23a06";x.lineWidth=2;x.strokeRect(X+1,Y+1,w-2,h-2);}if(q.v==="tiny"){x.strokeStyle="#cfdcd9";x.lineWidth=1;x.setLineDash([4,3]);x.strokeRect(X+.5,Y+.5,w-1,h-1);x.setLineDash([]);}
+      if(q.v==="big"){x.strokeStyle="#b23a06";x.lineWidth=2;x.strokeRect(X+1,Y+1,w-2,h-2);}if(q.v==="tiny"||q.v==="none"){x.strokeStyle="#cfdcd9";x.lineWidth=1;x.setLineDash([4,3]);x.strokeRect(X+.5,Y+.5,w-1,h-1);x.setLineDash([]);}
       const a=short(q.top.o),b=q.v==="tiny"?"Too few":q.v==="mixed"?"Unclear":SAY[q.v];x.textAlign="center";F(17,700);
       if(q.v==="big"||q.v==="gap"){const m=x.measureText(a).width;x.fillStyle="#ffeadb";x.fillRect(X+w/2-m/2-5,Y+12,m+10,18);F(13,700);const m2=x.measureText(b).width;x.fillRect(X+w/2-m2/2-5,Y+33,m2+10,16);F(17,700);}
-      x.fillStyle=q.v==="tiny"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
-  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected if research were spread evenly. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 2.0, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
+      x.fillStyle=q.v==="tiny"||q.v==="none"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
+  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected if research were spread evenly. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 2.1, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
   cv.toBlob(b=>give("evidence-gap-map.png",b,"image/png"));
 }
 $("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)return;const d=b.dataset.do;
@@ -936,7 +941,7 @@ $("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)r
   else if(d==="print")window.print();};
 function openHelp(){show("help",`<div class="help">
   <div><h3>What it does</h3><p>You name a topic and two things to compare, such as countries and types of study. The radar counts the papers for every pair and shows which pairs have been left out.</p></div>
-  <div><h3>How it decides something is a gap</h3><p>A small country will always have fewer papers than a big one, so a low number alone proves nothing. The radar works out how many papers you'd expect for each pair if research were spread evenly.</p><p>For example, say one in five papers on your topic is a cohort study. Then about one in five of Nepal's papers should be cohort studies too. If there are far fewer, that's a gap.</p><p>Each database is judged on its own. At least two must have enough papers to judge, and more than half of those must agree before something is called a gap. PubMed and Europe PMC share many papers, so a third and fourth database make the answer stronger.</p></div>
+  <div><h3>How it decides something is a gap</h3><p>A small country will always have fewer papers than a big one, so a low number alone proves nothing. The radar works out how many papers you'd expect for each pair if research were spread evenly.</p><p>For example, say one in five papers on your topic is a cohort study. Then about one in five of Nepal's papers should be cohort studies too. If there are far fewer, that's a gap.</p><p>Each database is judged on its own. At least two must have enough papers to judge, and more than half of those must agree before something is called a gap. PubMed and Europe PMC share many papers, so agreement from a third database makes the answer stronger.</p></div>
   <div><h3>How to use it well</h3><p>Open a gap and read the papers that do exist. Check whether a registered study is already filling it. Then try the same search in Google Scholar, and in Scopus or Web of Science if your library has them.</p></div>
   <div><h3>What it can't do</h3><p>It counts search results. Nobody has read them to check they fit, and papers that use unusual words are missed. A gap may also exist for a good reason: the question might not matter there, or might be impossible to study.</p><p>It finds leads for a proper review. It doesn't replace one.</p></div>
   <div><h3>Your privacy</h3><p>Your searches go straight from your browser to the databases. Saved papers and keys stay in this browser.</p></div></div>`,"How it works");}

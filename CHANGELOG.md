@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-23
+
+### Changed
+- **No daily limit.** The map now counts in PubMed, Europe PMC and DOAJ by default. OpenAlex, which limits daily searches, still adds papers to the lists. It counts towards the map only if you add a free key.
+
+### Fixed
+- A topic with hardly any papers was reported as having "no clear gaps". The radar now says that there is very little research and lists the least studied places first.
+- Squares with nothing in any database now say "No papers" instead of "Too few".
+
 ## [2.0.0] - 2026-12-23
 
 A new version of the whole tool.
