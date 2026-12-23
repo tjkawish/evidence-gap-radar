@@ -45,14 +45,21 @@ The floor of 0.5 stops division by very small expected values.
 
 | Rule | Shown as |
 |---|---|
-| `z ≤ −2` | Gap (dashed outline) |
+| `z ≤ −2` and `O ≤ 0.75 × E` | Gap (dashed outline) |
+| `z ≤ −2` and `O > 0.75 × E` | Not flagged: slightly below expected |
 | `O = 0` and `E ≥ 1` | Gap with no papers (orange zero) |
 | `z ≥ 2` | Over-represented |
 | `O = 0` and `E < 1` | Not flagged, because even an even spread predicts less than one paper |
 
-The **ranked gap list** shows cells with `z ≤ −1.5` and `E ≥ 2`, plus empty cells with `E ≥ 1`, sorted from the most negative z.
+### Why a second test
 
-The **patterns** box flags a column when at least half the rows (and at least two) have `z ≤ −2` in it. It flags a column as over-represented when at least two-thirds of the rows have `z ≥ 2`.
+For a fixed percentage shortfall, z grows with the square root of the expected count. A cell with 88% of about 13,000 expected papers scores near −14, yet the shortfall is modest. So a gap must also hold at most 75% of its expected papers. The 75% cut-off is a judgement, not a statistical threshold. Over-represented cells use `z ≥ 2` alone, so check the ratio before reading much into a large one.
+
+Version 1.0.0 used `z ≤ −2` alone. In the demo map, the change removes one flag: India × Cohort, at 83% of expected.
+
+The **ranked gap list** shows cells with `z ≤ −1.5`, `E ≥ 2` and `O ≤ 0.75 × E`, plus empty cells with `E ≥ 1`, sorted from the most negative z.
+
+The **patterns** box flags a column when at least half the rows (and at least two) are flagged as gaps in it. It flags a column as over-represented when at least two-thirds of the rows have `z ≥ 2`.
 
 ### Colour scale
 
@@ -93,4 +100,4 @@ Every count comes from a query you can see, copy and re-run. The CSV export incl
 
 ## 8. Suggested reporting text
 
-> We used Evidence Gap Radar (Latif, 2026) to map PubMed records on [topic] across [rows] and [columns] on [date]. Expected cell counts were calculated under independence (row total × column total ÷ topic total). Cells with a Poisson z-score ≤ −2 were treated as candidate gaps and checked against OpenAlex and Google Scholar. Search strings for every cell are provided in Supplementary File X.
+> We used Evidence Gap Radar (Latif, 2026) to map PubMed records on [topic] across [rows] and [columns] on [date]. Expected cell counts were calculated under independence (row total × column total ÷ topic total). Cells with a Poisson z-score ≤ −2 and at most 75% of the expected count, and empty cells with at least one expected record, were treated as candidate gaps and checked against OpenAlex and Google Scholar. Search strings for every cell are provided in Supplementary File X.
