@@ -1210,7 +1210,7 @@ async function setTopic(text,asTyped){
       if(n<20){u=understand(c);r=await deepen(u);if(!live())return;cfg.typed=cfg.text;cfg.text=c;$("topic").value=c;}}}
   cfg.topic=r.ideas;return done();
 }
-/* Inside Claude, the assistant itself reads the question. The website can't do this: a key placed in a public page could be copied by anyone. */
+/* Inside an AI assistant, the assistant itself reads the question. The website can't do this: a key placed in a public page could be copied by anyone. */
 async function askAI(text,live){
   try{const d=await Promise.race([ai.json(`A researcher typed this into a search box for papers: "${text}".
 Split it into the ideas a paper must be about. For each idea give the words researchers use for it in titles and abstracts, including synonyms and both British and American spellings, and official MeSH headings if you are sure of them.
