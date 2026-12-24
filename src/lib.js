@@ -99,8 +99,8 @@ School-age children|school children;schoolchildren;school-age;children|Child
 Adolescents|adolescent;adolescents;youth;teenagers;young people;~adolescence;~teenage;~young adults|Adolescent
 University students|university students;college students;undergraduates;medical students
 Adults|adults|Adult
-Older adults|older adults;older people;elderly;geriatric|Aged
-Pregnant women|pregnant;pregnancy;antenatal;prenatal|Pregnancy
+Older adults|older adults;older people;elderly;geriatric;~older persons;~older patients;~ageing;~aging|Aged
+Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal|Pregnancy
 New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
 Women|women;females|Women
 Men|men;males|Men
@@ -114,15 +114,15 @@ Teachers|teachers;school staff|School Teachers
 People with disabilities|disability;disabilities;disabled|Persons with Disabilities
 Caregivers|caregivers;carers|Caregivers`);
 const MENTAL=L(`Depression|depression;depressive;~depressed|Depression;Depressive Disorder
-Anxiety|anxiety|Anxiety;Anxiety Disorders
+Anxiety|anxiety;~anxious|Anxiety;Anxiety Disorders
 Suicide and self-harm|suicide;suicidal;self-harm;~suicidality;~self-injury|Suicide;Self-Injurious Behavior
-Substance use|substance use;substance abuse;drug use;alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder|Substance-Related Disorders
+Substance use|substance use;substance abuse;drug use;~alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~alcoholism|Substance-Related Disorders
 Trauma and PTSD|PTSD;post-traumatic stress;posttraumatic stress|Stress Disorders, Post-Traumatic
 Psychosis|psychosis;psychotic;schizophrenia|Psychotic Disorders
 Autism|autism;autistic|Autism Spectrum Disorder
 ADHD|ADHD;attention deficit|Attention Deficit Disorder with Hyperactivity
 Eating disorders|eating disorder;eating disorders;anorexia;bulimia|Feeding and Eating Disorders
-Stigma|stigma|Social Stigma
+Stigma|stigma;~stigmatization;~discrimination|Social Stigma
 Help-seeking|help-seeking;help seeking|Help-Seeking Behavior
 Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress|Burnout, Professional;Stress, Psychological`);
 const MATERNAL=L(`Preterm birth|preterm;premature birth|Premature Birth
@@ -136,21 +136,21 @@ Maternal deaths|maternal mortality;maternal death;maternal deaths|Maternal Morta
 Newborn deaths|neonatal mortality;infant mortality|Infant Mortality
 Family planning|family planning;contraception;contraceptive;~birth spacing;~unmet need|Contraception;Family Planning Services
 Caesarean birth|cesarean;caesarean|Cesarean Section
-Breastfeeding|breastfeeding;breast feeding|Breast Feeding`);
+Breastfeeding|breastfeeding;breast feeding;~breastfed;~breast milk;~lactation;~breast-feeding|Breast Feeding`);
 const DISEASE=L(`Diabetes|diabetes;diabetic;~T2DM;~hyperglycemia;~hyperglycaemia;~glycemic control;~glycaemic control|Diabetes Mellitus
-High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~blood pressure control|Hypertension
-Heart disease|cardiovascular disease;heart disease;~cardiovascular;~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart|Cardiovascular Diseases
+High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~elevated blood pressure;~blood pressure;~antihypertensive|Hypertension
+Heart disease|cardiovascular disease;heart disease;~cardiovascular;~cardiac;~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart;~atherosclerosis;~arrhythmia;~atrial fibrillation|Cardiovascular Diseases
 Stroke|stroke;~cerebrovascular|Stroke
 Cancer|cancer;neoplasm;tumour;tumor;~carcinoma;~malignancy;~malignancies;~leukemia;~leukaemia;~lymphoma;~oncology|Neoplasms
 Asthma|asthma;~asthmatic;~wheeze;~wheezing|Asthma
 COPD|COPD;chronic obstructive pulmonary;~chronic bronchitis;~emphysema|Pulmonary Disease, Chronic Obstructive
 Obesity|obesity;overweight;~obese|Obesity
-Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~nephropathy;~dialysis|Kidney Diseases
+Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~renal;~nephropathy;~dialysis;~glomerulonephritis;~albuminuria;~proteinuria|Kidney Diseases
 Tuberculosis|tuberculosis;~MDR-TB;~tuberculous|Tuberculosis
 HIV|HIV;AIDS;~antiretroviral|HIV Infections
 Malaria|malaria;~plasmodium|Malaria
 Dengue|dengue|Dengue
-Hepatitis|hepatitis B;hepatitis C;viral hepatitis;~HBV;~HCV;~hepatitis E|Hepatitis, Viral, Human
+Hepatitis|viral hepatitis;~hepatitis B;~hepatitis C;~hepatitis E;~HBV;~HCV|Hepatitis, Viral, Human
 Polio|polio;poliomyelitis;~poliovirus|Poliomyelitis
 Measles|measles|Measles
 COVID-19|COVID-19;SARS-CoV-2;~COVID;~coronavirus disease|COVID-19
@@ -165,18 +165,18 @@ Foodborne disease|foodborne;food-borne;food safety;food poisoning;~food contamin
 Rabies|rabies;dog bite;~animal bite|Rabies
 Skin disease|skin disease;~dermatitis;~eczema;~scabies;~psoriasis;~fungal infection|Skin Diseases
 Eye disease|eye disease;visual impairment;vision loss;blindness;~cataract;~glaucoma;~trachoma;~refractive error;~retinopathy|Eye Diseases
-Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~oral hygiene|Oral Health;Tooth Diseases
+Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~dental care;~tooth loss;~edentulous;~denture|Oral Health;Tooth Diseases
 Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic|Wounds and Injuries
 Dementia|dementia;alzheimer;~cognitive decline;~cognitive impairment|Dementia
 Epilepsy|epilepsy;~epileptic;~seizures|Epilepsy
 Thalassaemia|thalassemia;thalassaemia;~hemoglobinopathy;~haemoglobinopathy|Thalassemia`);
-const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~polluted air|Air Pollution
+const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air;~fine particles|Air Pollution
 Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke|Air Pollution, Indoor
-Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature|Extreme Heat
+Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature;~high temperatures;~temperature exposure|Extreme Heat;Heat Stress Disorders
 Climate change|climate change;global warming;climate crisis;~climate variability;~extreme weather|Climate Change
 Floods|flood;floods;flooding|Floods
-Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~groundwater contamination|Drinking Water
-Sanitation and hygiene|sanitation;hygiene;handwashing;~hand washing;~open defecation;~latrine|Sanitation;Hygiene
+Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water|Drinking Water
+Sanitation and hygiene|sanitation;hygiene;handwashing;~hand washing;~open defecation;~latrine;~toilet;~sewage|Sanitation;Hygiene
 Lead exposure|lead exposure;lead poisoning;blood lead|Lead Poisoning
 Pesticides|pesticide;pesticides;~insecticide;~organophosphate|Pesticides
 Noise|noise exposure;traffic noise;environmental noise|Noise
@@ -192,9 +192,9 @@ Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;couns
 Peer support|peer support;peer-led;lay health worker|Peer Group
 Health education|health education;health literacy;awareness campaign|Health Education
 Nutrition support|nutrition intervention;supplementation;food fortification|Dietary Supplements
-Physical activity|physical activity;exercise|Exercise
+Physical activity|physical activity;exercise;~sedentary;~physical inactivity;~physical fitness|Exercise
 Cash support|cash transfer;cash transfers;financial incentives
-Screening|screening|Mass Screening
+Screening|screening;~early detection;~mammography|Mass Screening;Early Detection of Cancer
 Policy and law|health policy;policy analysis;legislation;regulation;governance;policymakers;policy makers;national policy|Health Policy[mh]
 Training health staff|capacity building;training programme;training program|Inservice Training
 Artificial intelligence|artificial intelligence;machine learning;deep learning|Artificial Intelligence`);
@@ -202,40 +202,40 @@ Artificial intelligence|artificial intelligence;machine learning;deep learning|A
 const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate|Physicians
 early career|early career;early-career;junior doctor;young doctor;resident doctor;house officer;medical graduate;medical student;trainee
 brain drain|brain drain;physician migration;health worker migration;migration of health;emigration;intention to migrate;human capital flight;medical migration|Brain Drain;Emigration and Immigration
-nurses|nurse;nursing staff;nursing workforce|Nurses
+nurses|nurse;~nursing staff;~nursing workforce;~midwives|Nurses
 health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider|Health Personnel;Health Workforce
 community health workers|community health worker;lady health worker;lay health worker|Community Health Workers
 job satisfaction|job satisfaction;work satisfaction;workplace satisfaction|Job Satisfaction
 salary|salary;salaries;remuneration;wages;pay satisfaction|Salaries and Fringe Benefits
 migration|migration;emigration;immigration;migrant|Emigration and Immigration
 unemployment|unemployment;unemployed;joblessness|Unemployment
-poverty|poverty;poor households;low-income;socioeconomic status|Poverty
+poverty|poverty;poor households;low-income;~low income;~socioeconomic status;~deprivation;~deprived;~disadvantaged;~impoverished|Poverty
 hospitals|hospital;tertiary care;secondary care|Hospitals
 primary care|primary care;primary health care;primary healthcare;basic health unit|Primary Health Care
 medical education|medical education;medical school;residency training;medical curriculum|Education, Medical
 smoking|smoking;tobacco;cigarette|Smoking
 vaping|vaping;e-cigarette;electronic cigarette|Vaping
-drug use|substance use;drug use;drug abuse;addiction;substance abuse|Substance-Related Disorders
-sleep|sleep;insomnia;sleep quality|Sleep
+drug use|drug use;substance use;drug abuse;~addiction;~substance abuse;~illicit drug;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~cocaine|Substance-Related Disorders
+sleep|sleep;insomnia;~sleep quality;~sleep duration;~sleep disturbance;~sleepiness|Sleep;Sleep Wake Disorders
 screen time|screen time;smartphone use;digital media use;media use|Screen Time
 social media|social media;facebook;instagram;tiktok|Social Media
 gaming|video game;online gaming;internet gaming|Video Games
 bullying|bullying;cyberbullying;peer victimization|Bullying
-domestic violence|domestic violence;intimate partner violence;spousal violence|Domestic Violence
+domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~physical abuse|Domestic Violence;Intimate Partner Violence
 child marriage|child marriage;early marriage;adolescent marriage|Marriage
 road accidents|road traffic accident;road traffic injury;traffic accident;road crash|Accidents, Traffic
 heart attack|myocardial infarction;heart attack;acute coronary syndrome|Myocardial Infarction
 sugar|diabetes;diabetic;blood sugar|Diabetes Mellitus
-blood pressure|hypertension;blood pressure|Hypertension
+blood pressure|blood pressure;~hypertension;~hypertensive;~systolic|Blood Pressure;Hypertension
 fever|fever;febrile|Fever
 flu|influenza;flu|Influenza, Human
 typhoid|typhoid;enteric fever;salmonella typhi|Typhoid Fever
-hepatitis|hepatitis;HBV;HCV|Hepatitis
-kidney failure|kidney failure;renal failure;chronic kidney disease|Renal Insufficiency
+hepatitis|hepatitis;~HBV;~HCV|Hepatitis
+kidney failure|kidney failure;renal failure;~chronic kidney disease;~end-stage renal;~end-stage kidney;~renal insufficiency;~kidney injury;~CKD|Renal Insufficiency
 medicines|medicine use;medication;drug access;essential medicines|Drugs, Essential
-antibiotics|antibiotic;antimicrobial|Anti-Bacterial Agents
+antibiotics|antibiotic;antimicrobial;~antibacterial|Anti-Bacterial Agents
 out-of-pocket costs|out-of-pocket;catastrophic health expenditure;health expenditure|Health Expenditures
-health insurance|health insurance;social health protection;Sehat Sahulat;universal health coverage|Insurance, Health
+health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~health coverage;~Sehat Sahulat;~universal health coverage|Insurance, Health
 climate|climate change;climate;global warming|Climate Change
 water|drinking water;water quality;safe water|Drinking Water
 toilets|sanitation;latrine;open defecation|Sanitation

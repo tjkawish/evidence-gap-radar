@@ -44,10 +44,24 @@ const wordsOf=(terms,most)=>[...new Set(terms.filter(x=>!x.includes(",")&&x.spli
 const GENERAL=/^(disease|diseases|syndrome|infection|infections|virus|viruses|animals|humans|persons|methods|other|general|acute disease|water|air|food|light|time|work|behavior|attitude|health|care|adult|child|infant|aged|female|male|pain|death|risk|history|science|surgery|therapy|family|parents|schools?|cities|economics|education|research|theory|program|programs)$/i;
 const narrowWord=x=>!/[,()\d/]/.test(x)&&x.length>3&&x.split(" ").length<=3&&!GENERAL.test(x)&&!/\b(and|or|as|of|in|by|other|specific)\b/i.test(x);
 async function meshRecords(ids){const m=(await ncbi("esummary.fcgi",{db:"mesh",id:ids.join(",")})).result||{};return ids.map(i=>m[i]).filter(Boolean);}
-async function meshFind(names){
-  const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:names.map(n=>`"${clean(n)}"`).join(" OR "),retmax:60})).esearchresult||{}).idlist||[];if(!ids.length)return null;
-  const l=(await meshRecords(ids)).filter(r=>/^68/.test(r.uid)),has=(r,n)=>(r.ds_meshterms||[]).some(t=>t.toLowerCase()===n);
-  for(const n of names){const r=l.find(r=>((r.ds_meshterms||[])[0]||"").toLowerCase()===n)||l.find(r=>has(r,n));if(r)return r;}return null;
+/* "[mesh]" matches a heading, or one of its other names, exactly, so one request can ask about many phrases. */
+const formsOf=k=>[...new Set([k,k+"s",k.replace(/([^s])s$/,"$1"),k.replace(/ies$/,"y"),k.replace(/([^aeiou])y$/,"$1ies")])];
+async function meshAsk(names){
+  const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:names.map(n=>`"${clean(n)}"[mesh]`).join(" OR "),retmax:100})).esearchresult||{}).idlist||[];
+  return ids.length?(await meshRecords(ids)).filter(r=>/^68/.test(r.uid)&&(r.ds_meshterms||[]).length):[];
+}
+const pickRecord=(l,names)=>{for(const n of names){const r=l.find(r=>r.ds_meshterms[0].toLowerCase()===n)||l.find(r=>r.ds_meshterms.some(t=>t.toLowerCase()===n));if(r)return r;}return null;};
+const meshFind=async names=>pickRecord(await meshAsk(names),names);
+const nameCard=(r,k)=>({heading:r.ds_meshterms[0],words:wordsOf(r.ds_meshterms).filter(x=>x!==k).slice(0,12),uid:r.uid});
+function keepCard(k,v,deep){const kept={t:Date.now(),v,deep:!!deep};meshCache.set(k,kept);const ks=Object.keys(meshSeen);if(ks.length>400)ks.slice(0,200).forEach(x=>delete meshSeen[x]);meshSeen[k]=kept;}
+const known=k=>meshCache.get(k)||(meshSeen[k]&&Date.now()-meshSeen[k].t<9e9?meshSeen[k]:null);
+/* Every phrase of up to four words in the parts we don't know, asked about in one go. */
+async function askAll(u){
+  if(conn)return;const l=new Set();
+  (u.parts.length?u.parts:[{ideas:u.ideas,whole:""}]).forEach(p=>[p.whole,...p.ideas.filter(i=>u.unknown.includes(i)).map(i=>i.w[0])].filter(Boolean).forEach(t=>{const w=t.toLowerCase().split(" ");
+    for(let n=Math.min(4,w.length);n>0;n--)for(let i=0;i+n<=w.length;i++){const s=w.slice(i,i+n);if(FILLER.test(s[0])||FILLER.test(s[n-1]))continue;l.add(s.join(" "));}l.add(w.join(" "));}));
+  const ask=[...l].filter(k=>!known(k)).slice(0,40);if(ask.length<2)return;
+  try{const got=await meshAsk(ask.flatMap(formsOf));ask.forEach(k=>{const r=pickRecord(got,formsOf(k));keepCard(k,r?nameCard(r,k):null,false);});store.set("mesh",meshSeen);}catch(e){}
 }
 /* PubMed reads "respiratory disease" as the subject "Respiratory Tract Diseases". This asks it how it reads a phrase. */
 async function pubmedReads(k){
@@ -61,15 +75,15 @@ async function narrower(r){
   return [...new Set(out)].slice(0,18);
 }
 async function lookup(phrase,deep){
-  const k=phrase.toLowerCase().trim(),old=meshCache.get(k)||(meshSeen[k]&&Date.now()-meshSeen[k].t<9e9?meshSeen[k]:null);if(old&&(!deep||old.deep)){meshCache.set(k,old);return old.v;}
+  const k=phrase.toLowerCase().trim(),old=known(k);if(old&&(!deep||old.deep)){meshCache.set(k,old);return old.v;}
   if(conn)return null;
   let out=null;
   try{
-    const forms=[...new Set([k,k+"s",k.replace(/s$/,""),k.replace(/ies$/,"y"),k.replace(/y$/,"ies")])];let hit=await meshFind(forms);
+    let hit=old&&old.v?(await meshRecords([old.v.uid]))[0]:old?null:await meshFind(formsOf(k));
     if(!hit&&deep){const h=await pubmedReads(k);if(h)hit=await meshFind([h]);}
-    if(hit){out={heading:hit.ds_meshterms[0],words:wordsOf(hit.ds_meshterms).filter(x=>x!==k).slice(0,12)};if(deep)out.under=await narrower(hit);}
+    if(hit){out=nameCard(hit,k);if(deep)out.under=await narrower(hit);}
   }catch(e){return null;}
-  const kept={t:Date.now(),v:out,deep:!!deep};meshCache.set(k,kept);const ks=Object.keys(meshSeen);if(ks.length>300)ks.slice(0,150).forEach(x=>delete meshSeen[x]);meshSeen[k]=kept;store.set("mesh",meshSeen);return out;
+  keepCard(k,out,deep);store.set("mesh",meshSeen);return out;
 }
 /* A long phrase the headings don't know, such as "quality of dengue care", is split into the parts they do know. */
 const VAGUE=/^(quality|care|service|services|management|use|uptake|need|needs|current|new|recent|high|low|health)$/;
@@ -88,6 +102,7 @@ async function enrich(it,quick){const r=await lookup(it.w[0],!quick);if(!r)retur
   const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);if(!SETTING.test(it.w[0]))put(r.under||[],18);return true;}
 /* "Heat stroke" is one illness, not "heat" and "stroke": a phrase with its own subject heading is kept whole. */
 async function deepen(u){
+  await askAll(u);
   const lost=[],got=await Promise.all((u.parts.length?u.parts:[{ideas:u.ideas,whole:""}]).map(async p=>{
     if(p.whole){const x=idea(p.whole,[p.whole]);if(await lookup(p.whole)){await enrich(x);return [x];}
       const w=p.whole.split(" ");let tries=0; // "breast cancer screening": keep the longest part that is a subject of its own

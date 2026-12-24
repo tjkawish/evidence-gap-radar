@@ -3,10 +3,10 @@ const out=t=>{document.getElementById("out").textContent+=t+"\n";},say=t=>{docum
 const pc=(a,b)=>b?Math.round(100*a/b):null,hits=async q=>DB.pubmed.count({q}),mid=a=>median(a.filter(x=>x!=null));
 async function read(t){let u=understand(t),l=u.ideas;if(u.unknown.length||u.parts.some(p=>p.whole))l=(await deepen(u)).ideas;return placeSettings(l).filter(x=>!PLACE.has(x.l));}
 const head=h=>`"${h}"${LOOSE.has(h)||h==="Pregnancy"?"[mh]":"[majr]"}`;
-async function testFind(from,to){
+async function testFind(from,to,set){
   out("topic | papers filed under both headings | found by 3.1 words | found by words now | found with headings too || share of results on topic: 3.1, now");
   const all=[];
-  for(const f of FIND.slice(from,to)){say("Testing "+f.t);
+  for(const f of (set||FIND).slice(from,to)){say("Testing "+f.t);
     try{const ideas=(await read(f.t)).filter(x=>!soft(x)),gold=`${head(f.a)} AND ${head(f.b)}`,now=ideas.map(x=>LANG.pubmed(forms(x.w))).join(" AND "),full=ideas.map(x=>clause("pubmed",x)).join(" AND ");
       const was=(await Promise.all(WAS[f.t].map(async x=>{const r=x.look?await lookup(x.w[0]):null;return LANG.pubmed(forms([...x.w,...(r?r.words.slice(0,5):[])]));}))).join(" AND "),on=`"${f.a}"[mh] AND "${f.b}"[mh]`,done="medline[sb]";
       const [G,a,b,c,wa,wb,na,nb]=await Promise.all([gold,`(${gold}) AND ${was}`,`(${gold}) AND ${now}`,`(${gold}) AND ${full}`,`${was} AND ${done} AND ${on}`,`${was} AND ${done}`,`${now} AND ${done} AND ${on}`,`${now} AND ${done}`].map(hits));
@@ -30,5 +30,5 @@ async function testGaps(from,to){
 }
 const near1=e=>e<10?e.toFixed(1):Math.round(e);
 const range=/=(\d+)-(\d+)/.exec(location.hash),A=range?+range[1]:0,Z=range?+range[2]+1:999;
-document.getElementById("b1").onclick=()=>testFind(0,999);document.getElementById("b2").onclick=()=>testGaps(0,999);
-if(/^#find/.test(location.hash))testFind(A,Z);if(/^#gaps/.test(location.hash))testGaps(A,Z);
+document.getElementById("b1").onclick=()=>testFind(0,999,FRESH);document.getElementById("b2").onclick=()=>testGaps(0,999);
+if(/^#find/.test(location.hash))testFind(A,Z);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);
