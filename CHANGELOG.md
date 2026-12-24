@@ -28,6 +28,7 @@ A more complete search and a stricter gap rule, tested against published evidenc
 - "Possible gap" was shown when as few as 3 papers were expected.
 - Studies of families of Pakistani origin in Britain were listed as studies of Pakistan.
 - "Sugar" was read as diabetes beside teeth, food or weight.
+- Angles that can't apply are no longer offered, such as older people for a topic about children.
 
 ## [3.1.0] - 2026-12-24
 

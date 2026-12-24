@@ -1,6 +1,6 @@
 /* Quick checks of the rules, without a browser or the internet:  node tests/unit.js */
 const fs=require("fs"),path=require("path"),S=path.join(__dirname,"..","src"),src=["regions","lib","homes","engine","words","gaps"].map(f=>fs.readFileSync(path.join(S,f+".js"),"utf8")).join("\n");
-const x=new Function("localStorage","window","document",src+"\n;return {rate,build,buildWide,understand,placeSettings,judge,chance,cell,creatures,said,nearby,yardItem,placeItem,COUNTRIES,YARD,COUNTRY,PROBES};")({getItem(){return null},setItem(){}},{},{});
+const x=new Function("localStorage","window","document",src+"\n;return {rate,build,buildWide,understand,placeSettings,judge,chance,cell,creatures,said,nearby,yardItem,placeItem,COUNTRIES,YARD,COUNTRY,PROBES,probesFor};")({getItem(){return null},setItem(){}},{},{});
 let bad=0;const ok=(n,c,i)=>{if(c)return;bad++;console.log("FAIL",n,i===undefined?"":JSON.stringify(i).slice(0,300));};
 // papers about the country, not papers that only mention it
 const place=(p,cases)=>cases.forEach(([t,a,s,w])=>{const q={title:t,abstract:a,src:s,score:1};x.rate({c:{place:p,topic:[{l:"Dengue",w:["dengue"],m:[],p:[],a:[]}],raw:""},r:null,k:null},q);ok(JSON.stringify(p)+" "+t,!!q.fit===w,q.where);});
@@ -20,6 +20,12 @@ const c=t=>({topic:x.understand(t).ideas,raw:"",lo:"",hi:"",noAnimals:true,place
 ok("animal studies are kept for farm topics",!/NOT \(animals/.test(x.build("pubmed",c("antimicrobial resistance in poultry"),null,null).q));ok("and left out for others",/NOT \(animals/.test(x.build("pubmed",c("depression"),null,null).q));
 // words near each other
 ok("near",x.nearby("vaccination of adolescent girls against hpv","hpv vaccination")===false&&x.nearby("vaccination against hpv","hpv vaccination")&&x.nearby("hpv-related vaccines","hpv vaccine"));
+// angles that make no sense for the topic
+const angles=t=>x.probesFor({topic:x.placeSettings(x.understand(t).ideas),probes:[]}).map(p=>p.l),OLD="Older people",KID="Children and teenagers",SEX="Women and men compared";
+["zero dose children","youth mental health","stunting","neonatal sepsis","zero dose"].forEach(t=>ok(t+" has no older people",!angles(t).includes(OLD),angles(t)));
+["dementia","falls in older people"].forEach(t=>ok(t+" has no children",!angles(t).includes(KID)));
+["anaemia in pregnancy","maternal mortality","antenatal care","cervical cancer screening","menstrual hygiene"].forEach(t=>ok(t+" is not split by sex",!angles(t).includes(SEX),angles(t)));
+["dengue","smog and respiratory disease","depression","tuberculosis","hypertension","breast cancer screening"].forEach(t=>ok(t+" keeps every age and sex",[OLD,KID,SEX].every(l=>angles(t).includes(l)),angles(t)));
 // the gap rule
 ok("same as expected",x.judge(20,20)==="ok");ok("far below",x.judge(4,40)==="gap");ok("none of ten",x.judge(0,10)==="gap");ok("too few to judge",x.judge(0,4)==="tiny");ok("a small shortfall in a big count is not a gap",x.judge(800,1000)==="ok");ok("far above",x.judge(60,20)==="lots");
 ok("probabilities add up",Math.abs(x.chance(0,10)-Math.pow(16/26,16))<1e-9&&x.chance(5000,1000)>.99&&x.chance(100,1000)<.001);

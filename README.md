@@ -15,7 +15,7 @@ It's free, works on a phone and needs no account, key or installation. The tool 
 Say you want to study dengue in Pakistan. What has already been done, and what hasn't? One search answers both:
 
 - **Papers** is one list, without repeats, from PubMed, PubMed Central, NCBI Bookshelf and 40 journal publishers and archives. Pick a country and you see only papers about that country.
-- **Research gaps** checks 14 angles on your topic, such as costs, trials, older people and people's experiences. Each one shows how many papers there are, their share of the topic, and how many you'd expect from other countries. Open one for a question to start from and the papers that exist.
+- **Research gaps** checks up to 14 angles on your topic, such as costs, trials, older people and people's experiences. Each one shows how many papers there are, their share of the topic, and how many you'd expect from other countries. Open one for a question to start from and the papers that exist.
 - **Compare** makes a map of any two things, such as countries and study types, and marks the pairs with far fewer papers than you'd expect.
 
 A small country always has fewer papers than a big one, so a low number alone proves nothing. The radar allows for that. If one in ten dengue papers from other countries follows people over time, then about one in ten of Pakistan's should too. Far fewer than that is a gap.

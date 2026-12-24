@@ -99,7 +99,7 @@ When more than half of the squares have too few papers to judge and no gap is fo
 
 ## 6. The research gaps list
 
-The radar counts the topic with each of 14 angles, plus any you add. An angle that is already part of your topic is left out.
+The radar counts the topic with each of 14 angles, plus any you add. An angle that is already part of your topic is left out. So is one that can't apply: older people for a topic about children, children for one about dementia, or women and men compared for one about pregnancy. That second rule was added after the tests in section 8, which counted those angles too.
 
 - **With a country chosen,** the yardstick is the same topic in 40 countries: `E = (topic in Pakistan) × (topic and costs, 40 countries) / (topic, 40 countries)`.
 - **Without a country,** the yardstick is health research as a whole: papers that mention health, patients or disease.
