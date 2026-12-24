@@ -100,6 +100,6 @@ Please cite the original papers too.
 
 ## Author
 
-**Tajamal Latif** ([@tjkawish](https://github.com/tjkawish)), public health researcher, Islamabad, Pakistan.
+**Tajamal Latif** ([@tjkawish](https://github.com/tjkawish)), public health researcher, Islamabad, Pakistan. ORCID: [0009-0009-6650-3077](https://orcid.org/0009-0009-6650-3077)
 
 Ideas and corrections are welcome: see [how to help](.github/CONTRIBUTING.md). Released under the [MIT License](LICENSE).
