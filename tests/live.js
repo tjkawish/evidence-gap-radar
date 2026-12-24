@@ -4,14 +4,14 @@ const pc=(a,b)=>b?Math.round(100*a/b):null,hits=async q=>DB.pubmed.count({q}),mi
 async function read(t){let u=understand(t),l=u.ideas;if(u.unknown.length||u.parts.some(p=>p.whole))l=(await deepen(u)).ideas;return placeSettings(l).filter(x=>!PLACE.has(x.l));}
 const head=h=>`"${h}"${LOOSE.has(h)||h==="Pregnancy"?"[mh]":"[majr]"}`;
 async function testFind(from,to,set){
-  out("topic | papers filed under both headings | found by 3.1 words | found by words now | found with headings too || share of results on topic: 3.1, now");
+  out("topic | filed under both headings | found by: 3.1 words, words now, with headings || on topic: 3.1, now || results");
   const all=[];
   for(const f of (set||FIND).slice(from,to)){say("Testing "+f.t);
     try{const ideas=(await read(f.t)).filter(x=>!soft(x)),gold=`${head(f.a)} AND ${head(f.b)}`,now=ideas.map(x=>LANG.pubmed(forms(x.w))).join(" AND "),full=ideas.map(x=>clause("pubmed",x)).join(" AND ");
       const was=(await Promise.all(WAS[f.t].map(async x=>{const r=x.look?await lookup(x.w[0]):null;return LANG.pubmed(forms([...x.w,...(r?r.words.slice(0,5):[])]));}))).join(" AND "),on=`"${f.a}"[mh] AND "${f.b}"[mh]`,done="medline[sb]";
       const [G,a,b,c,wa,wb,na,nb]=await Promise.all([gold,`(${gold}) AND ${was}`,`(${gold}) AND ${now}`,`(${gold}) AND ${full}`,`${was} AND ${done} AND ${on}`,`${was} AND ${done}`,`${now} AND ${done} AND ${on}`,`${now} AND ${done}`].map(hits));
       const r={G,was:pc(a,G),now:pc(b,G),full:pc(c,G),pw:pc(wa,wb),pn:pc(na,nb)};all.push(r);
-      out(`${f.t} | ${G} | ${r.was}% | ${r.now}% | ${r.full}% || ${r.pw}% ${r.pn}% || ${wb} -> ${nb} papers || ${ideas.map(x=>x.w.length+" words").join(" + ")}`);
+      out(`${f.t} | ${G} | ${r.was}% | ${r.now}% | ${r.full}% || ${r.pw}% ${r.pn}% || ${wb} -> ${nb}`);
     }catch(e){out(f.t+" | failed: "+(e.code||e.message));}}
   const ok=all.filter(r=>r.G>=5);out(`MIDDLE VALUE of ${ok.length} topics | 3.1 ${mid(ok.map(r=>r.was))}% | now ${mid(ok.map(r=>r.now))}% | with headings ${mid(ok.map(r=>r.full))}% || on topic ${mid(ok.map(r=>r.pw))}% ${mid(ok.map(r=>r.pn))}%`);say("done");
 }
