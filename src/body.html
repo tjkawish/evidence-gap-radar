@@ -1,0 +1,56 @@
+<header class="band"><div class="in">
+  <div class="bar">
+    <span class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="#fff"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="17" y="3" width="12" height="12" rx="2.5"/><rect x="3" y="17" width="12" height="12" rx="2.5"/></g><rect x="18.2" y="18.2" width="9.6" height="9.6" rx="2" fill="none" stroke="#ff8f45" stroke-width="2.4" stroke-dasharray="3.4 2.2"/></svg>Evidence Gap Radar</span>
+    <button type="button" id="helpBtn">How it works</button>
+    <button type="button" id="savedBtn">Saved (<span id="savedN">0</span>)</button>
+  </div>
+  <h1>Find the papers. See what’s missing.</h1>
+  <p class="lead">Type any topic and pick a country. You get the papers from PubMed and the main journals, and what has hardly been studied.</p>
+  <form class="ask" id="ask">
+    <div><div class="find"><label class="sr" for="topic">Your topic</label><input class="box" id="topic" type="search" enterkeyhint="search" autocomplete="off" list="topics" maxlength="160" placeholder="Your topic, such as dengue"><datalist id="topics"></datalist><span class="where"><label class="sr" for="country">Country</label><select class="box" id="country"></select><label class="sr" for="region">Region or city</label><select class="box" id="region" hidden></select></span><button class="btn main" id="goBtn">Search</button></div>
+      <p class="uses" id="uses"></p>
+      <div class="try" id="try"></div></div>
+    <div class="line"><span class="lab">Search in</span><div class="pair">
+      <button type="button" class="box pick" id="dbBtn"></button>
+      <span class="yrs"><label for="lo" class="mid">from</label><select class="box" id="lo"></select><label for="hi" class="mid">to</label><select class="box" id="hi"></select></span></div></div>
+  </form>
+</div></header>
+<main><div class="in">
+  <div id="notes"></div>
+  <div id="start"><h2>Search a topic to begin</h2>
+    <ul class="steps"><li><b>Papers</b><span>One list, without repeats, from NCBI (PubMed, PubMed Central and Bookshelf) and <span class="nh"></span> journal publishers and archives. <button type="button" class="lnk" data-journals>See which ones</button></span></li>
+      <li><b>Research gaps</b><span>Shows the angles that have hardly been studied, with a score and a question to start from.</span></li>
+      <li><b>Any country</b><span>Choose from 200 countries and territories, with their regions, and see only papers about that place.</span></li>
+      <li><b>Save and export</b><span>Keep papers and send them to Zotero, Mendeley or EndNote.</span></li></ul>
+    <p id="again" hidden></p></div>
+  <div id="results" hidden>
+    <h2 id="shown"></h2>
+    <div class="tabs views" id="views" role="tablist"><button type="button" role="tab" data-view="papers">Papers <span id="paperN"></span></button><button type="button" role="tab" data-view="gaps">Research gaps <span id="gapN"></span></button><button type="button" role="tab" data-view="map">Compare <span id="mapN"></span></button></div>
+    <section id="papersView" aria-label="Papers"><p class="note" id="gapHint" hidden></p><div id="paperList"></div><div id="paperMore"></div></section>
+    <section id="gapView" aria-label="Research gaps" hidden><div id="gapSay"></div>
+      <div class="gapgrid"><div><ul id="gapList" class="gapl"></ul><form id="probeForm" class="row" style="margin-top:12px"><label class="sr" for="probeIn">Add your own angle</label><input class="field" id="probeIn" maxlength="60" placeholder="Your own angle, such as salary"><button class="btn">Add</button></form></div><div id="gapPane" class="gapp"></div></div></section>
+    <section id="mapView" aria-label="Compare" hidden>
+      <div class="line cmp"><span class="lab">Compare</span><div class="pair">
+      <button type="button" class="box pick" id="rowBtn"></button><span class="mid">with</span><button type="button" class="box pick" id="colBtn"></button></div></div>
+      <div id="mapNote"></div>
+      <div id="progLine" hidden><div class="prog" id="prog" role="status"></div><button type="button" class="btn small" id="stopBtn">Stop</button></div>
+      <div class="head"><div><h3 id="headline"></h3><p id="sub"></p><p id="wide" class="row" style="margin-top:12px"></p></div></div>
+      <div id="mapBody"><div class="tabs" id="tabs"></div>
+      <div class="grid">
+        <div><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">Each number comes from the database that found the most papers. The same paper is often in several databases, so the counts are not added together.</p></div>
+        <aside><h3 id="gapsT">Clearest gaps</h3><p id="gapsP"></p><ul class="gaps" id="gaps"></ul></aside>
+      </div>
+      <div class="tools" id="tools">
+        <button class="btn" data-do="png">Download picture</button><button class="btn" data-do="csv">Download spreadsheet</button>
+        <button class="btn" data-do="methods">Copy methods text</button><button class="btn" data-do="link" id="linkBtn">Copy link to this search</button><button class="btn" data-do="print" id="printBtn">Print or save as PDF</button>
+      </div></div>
+    </section>
+  </div>
+</div></main>
+<footer><div class="in">
+  <p>Evidence Gap Radar 3.2 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>. To cite it, use <a href="https://doi.org/10.5281/zenodo.25602426">doi.org/10.5281/zenodo.25602426</a>.</p>
+  <p>These are search results, not papers that someone has read and checked. Use a gap as a lead, then read what exists before you build on it. Please cite the original papers.</p>
+</div></footer>
+<dialog id="pick" aria-labelledby="pickT"></dialog><dialog id="words" aria-labelledby="wordsT"></dialog><dialog id="dbs" aria-labelledby="dbsT"></dialog><dialog id="journals" aria-labelledby="journalsT"></dialog>
+<dialog id="sheet" class="side" aria-labelledby="sheetT"></dialog><dialog id="saved" class="side" aria-labelledby="savedT"></dialog><dialog id="help" aria-labelledby="helpT"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
