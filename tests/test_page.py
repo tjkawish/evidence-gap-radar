@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     # soft ideas
     q=new(); go(q,"early career doctor brain drain"); u=uses(q); print("  ",u); ok("hard topics are understood","brain drain" in u and "doctor" in u,u)
     # gaps
-    q=new(); go(q,"youth mental health in Pakistan"); q.click("[data-view=gaps]"); q.wait_for_selector("#gapPane .ask1"); g=q.inner_text("#gapView"); print("  ",g[:900].replace("\n"," / ")); ok("gap angles","Costs" in g and "worldwide" in g and "A question to start from" in g,g[:600]); ok("topic's own group left out","Children and teenagers" not in q.inner_text("#gapList")); q.wait_for_timeout(1500); q.screenshot(path=SHOTS+"/s-gaps.png",full_page=True)
+    q=new(); go(q,"youth mental health in Pakistan"); q.click("[data-view=gaps]"); q.wait_for_selector("#gapPane .ask1"); g=q.inner_text("#gapView"); print("  ",g[:900].replace("\n"," / ")); ok("gap angles","Costs" in g and "of the topic)" in g and "A question to start from" in g,g[:600]); ok("topic's own group left out","Children and teenagers" not in q.inner_text("#gapList")); q.wait_for_timeout(1500); q.screenshot(path=SHOTS+"/s-gaps.png",full_page=True)
     q.click("#gapPane [data-g=save]"); q.click("#savedBtn"); ok("gap saved","youth mental health in Pakistan" in q.inner_text("#saved"),q.inner_text("#saved")[:300])
     with q.expect_download() as d: q.click("#gCsv")
     close(q,"saved"); q.fill("#probeIn","salary"); q.press("#probeIn","Enter"); q.wait_for_function("document.querySelector('#gapPane h3')&&document.querySelector('#gapPane h3').textContent==='Salary'",timeout=60000); ok("own angle","What is known about salary and youth mental health in Pakistan" in q.inner_text("#gapPane"),q.inner_text("#gapPane")[:300]); ok("no errors in gaps",not q.errs,q.errs)
