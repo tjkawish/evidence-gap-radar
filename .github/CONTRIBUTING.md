@@ -28,7 +28,7 @@ The script is in numbered sections. The ones you're most likely to need:
 - **`LANG`** writes words in each database's search language.
 - **`HOMES`** lists the journals and publishers, one line each: `Name|website|DOI prefixes`.
 - **`DB`** counts and fetches papers from each database. **`EXTRA`** holds sources used only for the list of papers.
-- **`judge` and `cell`** hold the gap rule. If you change them, update `METHODOLOGY.md` too.
+- **`judge` and `cell`** hold the gap rule. If you change them, update `docs/METHODOLOGY.md` too.
 
 Please:
 
@@ -36,6 +36,5 @@ Please:
 - keep the waiting times between searches, because the databases set those limits
 - write for someone who has never used PubMed
 - check it on a phone and in dark mode
-- make the same change in `evidence-gap-radar.html`. Only the page header differs.
 
 Add a line to `CHANGELOG.md` and open a pull request.

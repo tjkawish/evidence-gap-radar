@@ -1,7 +1,6 @@
 ---
 name: New choice or better words
 about: Suggest a country, study type, health problem or other choice, or better search words for one
-labels: preset
 ---
 
 **What is it?**

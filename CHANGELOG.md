@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 - The gap map is now under Compare, together with its choices.
+- The repository holds one page, `index.html`. The method, the picture and the guide for contributors have their own folders, and `evidence-gap-radar.html`, a copy of the same page, is gone.
 - Searches in PubMed, PubMed Central and Europe PMC include plurals, so counts are a little higher than in 3.0.
 
 ### Fixed

@@ -111,7 +111,7 @@ The list for a topic, an angle or a square works the same way. It uses the datab
 
 - **PubMed Central**, where the first idea must be in the title or abstract and the others may be anywhere in the paper
 - **NCBI Bookshelf**
-- **Crossref**, limited to the publishers and journals named in the [README](README.md)
+- **Crossref**, limited to the publishers and journals named in the [README](../README.md)
 - **DataCite**, limited to arXiv and Zenodo
 - **OpenAlex**
 
@@ -148,4 +148,4 @@ Every square shows the exact search used in each database, and the spreadsheet h
 
 ## Earlier versions
 
-Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Before version 3.1, plurals weren't added. Maps made with earlier versions will differ. See the [changelog](CHANGELOG.md).
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Before version 3.1, plurals weren't added. Maps made with earlier versions will differ. See the [changelog](../CHANGELOG.md).

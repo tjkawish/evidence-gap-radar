@@ -6,7 +6,7 @@
 
 It's free, works on a phone and needs no account, key or installation. The tool sets no limit on how many searches you make.
 
-![The research gaps panel for dengue in Pakistan, with a score for each angle and a question to start from](screenshot-gaps.png)
+![The research gaps panel for dengue in Pakistan, with a score for each angle and a question to start from](docs/screenshot.png)
 
 ## What it does
 
@@ -82,13 +82,11 @@ Add them under **Search in**. They stay in your browser.
 - **A gap may have a good reason.** The question might not matter there, or might be impossible to study.
 - **It finds leads for a proper review.** It doesn't replace one.
 
-The rule for calling something a gap, and its limits, are in [METHODOLOGY.md](METHODOLOGY.md).
+The rule for calling something a gap, and its limits, are in [the method](docs/METHODOLOGY.md).
 
 ## Run your own copy
 
 The whole tool is one file, including its typeface ([Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) by the Braille Institute, under the SIL Open Font License). Region names come from [Unicode CLDR](https://cldr.unicode.org/) under the Unicode License. Download `index.html` and open it in a browser, or fork this repository and turn on GitHub Pages.
-
-`evidence-gap-radar.html` is the same tool for AI assistants that have PubMed and Paperguide connectors. There it counts papers in PubMed only, and it can use AI to read your topic and draft a research question.
 
 ## Cite it
 
@@ -100,4 +98,4 @@ Please cite the original papers too.
 
 **Tajamal Latif** ([@tjkawish](https://github.com/tjkawish)), public health researcher, Islamabad, Pakistan.
 
-Ideas and corrections are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT License](LICENSE).
+Ideas and corrections are welcome: see [how to help](.github/CONTRIBUTING.md). Released under the [MIT License](LICENSE).
