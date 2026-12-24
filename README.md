@@ -84,11 +84,11 @@ Tested on 24 December 2026 against the live databases. The details, including wh
 | Question | Result |
 |---|---|
 | Does the PubMed search find the papers that librarians filed under a topic? | 91.5% in the middle one of 24 new topics (74.5% in version 3.1) |
-| Are the first 20 papers on the topic? | 85% on 10 new topics (76% in version 3.2) |
+| Are the first 20 papers on the topic? | 83% to 85% on two sets of new topics (76% in version 3.2) |
 | Which paper fits better, one from 3.3 or one from 3.2? | 3.3 in 15 of 27 pairs, 3.2 in 6, about the same in 6 |
 | When PubMed shows a shortfall, does DOAJ? | In 95% of 73 cases |
-| Do the numbers flag what published reviews call missing? | 26%, against 10% of all angles |
-| Do the numbers, or at least two papers from the country? | 46%, against 22% of all angles |
+| Do the numbers flag what published reviews call missing? | 27%, against 10% of all angles |
+| Do the numbers, or at least two papers from the country? | 51%, against 27% of all angles |
 
 The last two rows matter. A gap here means *less than in other countries*. Reviews often mean *few studies*. That is why the radar also shows what authors say. An angle that isn't flagged may still be worth studying, so look at its share of the topic too.
 

@@ -225,8 +225,9 @@ The first 20 papers from both versions were mixed, shuffled and judged from thei
 |---|---|---|
 | 9 topics used to build the ranking | 75% | 93% |
 | 10 topics judged afterwards | 76% | 85% |
+| 8 more new topics, published version | not tested | 83% |
 
-The second row is the fair one. The weakest topics were three-part phrases such as "hypertension treatment adherence" and "breast cancer screening", at 60%. Small rules were changed after this test, so the score of the published version may differ a little.
+The last two rows are the fair ones. The weakest topics were longer phrases such as "food insecurity and pregnancy" (45%), "hypertension treatment adherence" and "breast cancer screening" (60%). Two small corrections followed the last test: papers on people who moved abroad are kept apart, and "maternal" counts for less than "pregnancy".
 
 In a second test, the author of the radar compared 27 pairs of papers on 7 topics, one from each version, without knowing which was which. He chose the one from 3.3 in 15 pairs, the one from 3.2 in 6, and called 6 about the same. That favours 3.3, but 27 pairs is too few to be sure (sign test, p = 0.08). Pairs on "air pollution and child health" went against 3.3. The rule behind that was corrected.
 
@@ -236,15 +237,15 @@ A fourth set of 24 topics was written before the new word lists were measured on
 
 ### Do authors name what reviewers call missing? (3.3)
 
-The same reviews were used, and each review's own summary was left out. 46 reviews finished, with 68 "missing" and 16 "covered" statements.
+The same 49 reviews were used with the published code, and each review's own summary was left out. They hold 70 "missing" and 18 "covered" statements. "The numbers" means a gap or a possible gap.
 
 | Flagged by | Reviewers said missing | Reviewers said covered | All angles |
 |---|---|---|---|
-| The numbers | 26% | 0 of 16 | 10% |
-| At least 2 papers from the country | 35% | 3 of 16 | 15% |
-| Either of these | 46% | 3 of 16 | 22% |
-| Either, or a fifth of the reviews from anywhere | 69% | 6 of 16 | 30% |
-| Both the numbers and at least 1 paper | 19% | 0 of 16 | 5% |
+| The numbers | 27% | 0 of 18 | 10% |
+| At least 2 papers from the country | 40% | 4 of 18 | 21% |
+| Either of these | 51% | 4 of 18 | 27% |
+| Either, or a fifth of the reviews from anywhere | 60% | 6 of 18 | 29% |
+| Both the numbers and at least 1 paper | 20% | 0 of 18 | 6% |
 
 The wider the net, the more it catches of both kinds. Worldwide reviews ask for trials and follow-up studies on nearly every topic, so the page shows them but doesn't rank by them. In a sample of 40 sentences, about 34 really said that research on that angle was missing.
 
