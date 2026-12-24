@@ -6,15 +6,16 @@ authors:
   - family-names: Latif
     given-names: Tajamal
     affiliation: "Islamabad, Pakistan"
-version: 2.3.0
+version: 3.0.0
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/tjkawish/evidence-gap-radar"
 url: "https://tjkawish.github.io/evidence-gap-radar/"
 abstract: >-
-  A free browser tool that finds research gaps. The user names a topic and
-  two things to compare, such as countries and study types. The tool counts
-  papers for every pair in databases such as PubMed, Europe PMC and DOAJ,
+  A free browser tool that finds papers and research gaps. The user types a
+  topic and gets one list of papers from PubMed, PubMed Central and journal
+  publishers. The tool also compares two things, such as countries and study
+  types. It counts papers for every pair in databases such as PubMed, Europe PMC and DOAJ,
   compares each count with the number expected if research were spread evenly,
   and marks a gap when most databases agree. It lists the papers that exist,
   registered studies, and searches ready for subscription databases.

@@ -22,7 +22,8 @@ The script is in numbered sections. The ones you're most likely to need:
 
 - **The choices.** One line each: `Name|word;word|MeSH heading|publication type|word that must also appear`.
 - **`LANG`** writes words in each database's search language.
-- **`DB`** counts and fetches papers from each database.
+- **`HOMES`** lists the journals and publishers, one line each: `Name|website|DOI prefixes`.
+- **`DB`** counts and fetches papers from each database. **`EXTRA`** holds sources used only for the list of papers.
 - **`judge` and `cell`** hold the gap rule. If you change them, update `METHODOLOGY.md` too.
 
 Please:

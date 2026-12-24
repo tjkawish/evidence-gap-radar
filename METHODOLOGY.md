@@ -1,10 +1,14 @@
 # Methodology
 
-How Evidence Gap Radar 2.3 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 3.0 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
-Your topic is stored as one or more *ideas*, each with a list of similar words. A paper must match every idea, and any word in the list will do. Each row and column of the map works the same way. In every database, the radar counts:
+Your topic is stored as one or more *ideas*, each with a list of similar words. A paper must match every idea, and any word in the list will do. Each row and column of the map works the same way.
+
+A phrase that is a MeSH subject of its own is kept whole: "heat stroke" is one idea, not "heat" and "stroke". Words that MeSH doesn't know go through NCBI's spelling check. The correction is used only when fewer than 20 PubMed papers contain the words as typed, and you can switch back.
+
+In every database, the radar counts:
 
 | Quantity | Meaning |
 |---|---|
@@ -84,16 +88,23 @@ PubMed and Europe PMC share most of their records, so their votes aren't indepen
 
 When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first, and offers a broader topic: one step up in MeSH, or a related choice from its own lists.
 
-## 6. Papers inside a square
+## 6. The list of papers
 
-The list uses the databases on the map plus OpenAlex, Crossref and OpenAIRE, so it can be longer than the count. Crossref can't count exact matches, and OpenAIRE and OpenAlex limit how many searches anyone can make, so they aren't used for counting (OpenAlex can be, with a free key).
+The list for a topic and the list inside a square work the same way. They use the databases on the map plus:
 
-The Google tab isn't part of this list. It shows Google's own results from a chosen set of journal and research websites. Google's totals are rough estimates, so they are never counted and the radar doesn't check them.
+- **PubMed Central**, where the first idea must be in the title or abstract and the others may be anywhere in the paper
+- **Crossref**, limited to the publishers and journals named in the [README](README.md)
+- **DataCite**, limited to arXiv and Zenodo
+- **OpenAlex**
+
+So a list can be longer than the count in the square. These sources don't affect the map. Crossref can't count exact matches, PubMed Central overlaps with PubMed, and OpenAlex limits daily searches (it can count if you add a free key).
 
 Papers are merged by DOI, PubMed ID or title. The radar then looks for each thing you asked for in the title and summary:
 
 - **Every one is there:** the paper is listed. Papers that name them in the title, and papers found by several databases, come first.
-- **Something is missing:** the paper goes behind "Show more that match only in part". Many of these were found through a MeSH heading.
+- **Something is missing:** the paper goes behind "Show … that match only in part". Many of these were found through a MeSH heading, or name the rest of the topic only inside the paper.
+- **It comes from another journal:** if the paper isn't in PubMed and isn't from a listed publisher, it goes behind "Show … from other journals".
+- **It is a preprint or a Zenodo upload:** it is labelled and placed lower.
 - **There is no summary to check:** the paper is listed if a database matched the whole search and the title is on the topic.
 
 "Studies already under way" is a search of ClinicalTrials.gov, so it covers registered studies only.
@@ -117,4 +128,4 @@ Every square shows the exact search used in each database, and the spreadsheet h
 
 ## Earlier versions
 
-Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Maps made with them will differ. See the [changelog](CHANGELOG.md).
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Maps made with them will differ. See the [changelog](CHANGELOG.md).

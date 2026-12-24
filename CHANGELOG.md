@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-24
+
+One search now gives both the papers and the gap map, and the tool no longer uses Google.
+
+### Added
+- PubMed Central, searched inside the full papers.
+- A direct search of 40 journal publishers and archives, including four Pakistani medical journals. You can pick one to see only its papers.
+- Spelling correction, using NCBI's own check.
+- A label on preprints and author uploads, which may not have been peer reviewed.
+
+### Changed
+- The page starts empty instead of with a youth mental health example.
+- Changing a choice updates the results straight away.
+- If the topic names a place, the map compares groups of people instead of places.
+
+### Fixed
+- The example, or an older topic, stayed on screen after you typed a new one or when a search failed. Every search now clears the old results.
+- Phrases such as "heat stroke" and "breast cancer" were split into separate words and brought in off-topic papers.
+
+### Removed
+- The Google tab, the Google Scholar button and Google's font service.
+- OpenAIRE.
+
 ## [2.3.0] - 2026-12-24
 
 ### Added
