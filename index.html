@@ -531,7 +531,7 @@ Adolescents|adolescent;adolescents;youth;teenagers;young people;~adolescence;~te
 University students|university students;college students;undergraduates;~medical students
 Adults|adults|Adult
 Older adults|older adults;older people;elderly;geriatric;~older persons;~older patients;~ageing;~aging|Aged
-Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
+Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~~maternal;~~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
 New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
 Women|women;females|Women
 Men|men;males|Men
@@ -776,7 +776,7 @@ const EXAMPLES=[
  {t:"Air pollution and child health",c:[by(ENVIRON,"Air pollution")[0],own("",["children","child","infants","paediatric","pediatric","schoolchildren","under-five"],["Child","Infant"])]},
  {t:"Children who miss vaccines",c:[own("",["zero-dose","missed vaccination","incomplete vaccination","incomplete immunization","vaccination coverage","immunization coverage","vaccine hesitancy"],["Vaccination Coverage","Vaccination Hesitancy"]),own("",["children","child","infants"],["Child","Infant"])]},
  {t:"Health in urban slums",c:[by(PEOPLE,"People in urban slums")[0]]},
- {t:"Maternal nutrition",c:[own("",["nutrition","diet","dietary","malnutrition"],["Diet","Maternal Nutritional Physiological Phenomena"]),PREG]},
+ {t:"Maternal nutrition",c:[own("",["nutrition","diet","dietary","malnutrition"],["Diet","Maternal Nutritional Physiological Phenomena"]),{...PREG,w:["maternal",...PREG.w.filter(w=>w!=="maternal")],loose:["perinatal","obstetric"]}]},
  {t:"Climate change and health",c:[by(ENVIRON,"Climate change")[0],own("",["health","disease","mortality","morbidity"],["Public Health"])]},
  {t:"Antibiotic resistance",c:[by(DISEASE,"Antibiotic resistance")[0]]}
 ];
@@ -1077,8 +1077,11 @@ const NAMED_RX=new RegExp("(?<![\\p{L}\\p{N}])("+[...NAMED.keys()].sort((a,b)=>b
 function countriesIn(t){const n=new Map();for(const m of t.matchAll(NAMED_RX)){const c=NAMED.get(plainWord(m[1]));if(c)n.set(c,(n.get(c)||0)+1);}return n;}
 /* British, American and other studies often compare families "of Pakistani origin". Those are not studies of Pakistan. */
 const ABROAD=/\b(bradford|london|birmingham|manchester|leicester|glasgow|leeds|luton|england|scotland|wales|nhs|new york|california|toronto|oslo|copenhagen|amsterdam|sydney|melbourne)\b/i,ORIGIN=/\b(ethnic\w*|multi-?ethnic|heritage|descent|ancestry|immigrants?|migrants?|diaspora|[a-z]+[- ]born|origin|british|white|caucasians?|minorit\w+)\b/i;
+const FROM_THERE="\\b(?:(?:im|e)?migrants?|immigrant (?:women|men|families|patients)|diaspora|expatriates?|first-generation \\w+)\\s+(?:living \\w+ \\w+ )?from\\s+(?:the )?",fromRx=new Map(); // "immigrants from Pakistan" live somewhere else
+const livesAbroad=(country,T)=>{let r=fromRx.get(country.l);if(!r){r=new RegExp(FROM_THERE+"(?:"+[country.l,...country.w].map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\b","i");fromRx.set(country.l,r);}return r.test(T);};
 /* Is the paper about this country, or does it only mention it? Judged from the title first, then from the summary. */
 function about(country,T,A){
+  if(livesAbroad(country,T))return false;
   if(country.l!=="United Kingdom"&&country.l!=="United States"&&!country.w.some(w=>names(T,w))){const all=T+" "+A,noun=country.w.some(w=>names(A,w));if((ABROAD.test(all)||!noun&&ORIGIN.test(all))&&(!noun||ORIGIN.test(all)))return false;}
   const own=t=>{const n=countriesIn(t);if(!n.has(country.l)&&country.w.some(w=>names(t,w)))n.set(country.l,1);return n;},t=own(T);if(t.has(country.l))return true;
   const a=own(A),mine=a.get(country.l)||0;a.delete(country.l);t.forEach((v,c)=>a.set(c,(a.get(c)||0)+v));const most=Math.max(0,...a.values());
@@ -1091,7 +1094,7 @@ const counters=new Map();
 function counter(w){let r=counters.get(w);if(!r){r=new RegExp("(?<![\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?(?![\\p{L}\\p{N}])","gu");counters.set(w,r);}return r;}
 const times=(t,w)=>(t.match(counter(w))||[]).length;
 const AIM=/\b(aim|aims|aimed|objective|objectives|purpose|sought|this study|this review|we (investigate|examine|assess|evaluate|explore|estimate|determine|describe|compare|identif|analy)\w*)\b/;
-const closeWords=x=>{const lo=x.loose||[];return x.w.filter(w=>!lo.includes(w));};
+const closeWords=x=>{const lo=x.loose||[];return x.w.filter((w,i)=>!i||!lo.includes(w));}; // the word that was typed always counts in full
 function strength(x,T,A,p){
   const lo=x.loose||[],w=closeWords(x),near=x.near||[];if(w.some(y=>names(T,y))||near.some(y=>nearby(T,y)))return 3;
   let n=w.reduce((a,y)=>a+times(A,y),0);if(!n&&near.some(y=>nearby(A,y)))n=1;
@@ -1387,7 +1390,7 @@ async function countGaps(c,dbs,live,paint){
 /* The counts can only show what is studied less here than elsewhere. Authors often mean something else: hardly any studies exist.
    So the radar also looks for sentences such as "longitudinal studies are needed" in summaries on the topic, and shows them with their source. */
 const GAP_WORDS=["few studies","few data","limited research","limited evidence","limited data","limited studies","limited information","lack of research","lack of evidence","lack of data","lack of studies","lack of longitudinal","paucity of","dearth of","scarcity of","scarce","little is known","little research","little evidence","research gap","research gaps","knowledge gap","knowledge gaps","evidence gap","evidence gaps","gaps in","understudied","under-researched","underexplored","under-explored","underrepresented","future research","future studies","further research","further studies","more research","more studies","longitudinal studies","no studies","no study","not been studied","poorly understood","remains unclear","research is needed","studies are needed"];
-const SECTION_HEADS="(?:Conclusions?|Results|Methods|Methodology|Background|Objectives?|Discussion|Interpretation|Findings|Introduction|Design|Setting|Aims?|Purpose|Main|Participants|Implications|Recommendations?|Limitations)";
+const SECTION_HEADS="(?:Conclusions?|Results|Methods|Methodology|Background|Objectives?|Discussion|Interpretation|Findings|Introduction|Design|Setting|Aims?|Purpose|Main|Participants|Implications|Recommendations?|Limitations|(?:Clinical )?[Tt]rial registration|Registration|Keywords|PROSPERO|Funding)";
 const sentences=t=>String(t||"").replace(new RegExp("([.?!;:)a-z0-9%])("+SECTION_HEADS+")(?=[A-Z:])","g"),"$1 \u0001").split(/\u0001|(?<=[.?!;])\s+(?=[A-Z(\d])/).map(s=>s.trim()).filter(Boolean);
 const STUDIES="(?:stud(?:y|ies)|research|evidence|data|literature|trials?|evaluations?|investigations?|surveys?|analys[ie]s)",WORD="(?:[\\w\u2010-\u2015'’/-]+,?\\s+)";
 /* Each rule is a way of saying that research is missing. The angle must be named inside the match, or within so many letters before and after it. */

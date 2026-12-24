@@ -101,7 +101,7 @@ Adolescents|adolescent;adolescents;youth;teenagers;young people;~adolescence;~te
 University students|university students;college students;undergraduates;~medical students
 Adults|adults|Adult
 Older adults|older adults;older people;elderly;geriatric;~older persons;~older patients;~ageing;~aging|Aged
-Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
+Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~~maternal;~~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
 New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
 Women|women;females|Women
 Men|men;males|Men
@@ -346,7 +346,7 @@ const EXAMPLES=[
  {t:"Air pollution and child health",c:[by(ENVIRON,"Air pollution")[0],own("",["children","child","infants","paediatric","pediatric","schoolchildren","under-five"],["Child","Infant"])]},
  {t:"Children who miss vaccines",c:[own("",["zero-dose","missed vaccination","incomplete vaccination","incomplete immunization","vaccination coverage","immunization coverage","vaccine hesitancy"],["Vaccination Coverage","Vaccination Hesitancy"]),own("",["children","child","infants"],["Child","Infant"])]},
  {t:"Health in urban slums",c:[by(PEOPLE,"People in urban slums")[0]]},
- {t:"Maternal nutrition",c:[own("",["nutrition","diet","dietary","malnutrition"],["Diet","Maternal Nutritional Physiological Phenomena"]),PREG]},
+ {t:"Maternal nutrition",c:[own("",["nutrition","diet","dietary","malnutrition"],["Diet","Maternal Nutritional Physiological Phenomena"]),{...PREG,w:["maternal",...PREG.w.filter(w=>w!=="maternal")],loose:["perinatal","obstetric"]}]},
  {t:"Climate change and health",c:[by(ENVIRON,"Climate change")[0],own("",["health","disease","mortality","morbidity"],["Public Health"])]},
  {t:"Antibiotic resistance",c:[by(DISEASE,"Antibiotic resistance")[0]]}
 ];

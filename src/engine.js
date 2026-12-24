@@ -241,8 +241,11 @@ const NAMED_RX=new RegExp("(?<![\\p{L}\\p{N}])("+[...NAMED.keys()].sort((a,b)=>b
 function countriesIn(t){const n=new Map();for(const m of t.matchAll(NAMED_RX)){const c=NAMED.get(plainWord(m[1]));if(c)n.set(c,(n.get(c)||0)+1);}return n;}
 /* British, American and other studies often compare families "of Pakistani origin". Those are not studies of Pakistan. */
 const ABROAD=/\b(bradford|london|birmingham|manchester|leicester|glasgow|leeds|luton|england|scotland|wales|nhs|new york|california|toronto|oslo|copenhagen|amsterdam|sydney|melbourne)\b/i,ORIGIN=/\b(ethnic\w*|multi-?ethnic|heritage|descent|ancestry|immigrants?|migrants?|diaspora|[a-z]+[- ]born|origin|british|white|caucasians?|minorit\w+)\b/i;
+const FROM_THERE="\\b(?:(?:im|e)?migrants?|immigrant (?:women|men|families|patients)|diaspora|expatriates?|first-generation \\w+)\\s+(?:living \\w+ \\w+ )?from\\s+(?:the )?",fromRx=new Map(); // "immigrants from Pakistan" live somewhere else
+const livesAbroad=(country,T)=>{let r=fromRx.get(country.l);if(!r){r=new RegExp(FROM_THERE+"(?:"+[country.l,...country.w].map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\b","i");fromRx.set(country.l,r);}return r.test(T);};
 /* Is the paper about this country, or does it only mention it? Judged from the title first, then from the summary. */
 function about(country,T,A){
+  if(livesAbroad(country,T))return false;
   if(country.l!=="United Kingdom"&&country.l!=="United States"&&!country.w.some(w=>names(T,w))){const all=T+" "+A,noun=country.w.some(w=>names(A,w));if((ABROAD.test(all)||!noun&&ORIGIN.test(all))&&(!noun||ORIGIN.test(all)))return false;}
   const own=t=>{const n=countriesIn(t);if(!n.has(country.l)&&country.w.some(w=>names(t,w)))n.set(country.l,1);return n;},t=own(T);if(t.has(country.l))return true;
   const a=own(A),mine=a.get(country.l)||0;a.delete(country.l);t.forEach((v,c)=>a.set(c,(a.get(c)||0)+v));const most=Math.max(0,...a.values());
@@ -255,7 +258,7 @@ const counters=new Map();
 function counter(w){let r=counters.get(w);if(!r){r=new RegExp("(?<![\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?(?![\\p{L}\\p{N}])","gu");counters.set(w,r);}return r;}
 const times=(t,w)=>(t.match(counter(w))||[]).length;
 const AIM=/\b(aim|aims|aimed|objective|objectives|purpose|sought|this study|this review|we (investigate|examine|assess|evaluate|explore|estimate|determine|describe|compare|identif|analy)\w*)\b/;
-const closeWords=x=>{const lo=x.loose||[];return x.w.filter(w=>!lo.includes(w));};
+const closeWords=x=>{const lo=x.loose||[];return x.w.filter((w,i)=>!i||!lo.includes(w));}; // the word that was typed always counts in full
 function strength(x,T,A,p){
   const lo=x.loose||[],w=closeWords(x),near=x.near||[];if(w.some(y=>names(T,y))||near.some(y=>nearby(T,y)))return 3;
   let n=w.reduce((a,y)=>a+times(A,y),0);if(!n&&near.some(y=>nearby(A,y)))n=1;
