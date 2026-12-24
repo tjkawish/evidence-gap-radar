@@ -108,7 +108,7 @@ Refugees and displaced people|refugees;refugee;internally displaced;asylum seeke
 Migrants|migrants;immigrants|Transients and Migrants
 Rural communities|rural;~remote areas|Rural Population
 People in urban slums|slum;slums;informal settlement;informal settlements;urban poor|Poverty Areas
-Health workers|health workers;healthcare workers;nurses;physicians;~health care workers;~health professionals;~healthcare providers|Health Personnel
+Health workers|health workers;healthcare workers;health personnel;nurses;physicians;~health care workers;~health professionals;~healthcare providers;~healthcare personnel;~medical staff;~hospital staff|Health Personnel
 Community health workers|community health workers;lady health workers|Community Health Workers
 Teachers|teachers;school staff|School Teachers
 People with disabilities|disability;disabilities;disabled|Persons with Disabilities
@@ -131,7 +131,7 @@ Low birth weight|low birth weight;low birthweight|Infant, Low Birth Weight
 Pre-eclampsia|preeclampsia;pre-eclampsia;gestational hypertension|Pre-Eclampsia
 Gestational diabetes|gestational diabetes|Diabetes, Gestational
 Anaemia|anemia;anaemia;~anemic;~anaemic;~iron deficiency|Anemia
-Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~underweight|Malnutrition
+Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~undernourished;~underweight;~nutritional status;~nutritional deficiency|Malnutrition
 Maternal deaths|maternal mortality;maternal death;maternal deaths|Maternal Mortality
 Newborn deaths|neonatal mortality;infant mortality|Infant Mortality
 Family planning|family planning;contraception;contraceptive;~birth spacing;~unmet need|Contraception;Family Planning Services
@@ -199,11 +199,11 @@ Policy and law|health policy;policy analysis;legislation;regulation;governance;p
 Training health staff|capacity building;training programme;training program|Inservice Training
 Artificial intelligence|artificial intelligence;machine learning;deep learning|Artificial Intelligence`);
 /* Everyday words, with the words researchers use for the same thing. Used to understand what people type. */
-const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate|Physicians
+const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate;~medical resident|Physicians
 early career|early career;early-career;junior doctor;young doctor;resident doctor;house officer;medical graduate;medical student;trainee
 brain drain|brain drain;physician migration;health worker migration;migration of health;emigration;intention to migrate;human capital flight;medical migration|Brain Drain;Emigration and Immigration
 nurses|nurse;~nursing staff;~nursing workforce;~midwives|Nurses
-health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider|Health Personnel;Health Workforce
+health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider;~healthcare personnel;~medical staff;~hospital staff|Health Personnel;Health Workforce
 community health workers|community health worker;lady health worker;lay health worker|Community Health Workers
 job satisfaction|job satisfaction;work satisfaction;workplace satisfaction|Job Satisfaction
 salary|salary;salaries;remuneration;wages;pay satisfaction|Salaries and Fringe Benefits
@@ -223,7 +223,7 @@ gaming|video game;online gaming;internet gaming|Video Games
 bullying|bullying;cyberbullying;peer victimization|Bullying
 domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~physical abuse|Domestic Violence;Intimate Partner Violence
 child marriage|child marriage;early marriage;adolescent marriage|Marriage
-road accidents|road traffic accident;road traffic injury;traffic accident;road crash|Accidents, Traffic
+road accidents|road traffic accident;road accident;road traffic injury;traffic accident;road crash;~traffic injuries;~traffic crash;~motor vehicle;~road safety;~drunk driving;~car crash|Accidents, Traffic
 heart attack|myocardial infarction;heart attack;acute coronary syndrome|Myocardial Infarction
 sugar|diabetes;diabetic;blood sugar|Diabetes Mellitus
 blood pressure|blood pressure;~hypertension;~hypertensive;~systolic|Blood Pressure;Hypertension
@@ -251,6 +251,10 @@ waste|solid waste;medical waste;waste management;landfill|Waste Management
 poultry|poultry;chicken;broiler;laying hens;~avian;~poultry farm;~backyard flock|Poultry;Chickens
 livestock|livestock;cattle;farm animals;~cow;~buffalo;~goat;~sheep;~dairy;~veterinary|Livestock;Cattle
 farmers|farmer;farm worker;agricultural worker;~farmworker|Farmers
+alcohol|alcohol;alcohol use;alcohol drinking;alcohol consumption;~alcoholism;~alcoholic;~drinking behavior;~binge drinking|Alcohol Drinking;Alcohol-Related Disorders
+sugary drinks|sugary drink;sugar-sweetened beverage;sugar-sweetened drink;soft drink;fizzy drink;~soda;~sweetened beverages|Sugar-Sweetened Beverages
+bed nets|bed net;bednet;mosquito net;~insecticide-treated net;~treated nets;~ITN;~LLIN|Insecticide-Treated Bednets;Mosquito Nets
+mortality|mortality;death;~fatality|Mortality
 zero dose|zero-dose;zero dose;unvaccinated children;missed vaccination;~incomplete vaccination;~incomplete immunization;~under-immunized;~vaccination coverage;~immunization coverage|Vaccination Coverage
 quality of life|quality of life;~HRQoL;~well-being;~wellbeing|Quality of Life
 antenatal care|antenatal care;prenatal care;~antenatal visit|Prenatal Care

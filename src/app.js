@@ -14,7 +14,7 @@ function okItem(x){
   if(!x||typeof x.l!=="string"||!x.l.trim())return null;
   const s=(a,n)=>Array.isArray(a)?a.filter(y=>typeof y==="string"&&y.trim()).slice(0,n).map(y=>y.slice(0,120)):[];
   const it={l:x.l.slice(0,80),w:s(x.w,40),m:s(x.m,8),p:s(x.p,5),a:s(x.a,12)};
-  if(Array.isArray(x.y)&&x.y.length===2&&x.y.every(Number.isFinite))it.y=x.y.map(Math.round);if(x.soft)it.soft=true;if(x.ctx)it.ctx=true;
+  if(Array.isArray(x.y)&&x.y.length===2&&x.y.every(Number.isFinite))it.y=x.y.map(Math.round);if(x.soft)it.soft=true;if(x.ctx)it.ctx=true;if(x.near&&x.near.length)it.near=s(x.near,30);
   return it.w.length||it.m.length||it.p.length||it.y?it:null;
 }
 function okCfg(c,blank){

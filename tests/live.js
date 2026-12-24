@@ -3,17 +3,21 @@ const out=t=>{document.getElementById("out").textContent+=t+"\n";},say=t=>{docum
 const pc=(a,b)=>b?Math.round(100*a/b):null,hits=async q=>DB.pubmed.count({q}),mid=a=>median(a.filter(x=>x!=null));
 async function read(t){let u=understand(t),l=u.ideas;if(u.unknown.length||u.parts.some(p=>p.whole))l=(await deepen(u)).ideas;return placeSettings(l).filter(x=>!PLACE.has(x.l));}
 const head=h=>`"${h}"${LOOSE.has(h)||h==="Pregnancy"?"[mh]":"[majr]"}`;
+/* How version 3.1 wrote the same search in PubMed: headings only as a main topic, and phrases word for word. */
+const oldPart=async(x,full)=>{const r=x.look?await lookup(x.w[0]):null,w=LANG.pubmed(forms([...x.w,...(r?r.words.slice(0,5):[])])),m=full?[...x.m,...(r?[r.heading]:[])].filter(h=>!LOOSE.has(h)).map(h=>`"${h}"${h==="Pregnancy"?"[mh]":"[majr]"}`):[];return m.length?w.slice(0,-1)+" OR "+m.join(" OR ")+")":w;};
+const newWords=x=>clause("pubmed",{...x,m:[],p:[]});
 async function testFind(from,to,set){
-  out("topic | filed under both headings | found by: 3.1 words, words now, with headings || on topic: 3.1, now || results");
+  out("topic | filed under both headings | found by words alone: 3.1, now | found by the full search: 3.1, now || words alone, on topic: 3.1, now | results: 3.1, now");
   const all=[];
   for(const f of (set||FIND).slice(from,to)){say("Testing "+f.t);
-    try{const ideas=(await read(f.t)).filter(x=>!soft(x)),gold=`${head(f.a)} AND ${head(f.b)}`,now=ideas.map(x=>LANG.pubmed(forms(x.w))).join(" AND "),full=ideas.map(x=>clause("pubmed",x)).join(" AND ");
-      const was=(await Promise.all(WAS[f.t].map(async x=>{const r=x.look?await lookup(x.w[0]):null;return LANG.pubmed(forms([...x.w,...(r?r.words.slice(0,5):[])]));}))).join(" AND "),on=`"${f.a}"[mh] AND "${f.b}"[mh]`,done="medline[sb]";
-      const [G,a,b,c,wa,wb,na,nb]=await Promise.all([gold,`(${gold}) AND ${was}`,`(${gold}) AND ${now}`,`(${gold}) AND ${full}`,`${was} AND ${done} AND ${on}`,`${was} AND ${done}`,`${now} AND ${done} AND ${on}`,`${now} AND ${done}`].map(hits));
-      const r={G,was:pc(a,G),now:pc(b,G),full:pc(c,G),pw:pc(wa,wb),pn:pc(na,nb)};all.push(r);
-      out(`${f.t} | ${G} | ${r.was}% | ${r.now}% | ${r.full}% || ${r.pw}% ${r.pn}% || ${wb} -> ${nb}`);
+    try{const ideas=(await read(f.t)).filter(x=>!soft(x)),mh=h=>`"${h}"[mh]`,gold=`${mh(f.a)} AND ${mh(f.b)} AND (${head(f.a)} OR ${head(f.b)})`,now=ideas.map(newWords).join(" AND "),full=ideas.map(x=>clause("pubmed",x)).join(" AND "),was=[],wasFull=[];
+      for(const x of WAS[f.t]){was.push(await oldPart(x));wasFull.push(await oldPart(x,true));}
+      const w0=was.join(" AND "),w1=wasFull.join(" AND "),on=`${mh(f.a)} AND ${mh(f.b)}`,done="medline[sb]";
+      const [G,a,b,c,d,wa,wb,na,nb]=await Promise.all([gold,`(${gold}) AND ${w0}`,`(${gold}) AND ${now}`,`(${gold}) AND ${w1}`,`(${gold}) AND ${full}`,`${w0} AND ${done} AND ${on}`,`${w0} AND ${done}`,`${now} AND ${done} AND ${on}`,`${now} AND ${done}`].map(hits));
+      const r={G,a:pc(a,G),b:pc(b,G),c:pc(c,G),d:pc(d,G),pw:pc(wa,wb),pn:pc(na,nb)};all.push(r);
+      out(`${f.t} | ${G} | ${r.a}% ${r.b}% | ${r.c}% ${r.d}% || ${r.pw}% ${r.pn}% | ${wb} ${nb}`);
     }catch(e){out(f.t+" | failed: "+(e.code||e.message));}}
-  const ok=all.filter(r=>r.G>=5);out(`MIDDLE VALUE of ${ok.length} topics | 3.1 ${mid(ok.map(r=>r.was))}% | now ${mid(ok.map(r=>r.now))}% | with headings ${mid(ok.map(r=>r.full))}% || on topic ${mid(ok.map(r=>r.pw))}% ${mid(ok.map(r=>r.pn))}%`);say("done");
+  const ok=all.filter(r=>r.G>=5),m=k=>mid(ok.map(r=>r[k]))+"%",least=k=>Math.min(...ok.map(r=>r[k]))+"%";out(`MIDDLE VALUE of ${ok.length} topics | words alone ${m("a")} -> ${m("b")} | full search ${m("c")} -> ${m("d")} (worst topic ${least("c")} -> ${least("d")}) || on topic ${m("pw")} -> ${m("pn")}`);say("done");
 }
 async function testGaps(from,to,set){
   const tally={agree:0,possible:0,rare:0,no:0,unjudged:0,plusOK:0,plusNo:0},every={},angle={},pairs=[];
@@ -33,5 +37,5 @@ async function testGaps(from,to,set){
 }
 const near1=e=>e<10?e.toFixed(1):Math.round(e);
 const range=/=(\d+)-(\d+)/.exec(location.hash),A=range?+range[1]:0,Z=range?+range[2]+1:999;
-document.getElementById("b1").onclick=()=>testFind(0,999,FRESH);document.getElementById("b2").onclick=()=>testGaps(0,999,[...SAID,...SAID2]);
-if(/^#find/.test(location.hash))testFind(A,Z);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);if(/^#newgaps/.test(location.hash))testGaps(A,Z,SAID2);if(/^#allgaps/.test(location.hash))testGaps(A,Z,[...SAID,...SAID2]);
+document.getElementById("b1").onclick=()=>testFind(0,999,FINAL);document.getElementById("b2").onclick=()=>testGaps(0,999,[...SAID,...SAID2]);
+if(/^#find/.test(location.hash))testFind(A,Z);if(/^#final/.test(location.hash))testFind(A,Z,FINAL);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);if(/^#newgaps/.test(location.hash))testGaps(A,Z,SAID2);if(/^#allgaps/.test(location.hash))testGaps(A,Z,[...SAID,...SAID2]);

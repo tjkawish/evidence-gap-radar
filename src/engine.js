@@ -21,6 +21,12 @@ const LANG={ // words -> "any of these words is in the title or abstract"
   embase:ws=>`(${ws.map(w=>`'${clean(w).replace(/'/g," ")}':ti,ab,kw`).join(" OR ")})`,
   cochrane:ws=>`(${q2(ws)}):ti,ab,kw`, ebsco:ws=>`(TI (${q2(ws)}) OR AB (${q2(ws)}))`
 };
+/* Two or three words close together, in any order: "hpv vaccination" also finds "vaccination of girls against HPV". Databases that can't do this look for the phrase. */
+const gap=w=>w.split(/[\s-]+/).length+1;
+const NEAR={pubmed:l=>l.map(w=>`"${clean(w).replace(/-/g," ")}"[tiab:~${gap(w)}]`),epmc:l=>l.map(w=>`TITLE_ABS:"${clean(w).replace(/-/g," ")}"~${gap(w)}`)};
+function nearby(t,w){const ws=w.toLowerCase().split(/[\s-]+/),l=t.split(/[^\p{L}\p{N}]+/u),far=ws.length+gap(w);
+  for(let i=0;i<l.length;i++)if(ws.some(x=>same1(l[i],x))){const part=l.slice(i,i+far);if(ws.every(x=>part.some(y=>same1(y,x))))return true;}return false;}
+const same1=(a,b)=>a===b||a===b+"s"||a+"s"===b;
 const YEARQ={
   pubmed:(a,b)=>`${a}:${b}[dp]`, pmc:(a,b)=>`${a}:${b}[pdat]`, epmc:(a,b)=>`(PUB_YEAR:[${a} TO ${b}])`, doaj:(a,b)=>`bibjson.year:[${a} TO ${b}]`, eric:(a,b)=>`publicationdateyear:[${a} TO ${b}]`,
   scopus:(a,b)=>`PUBYEAR > ${a-1} AND PUBYEAR < ${b+1}`, wos:(a,b)=>`PY=(${a}-${b})`, embase:(a,b)=>`[${a}-${b}]/py`
@@ -55,7 +61,9 @@ function clause(db,it){ // one choice (or one idea of the topic) in one database
   if(it.raw)return rawClause(db,it.raw);
   const out=[];
   if(it.w.length||it.m.length||it.p.length){
-    let s=it.w.length?LANG[db](db==="pubmed"||db==="epmc"?forms(it.w):it.w):"";
+    const near=it.near&&it.near.length&&it.w.length?it.near:[];
+    let s=it.w.length?LANG[db](db==="pubmed"||db==="epmc"?forms(it.w):near.length&&db!=="pmc"?[...new Set([...it.w,...near.slice(0,8)])]:it.w):"";
+    if(near.length&&NEAR[db])s=s.slice(0,-1)+" OR "+NEAR[db](near).join(" OR ")+")";
     // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
     const extra=db==="pubmed"?[...it.m.map(m=>meshTag(m,it)).filter(Boolean),...it.p.map(p=>`"${p}"[pt]`)]:[];
     if(extra.length)s=s?s.slice(0,-1)+" OR "+extra.join(" OR ")+")":`(${extra.join(" OR ")})`;
@@ -90,7 +98,7 @@ function build(db,c,r,k){
 /* A second opinion for every gap: PubMed's own reading of the words as typed, or any of the similar words anywhere in the record.
    It brings in more, and looser, matches. A gap that disappears here was only a matter of wording. */
 const typedAs=w=>clean(w).replace(/[()\[\]:*?/]/g," ").replace(/\b(AND|OR|NOT)\b/g," ").replace(/\s+/g," ").trim();
-function widePart(it,asked){const l=[...it.w.map(w=>`"${clean(w)}"[tw]`),...it.m.filter(m=>!LOOSE.has(m)).map(m=>/\]$/.test(m)?meshTag(m,it):`"${m}"[mh]`),...it.p.map(p=>`"${p}"[pt]`)];
+function widePart(it,asked){const l=[...it.w.map(w=>`"${clean(w)}"[tw]`),...(it.near?NEAR.pubmed(it.near):[]),...it.m.filter(m=>!LOOSE.has(m)).map(m=>/\]$/.test(m)?meshTag(m,it):`"${m}"[mh]`),...it.p.map(p=>`"${p}"[pt]`)];
   if(asked&&it.w.length&&typedAs(it.w[0]))l.unshift(`(${typedAs(it.w[0])})`);return `(${l.join(" OR ")})`+(it.a&&it.a.length?` AND (${it.a.map(w=>`"${clean(w)}"[tw]`).join(" OR ")})`:"");}
 function buildWide(c,k){if(c.raw)return null;
   const at=c.yard?yardItem(c.yard):placeItem(c.place),l=[...c.topic.filter(t=>!soft(t)).map(t=>widePart(t,true)),at&&clause("pubmed",at),k&&(k.y?null:widePart(k,false))].filter(Boolean),y=years(c,[k]);if(y&&y[0]>y[1])return null;
@@ -203,7 +211,7 @@ const UNREVIEWED=/preprint|^Zenodo/i;
 /* Does the title or summary really mention each thing asked for? */
 const rxs=new Map();
 function names(t,w){let r=rxs.get(w);if(!r){r=new RegExp("(^|[^\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?($|[^\\p{L}\\p{N}])","u");rxs.set(w,r);}return r.test(t);}
-const said=(x,t)=>x.w.some(w=>names(t,w))&&(!x.a||!x.a.length||x.a.some(w=>names(t,w)));
+const said=(x,t)=>(x.w.some(w=>names(t,w))||(x.near||[]).some(w=>nearby(t,w)))&&(!x.a||!x.a.length||x.a.some(w=>names(t,w)));
 /* Which countries does a text name, and how often? "Pakistani" counts as Pakistan. */
 const DEMONYMS="Afghan:Afghanistan,Algerian:Algeria,Angolan:Angola,Argentine:Argentina,Argentinian:Argentina,Armenian:Armenia,Australian:Australia,Austrian:Austria,Bahraini:Bahrain,Bangladeshi:Bangladesh,Belgian:Belgium,Bhutanese:Bhutan,Bolivian:Bolivia,Brazilian:Brazil,British:United Kingdom,Bulgarian:Bulgaria,Burmese:Myanmar,Cambodian:Cambodia,Cameroonian:Cameroon,Canadian:Canada,Chilean:Chile,Chinese:China,Colombian:Colombia,Congolese:DR Congo,Croatian:Croatia,Cuban:Cuba,Czech:Czech Republic,Danish:Denmark,Dutch:Netherlands,Ecuadorian:Ecuador,Egyptian:Egypt,Emirati:United Arab Emirates,Eritrean:Eritrea,Estonian:Estonia,Ethiopian:Ethiopia,Fijian:Fiji,Filipino:Philippines,Finnish:Finland,French:France,Gambian:Gambia,German:Germany,Ghanaian:Ghana,Greek:Greece,Guatemalan:Guatemala,Haitian:Haiti,Honduran:Honduras,Hungarian:Hungary,Icelandic:Iceland,Indian:India,Indonesian:Indonesia,Iranian:Iran,Iraqi:Iraq,Irish:Ireland,Israeli:Israel,Italian:Italy,Ivorian:Ivory Coast,Jamaican:Jamaica,Japanese:Japan,Jordanian:Jordan,Kazakh:Kazakhstan,Kenyan:Kenya,Korean:South Korea,Kuwaiti:Kuwait,Lebanese:Lebanon,Liberian:Liberia,Libyan:Libya,Lithuanian:Lithuania,Malawian:Malawi,Malaysian:Malaysia,Maldivian:Maldives,Malian:Mali,Mexican:Mexico,Mongolian:Mongolia,Moroccan:Morocco,Mozambican:Mozambique,Namibian:Namibia,Nepalese:Nepal,Nepali:Nepal,New Zealander:New Zealand,Nigerian:Nigeria,Norwegian:Norway,Omani:Oman,Pakistani:Pakistan,Palestinian:Palestine,Peruvian:Peru,Portuguese:Portugal,Qatari:Qatar,Romanian:Romania,Russian:Russia,Rwandan:Rwanda,Saudi:Saudi Arabia,Senegalese:Senegal,Serbian:Serbia,Sierra Leonean:Sierra Leone,Singaporean:Singapore,Slovak:Slovakia,Slovenian:Slovenia,Somali:Somalia,South African:South Africa,Spanish:Spain,Sri Lankan:Sri Lanka,Sudanese:Sudan,Swedish:Sweden,Swiss:Switzerland,Syrian:Syria,Taiwanese:Taiwan,Tanzanian:Tanzania,Thai:Thailand,Tunisian:Tunisia,Turkish:Turkey,Ugandan:Uganda,Ukrainian:Ukraine,Uzbek:Uzbekistan,Venezuelan:Venezuela,Vietnamese:Vietnam,Yemeni:Yemen,Zambian:Zambia,Zimbabwean:Zimbabwe,USA:United States,England:United Kingdom,Scotland:United Kingdom,Wales:United Kingdom,Türkiye:Turkey".split(",").map(x=>x.split(":"));
 const NAMED=new Map(),plainWord=w=>w.toLowerCase().replace(/[\s\u2010-\u2015-]+/g," ");

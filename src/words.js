@@ -8,7 +8,7 @@ const isPlace=x=>PLACE.has(x.l)||/, /.test(x.l)&&COUNTRY.has(x.l.split(", ").pop
 const DICT=new Map();
 const subjects=GROUPS.filter(g=>g.id!=="years"&&g.id!=="design").flatMap(g=>g.items);
 subjects.forEach(i=>DICT.has(i.l.toLowerCase())||DICT.set(i.l.toLowerCase(),i)); // names first, so "Lahore" means the city and not its province
-subjects.forEach(i=>(i.key||i.w).forEach(w=>DICT.has(w.toLowerCase())||DICT.set(w.toLowerCase(),i)));
+subjects.forEach(i=>(i.key||i.w).forEach(w=>[w,w+"s",w.replace(/([^s])s$/,"$1")].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 LAY.forEach(i=>[i.l,...(i.key||i.w)].forEach(w=>[w,w+"s"].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 const KIDS={l:"children",w:["children","child","infants","paediatric","pediatric"],m:["Child","Infant"],p:[],a:[]};
 const WHO=NAMES([...PEOPLE,KIDS]);
@@ -102,13 +102,21 @@ async function resolve(it){
 async function enrich(it,quick){if(SETTING.test(it.w[0]))return true;const r=await lookup(it.w[0],!quick);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);
   const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);put(r.under||[],18);return true;}
 /* "Heat stroke" is one illness, not "heat" and "stroke": a phrase with its own subject heading is kept whole. */
+/* "HPV vaccine": every pairing of the words for its parts (papillomavirus, vaccination, immunization…), to be found near each other. */
+function pairUp(whole){
+  const t=whole.split(" ");if(t.length<2||t.length>3||t.some(x=>FILLER.test(x)||SETTING.test(x)))return [];
+  const cut=t.length===2?1:DICT.has(t.slice(1).join(" "))||(known(t.slice(1).join(" "))||{}).v?1:2,side=p=>{const d=DICT.get(p),c=(known(p)||{}).v,l=[p,...(d&&!NOT_A_TERM.test(p)?d.w:c?c.words:[])].filter(x=>x.split(/[\s-]+/).length<=2&&!/[^\p{L}\p{N}\s-]/u.test(x)&&x.length>2);
+    const o=[];l.forEach(x=>{const y=x.toLowerCase();if(!o.some(z=>same1(z,y)))o.push(y);});return o.slice(0,5);};
+  const a=side(t.slice(0,cut).join(" ")),b=side(t.slice(cut).join(" ")),out=[];
+  a.forEach(x=>b.forEach(y=>{if(x===y)return;out.push(x+" "+y);if(!/s$|ing$|ion$/.test(y))out.push(x+" "+y+"s");}));return [...new Set(out)].slice(0,28);
+}
 async function deepen(u){
   await askAll(u);
   const lost=[],got=await Promise.all((u.parts.length?u.parts:[{ideas:u.ideas,whole:""}]).map(async p=>{
-    if(p.whole){const x=idea(p.whole,[p.whole]);if(await lookup(p.whole)){await enrich(x);return [x];}
+    if(p.whole){const x=idea(p.whole,[p.whole]);if(await lookup(p.whole)){await enrich(x);x.near=pairUp(p.whole);return [x];}
       const w=p.whole.split(" ");let tries=0; // "breast cancer screening": keep the longest part that is a subject of its own
       for(let n=Math.min(3,w.length-1);n>1;n--)for(let i=0;i+n<=w.length&&tries<6;i++){const s=w.slice(i,i+n);if(FILLER.test(s[0])||FILLER.test(s[n-1])||VAGUE.test(s[0]))continue;
-        const known=DICT.get(s.join(" "));let y=known&&copyOf({...known,l:known.l||s.join(" ")});if(!y){tries++;const z=idea(s.join(" "),[s.join(" ")]);if(await lookup(z.w[0])){await enrich(z);y=z;}}
+        const known=DICT.get(s.join(" "));let y=known&&copyOf({...known,l:known.l||s.join(" ")});if(!y){tries++;const z=idea(s.join(" "),[s.join(" ")]);if(await lookup(z.w[0])){await enrich(z);z.near=pairUp(z.w[0]);y=z;}}
         if(y){const side=async q=>{if(!q.trim())return [];const u2=understand(q),r=await deepen(u2);lost.push(...r.lost);return r.ideas;};return [...await side(w.slice(0,i).join(" ")),y,...await side(w.slice(i+n).join(" "))];}}}
     return (await Promise.all(p.ideas.map(async i=>{if(!u.unknown.includes(i))return [i];const r=await resolve(i);r.forEach(x=>x.m.length||lost.push(x.w[0]));return r;}))).flat();}));
   const all=got.flat().filter((x,n,a)=>a.findIndex(y=>y.w[0]===x.w[0])===n),strong=all.filter(x=>!/^(public |global )?health$/.test(x.w[0]));
