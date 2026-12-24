@@ -251,6 +251,7 @@ waste|solid waste;medical waste;waste management;landfill|Waste Management
 poultry|poultry;chicken;broiler;laying hens;~avian;~poultry farm;~backyard flock|Poultry;Chickens
 livestock|livestock;cattle;farm animals;~cow;~buffalo;~goat;~sheep;~dairy;~veterinary|Livestock;Cattle
 farmers|farmer;farm worker;agricultural worker;~farmworker|Farmers
+dietary sugar|dietary sugar;sugar intake;sugar consumption;~sucrose;~added sugar;~free sugars;~sugars;~sugar-sweetened|Dietary Sugars;Dietary Sucrose
 alcohol|alcohol;alcohol use;alcohol drinking;alcohol consumption;~alcoholism;~alcoholic;~drinking behavior;~binge drinking|Alcohol Drinking;Alcohol-Related Disorders
 sugary drinks|sugary drink;sugar-sweetened beverage;sugar-sweetened drink;soft drink;fizzy drink;~soda;~sweetened beverages|Sugar-Sweetened Beverages
 bed nets|bed net;bednet;mosquito net;~insecticide-treated net;~treated nets;~ITN;~LLIN|Insecticide-Treated Bednets;Mosquito Nets

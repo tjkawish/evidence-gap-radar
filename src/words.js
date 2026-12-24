@@ -34,6 +34,9 @@ function understand(text){
     const p=[...t];while(p.length&&FILLER.test(p[0]))p.shift();while(p.length&&FILLER.test(p[p.length-1]))p.pop();
     const mine=ideas.slice(from);if(mine.length)parts.push({ideas:mine,whole:p.length>1&&p.length<7&&!(hits&&DICT.has(p.join(" ")))?p.join(" "):""});
   });
+  // "sugar" is everyday speech for diabetes, except beside teeth, food or weight
+  const sweet=ideas.findIndex(x=>x.w[0]==="diabetes"&&/\bsugar\b/i.test(text)&&!/diabet/i.test(text));
+  if(sweet>=0&&/\b(teeth|tooth|dental|caries|oral|cavit\w*|drinks?|beverages?|obes\w*|overweight|weight|diet\w*|food|foods|intake|tax|consumption)\b/i.test(text))ideas[sweet]=copyOf({...DICT.get("dietary sugar"),key:undefined});
   // a bare "health" adds nothing once there is a real subject
   const strong=ideas.filter(x=>!/^(public |global )?health$/.test(x.w[0]));
   return {ideas:strong.length?strong:ideas,unknown:unknown.filter(u=>strong.length?strong.includes(u):true),parts};
