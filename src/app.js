@@ -600,7 +600,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-journals]"))ope
 /* ================= 14. Connector version (inside an AI assistant) ================= */
 function payload(r){let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==="string"){try{p=JSON.parse(p);}catch(e){}}return p||{};}
 async function setupConnector(){
-  const w=window.claude;if(!w||typeof w.use!=="function")return;
+  const w=HOST&&window[HOST];if(!w||typeof w.use!=="function")return;
   const [m,s,d]=await Promise.all(["mcp","sample","downloads"].map(n=>w.use(n).catch(()=>null)));
   saver=d;ai=s;if(!m)return;
   const call=async(sv,t,i)=>{let last;for(let n=0;n<4;n++){try{const p=payload(await m.callTool(sv,t,i,{cache:{staleTime:300000,gcTime:86400000,refresh:n>0}}));if(p.code==="RATE_LIMIT_EXCEEDED"){await sleep(((p.details||{}).retryAfter||2)*1000+400*n);continue;}return p;}catch(e){last=e;if(e&&e.retryable&&n<2){await sleep(1500);continue;}break;}}
@@ -635,7 +635,7 @@ Reply with ONLY JSON: {"question":string,"who":string,"what":string,"compare":st
   cfg=shared||copyOf(DEFAULT);if(!shared&&old){Object.assign(cfg,{dbs:old.dbs,noAnimals:old.noAnimals,own:old.own});if(old.own){cfg.rows=old.rows;cfg.cols=old.cols;}}
   document.querySelectorAll(".nh").forEach(x=>x.textContent=HOMES.length);
   setupAsk();showSide("papers");
-  if(window.claude){$("linkBtn").hidden=$("printBtn").hidden=true;}
+  if(HOST&&window[HOST]){$("linkBtn").hidden=$("printBtn").hidden=true;}
   const last=unpackCfg(store.get("last",{}));
   if(last&&!shared){$("again").hidden=false;$("again").innerHTML=`Last time you searched for <button type="button" class="lnk">${esc(topicName(last))}</button>`;$("again").querySelector("button").onclick=()=>{cfg=last;$("topic").value=cfg.text;search(true);};}
   draw();

@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-24
+
+A more complete search and a stricter gap rule, tested against published evidence for the first time. Counts and gaps differ from 3.1.
+
+### Added
+- **Fuller searches.** Word lists for more than 150 subjects, narrower subjects from MeSH, and words near each other: "HPV vaccine" finds "vaccination against HPV". "Smog and respiratory disease" in Pakistan went from 14 listed papers to 82, and "antimicrobial resistance in poultry farms" from 17 to 91.
+- **A second look.** Every gap is checked with a looser PubMed search before it is called one, and "hardly studied" appears only if that search agrees.
+- "Rare everywhere", for angles that hardly any country studies, and each angle's share of the topic.
+- When a phrase finds little, a button that searches its words separately.
+- The source files, automatic checks and a [live test page](https://tjkawish.github.io/evidence-gap-radar/tests/live.html) that anyone can run. Results are in the [method](docs/METHODOLOGY.md#8-how-it-was-tested).
+- Links that open a search: `#q=dengue&in=Pakistan`.
+
+### Changed
+- **The gap rule is stricter.** A database needs 5 expected papers instead of 3, and the rule allows for natural differences between countries as well as chance.
+- **A country is compared with 40 others** instead of all papers worldwide. Reviews and laboratory studies seldom name a country, so they looked rare everywhere.
+- The number shown comes from the middle database, not the largest, so it always fits the verdict.
+- Papers appear before the gap counts instead of waiting beside them.
+- Papers without a summary are labelled, and need all but one idea in the title.
+
+### Fixed
+- The word you typed could be left out: "smog" was searched only as air pollution.
+- Studies done on animals were hidden for topics such as poultry farms.
+- "Hardly studied" was shown for topics with plenty of papers under other words.
+- "Possible gap" was shown when as few as 3 papers were expected.
+- Studies of families of Pakistani origin in Britain were listed as studies of Pakistan.
+- "Sugar" was read as diabetes beside teeth, food or weight.
+
 ## [3.1.0] - 2026-12-24
 
 ### Added

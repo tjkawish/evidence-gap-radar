@@ -59,8 +59,8 @@ Peshawar|Peshawar
 Quetta|Quetta
 Faisalabad|Faisalabad
 Multan|Multan`);
-/* The yardstick for a country: studies of the same topic that name any of these 40 countries, which publish the most health
-   studies on every continent. Reviews and laboratory work seldom name a country, so counting the whole world would make them look rare everywhere. */
+/* The yardstick for a country: studies of the same topic that name any of these 40 countries, a mix of incomes and
+   continents. Reviews and laboratory work seldom name a country, so counting the whole world would make them look rare everywhere. */
 const YARD="China,India,United States,United Kingdom,Brazil,Iran,Turkey,Nigeria,Ethiopia,South Africa,Kenya,Uganda,Tanzania,Ghana,Egypt,Saudi Arabia,Bangladesh,Nepal,Sri Lanka,Pakistan,Indonesia,Malaysia,Thailand,Vietnam,Philippines,Japan,South Korea,Taiwan,Australia,Canada,Mexico,Colombia,Peru,Germany,France,Italy,Spain,Netherlands,Sweden,Iraq".split(",");
 const yardItem=places=>{const l=YARD.map(n=>COUNTRY.get(n)),all=[...l,...places];return {l:"yardstick",w:[...new Set([...YARD,...places.flatMap(x=>x.a&&x.a.length?x.a:x.w)])],m:[...new Set(all.flatMap(x=>x.m))],p:[],a:[]};};
 /* One place: a country, or a region or city inside it. A region's name must appear together with its country, because many names are used twice. */
