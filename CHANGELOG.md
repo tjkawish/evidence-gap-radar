@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-24
+
+### Added
+- A country and region choice next to the search box: 200 countries and territories, nearly all with their regions. The list shows only papers about the place you pick.
+- Research gaps: 14 angles on your topic with paper counts, a gap score, a question to start from and the papers that exist. You can add your own angles, save gaps and download them.
+- NCBI Bookshelf, and a line above the papers that shows how many each NCBI database has, with links.
+- A button that adds papers by researchers based in the country.
+- Everyday words such as "doctor", "brain drain" and "smog" are linked to the words papers use.
+- When a topic has too few papers, the radar shows how many you'd find by leaving out one word.
+
+### Changed
+- The gap map is now under Compare, together with its choices.
+- Searches in PubMed, PubMed Central and Europe PMC include plurals, so counts are a little higher than in 3.0.
+
+### Fixed
+- Papers about other countries appeared in the list when their summary only mentioned the country you asked for.
+
 ## [3.0.0] - 2026-12-24
 
 One search now gives both the papers and the gap map, and the tool no longer uses Google.

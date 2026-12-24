@@ -21,6 +21,10 @@ python3 -m http.server 8000   # then open http://localhost:8000
 The script is in numbered sections. The ones you're most likely to need:
 
 - **The choices.** One line each: `Name|word;word|MeSH heading|publication type|word that must also appear`.
+- **`PROBES`** and **`PROBE_TEXT`** hold the angles in Research gaps and their questions.
+- **`LAY`** links everyday words, such as "doctor" or "brain drain", to the words papers use.
+- **`COUNTRIES`** and **`REGIONS`** hold the places.
+- **`about`** decides whether a paper is about a country or only mentions it.
 - **`LANG`** writes words in each database's search language.
 - **`HOMES`** lists the journals and publishers, one line each: `Name|website|DOI prefixes`.
 - **`DB`** counts and fetches papers from each database. **`EXTRA`** holds sources used only for the list of papers.

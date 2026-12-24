@@ -1,12 +1,16 @@
 # Methodology
 
-How Evidence Gap Radar 3.0 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 3.1 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
 Your topic is stored as one or more *ideas*, each with a list of similar words. A paper must match every idea, and any word in the list will do. Each row and column of the map works the same way.
 
 A phrase that is a MeSH subject of its own is kept whole: "heat stroke" is one idea, not "heat" and "stroke". Words that MeSH doesn't know go through NCBI's spelling check. The correction is used only when fewer than 20 PubMed papers contain the words as typed, and you can switch back.
+
+When a topic has several ideas and fewer than 15 PubMed papers worldwide match all of them, the radar makes the least useful idea optional: papers that mention it come first, but it isn't required. The words under the search box say so. The place is never made optional.
+
+PubMed, Europe PMC and PubMed Central look for the exact word, so the radar adds the plural or singular of each one.
 
 In every database, the radar counts:
 
@@ -40,7 +44,7 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
   - place and pregnancy headings are used in full (`[mh]`)
 
   In a test on 23 December 2026, youth mental health cohort studies in Pakistan fell from 81 to 13 results under these rules. Among the newest papers in the old set were studies of haemophilia, acne and sexual dysfunction.
-- **Places** include major cities and provinces for 33 countries, because many papers name only those. Words such as "Pakistani" are left out, because they bring in studies of families living abroad.
+- **Places** include major cities and provinces for 33 countries, because many papers name only those. Words such as "Pakistani" are left out of the searches, because they bring in studies of families living abroad. Regions of other countries are searched together with the name of the country, because many region names are used twice. Seven large countries are the exception, where papers often name a region alone.
 - If you write your own PubMed search, the radar translates it for the other databases. Field tags become title and abstract words there.
 
 ## 3. Expected papers
@@ -88,44 +92,60 @@ PubMed and Europe PMC share most of their records, so their votes aren't indepen
 
 When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first, and offers a broader topic: one step up in MeSH, or a related choice from its own lists. If a database has 2,000 papers or more on the topic, the topic is wide enough and the choices are what's thin, so it offers other things to compare instead.
 
-## 6. The list of papers
+## 6. The research gaps list
 
-The list for a topic and the list inside a square work the same way. They use the databases on the map plus:
+The radar counts the topic with each of 14 angles, plus any you add. An angle that is already part of your topic is left out.
+
+- **With a country chosen,** the yardstick is the same topic worldwide. Costs of dengue in Pakistan are compared with costs of dengue everywhere: `E = (topic in Pakistan) × (topic and costs, worldwide) / (topic worldwide)`.
+- **Without a country,** the yardstick is health research as a whole: papers that mention health, patients or disease. These counts are kept in your browser for a month.
+
+The verdicts follow sections 4 and 5. The score is `100 × (1 − O/E)` for the middle (median) database, never below 0. It appears only when there are enough papers to judge. An angle with a score of 25 or more that doesn't pass the gap rule is called a possible gap, because chance could explain it.
+
+An angle with no papers isn't given a score, however tempting 100 would be. When fewer than 3 papers were expected, finding none proves little.
+
+The suggested questions are fixed sentences filled in with your topic. They're a place to start, not a finished research question.
+
+## 7. The list of papers
+
+The list for a topic, an angle or a square works the same way. It uses the databases that are counted plus:
 
 - **PubMed Central**, where the first idea must be in the title or abstract and the others may be anywhere in the paper
+- **NCBI Bookshelf**
 - **Crossref**, limited to the publishers and journals named in the [README](README.md)
 - **DataCite**, limited to arXiv and Zenodo
 - **OpenAlex**
 
-So a list can be longer than the count in the square. These sources don't affect the map. Crossref can't count exact matches, PubMed Central overlaps with PubMed, and OpenAlex limits daily searches (it can count if you add a free key).
+So a list can be longer than the count in the square. These sources don't affect the counts. Crossref can't count exact matches, PubMed Central overlaps with PubMed, and OpenAlex limits daily searches (it can count if you add a free key).
 
 Papers are merged by DOI, PubMed ID or title. The radar then looks for each thing you asked for in the title and summary:
 
 - **Every one is there:** the paper is listed. Papers that name them in the title, and papers found by several databases, come first.
 - **Something is missing:** the paper goes behind "Show … that match only in part". Many of these were found through a MeSH heading, or name the rest of the topic only inside the paper.
+- **It isn't about the country you chose:** the title decides first. If it names your country or one of its main cities, the paper is listed. If it names only another country, the paper goes behind "Show … that only mention" your country. If it names none, the summary decides: your country must be the only one named, the one named most often, or named at least twice with no more than two others. A PubMed paper whose title and summary name no country is kept, because PubMed's librarians filed it under yours.
+- **Its researchers are based in the country, but it doesn't say where the study was done:** you can add these with a button, and they're labelled.
 - **It comes from another journal:** if the paper isn't in PubMed and isn't from a listed publisher, it goes behind "Show … from other journals".
 - **It is a preprint or a Zenodo upload:** it is labelled and placed lower.
 - **There is no summary to check:** the paper is listed if a database matched the whole search and the title is on the topic.
 
 "Studies already under way" is a search of ClinicalTrials.gov, so it covers registered studies only.
 
-## 7. Limits
+## 8. Limits
 
 1. **An even spread is a yardstick, not a target.** Some pairs should be rare. A gap says "less than the usual mix", not "too little".
 2. **The yardstick is worldwide.** High-income countries dominate it, so a gap can reflect funding as much as neglect.
-3. **Search results aren't studies.** A paper that only mentions Pakistan counts as Pakistan.
+3. **Search results aren't studies.** In the counts, a paper that only mentions Pakistan counts as Pakistan. The list of papers is stricter, so the two can differ.
 4. **Indexing takes time.** The newest papers often lack MeSH headings, so recent years can look thin in PubMed.
 5. **z is a rough guide.** Papers come in clusters by research group and funding round, so chance variation is larger than Poisson assumes. A big map also tests many squares at once, so expect a few false alarms.
 6. **Languages.** The words are in English. Research published only in other languages is mostly missed.
 
-## 8. Repeating a map
+## 9. Repeating a map
 
 Every square shows the exact search used in each database, and the spreadsheet holds all of them with the counts. Databases grow daily, so note the date of your map. A shared link repeats the searches and gives new counts.
 
-## 9. Text for your methods section
+## 10. Text for your methods section
 
 **Copy methods text** under the map writes this paragraph with your own choices, databases and date. Attach the spreadsheet as a supplementary file.
 
 ## Earlier versions
 
-Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Maps made with them will differ. See the [changelog](CHANGELOG.md).
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Before version 3.1, plurals weren't added. Maps made with earlier versions will differ. See the [changelog](CHANGELOG.md).
