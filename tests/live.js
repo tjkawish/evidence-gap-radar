@@ -15,20 +15,20 @@ async function testFind(from,to,set){
     }catch(e){out(f.t+" | failed: "+(e.code||e.message));}}
   const ok=all.filter(r=>r.G>=5);out(`MIDDLE VALUE of ${ok.length} topics | 3.1 ${mid(ok.map(r=>r.was))}% | now ${mid(ok.map(r=>r.now))}% | with headings ${mid(ok.map(r=>r.full))}% || on topic ${mid(ok.map(r=>r.pw))}% ${mid(ok.map(r=>r.pn))}%`);say("done");
 }
-async function testGaps(from,to){
-  const tally={agree:0,possible:0,no:0,unjudged:0,plusOK:0,plusNo:0},angle={};
-  for(const s of SAID.slice(from,to)){say(`Testing ${s.t}, ${s.c}`);const t0=Date.now();
+async function testGaps(from,to,set){
+  const tally={agree:0,possible:0,rare:0,no:0,unjudged:0,plusOK:0,plusNo:0},every={},angle={};
+  for(const s of (set||SAID).slice(from,to)){say(`Testing ${s.t}, ${s.c}`);const t0=Date.now();
     try{const topic=await read(s.t),c={topic,place:{c:s.c,r:""},raw:"",lo:"",hi:"",noAnimals:true,probes:[]},g=await countGaps(c,["pubmed","epmc","doaj"],()=>true,()=>{});
       const cells=g.list.map((p,j)=>({l:p.l,x:gapCell(g,j)})),n=Object.entries(g.res).map(([d,r])=>d+" "+r.R[0]+"/"+r.T).join(" ");
       out(`## ${s.t}, ${s.c} | ${n} | looser ${g.looseR==null?"-":g.looseR} | ${Math.round((Date.now()-t0)/1000)}s | ${topic.map(x=>x.w.slice(0,3).join("/")+(soft(x)?"(optional)":"")).join(" + ")}`);
       out("   "+cells.map(y=>`${y.l.slice(0,14)}: ${y.x.v}${y.x.wording?"*":""} ${y.x.v?y.x.rows.map(r=>`${r.o}/${near1(r.e)}`).join(" "):""}`).join("; "));
-      cells.forEach(y=>{if(y.x.v&&y.x.v!=="tiny"&&y.x.v!=="none"){(angle[y.l]=angle[y.l]||[]).push(y.x.ratio);}});
-      s.s.forEach(q=>{const y=cells.find(z=>z.l===q.l),v=y&&y.x.v;let r;if(!v||v==="tiny"||v==="none")r="unjudged";else if(q.gap)r=v==="gap"||v==="big"?"agree":v==="maybe"||v==="mixed"?"possible":"no";else r=v==="gap"||v==="big"?"plusNo":"plusOK";tally[r]++;out(`   review ${s.p} says ${q.gap?"missing":"covered"}: ${q.l} -> radar ${v} (${r})`);});
+      cells.forEach(y=>{every[y.x.v]=(every[y.x.v]||0)+1;if(y.x.v&&y.x.v!=="tiny"&&y.x.v!=="none"){(angle[y.l]=angle[y.l]||[]).push(y.x.ratio);}});
+      s.s.forEach(q=>{const y=cells.find(z=>z.l===q.l),v=y&&y.x.v;let r;if(!v||v==="tiny"||v==="none"||v==="rare"&&!q.gap)r="unjudged";else if(q.gap)r=v==="gap"||v==="big"?"agree":v==="maybe"||v==="mixed"?"possible":v==="rare"?"rare":"no";else r=v==="gap"||v==="big"?"plusNo":"plusOK";tally[r]++;out(`   review ${s.p} says ${q.gap?"missing":"covered"}: ${q.l} -> radar ${v} (${r})`);});
     }catch(e){out(s.t+" failed: "+(e.code||e.message||e));}}
-  out("TALLY "+JSON.stringify(tally));
+  out("TALLY "+JSON.stringify(tally)+" | all angles "+JSON.stringify(every));
   out("RATIOS found/expected by angle (middle value, spread, times judged): "+Object.entries(angle).map(([l,a])=>{const m=median(a),d=median(a.map(x=>Math.abs(x-m)))*1.4826;return `${l} ${m.toFixed(2)} ±${d.toFixed(2)} (${a.length})`;}).join("; "));say("done");
 }
 const near1=e=>e<10?e.toFixed(1):Math.round(e);
 const range=/=(\d+)-(\d+)/.exec(location.hash),A=range?+range[1]:0,Z=range?+range[2]+1:999;
 document.getElementById("b1").onclick=()=>testFind(0,999,FRESH);document.getElementById("b2").onclick=()=>testGaps(0,999);
-if(/^#find/.test(location.hash))testFind(A,Z);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);
+if(/^#find/.test(location.hash))testFind(A,Z);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);if(/^#newgaps/.test(location.hash))testGaps(A,Z,SAID2);

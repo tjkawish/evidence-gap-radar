@@ -15,8 +15,9 @@ const WHO=NAMES([...PEOPLE,KIDS]);
 Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","dirty air":"Air pollution","breathing problems":"Respiratory disease","lung diseases":"Respiratory disease","respiratory diseases":"Respiratory disease","respiratory illnesses":"Respiratory disease","amr":"Antibiotic resistance","ncd":"Long-term illness","ncds":"Long-term illness","chronic diseases":"Long-term illness","maternal mortality":"Maternal deaths","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"children":KIDS,"child":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
 const FILLER=/^(the|a|an|of|to|its|their|about|what|which|how|why|when|where|does|do|did|is|are|was|were|can|could|we|i|my|me|by|at|as|or|this|that|there|paper|papers|article|articles|literature|review|reviews|evidence|regarding|related|towards|toward|latest|recent|new|research|studies|study|effect|effects|impact|impacts|role|influence|association|associations|relationship|relationships|link|links|prevalence|burden|risk|risks|factors|factor|determinants|causes|between|people|patients|population|populations|issues|problems|living|who|have|using|use|access|status|level|levels|outcomes|outcome)$/;
 const NOT_A_TERM=/^(sugar|periods|heat|water|waste|school|schools|medicines|pollution|climate|uk|usa|us|flu|tb|mothers|babies|kids|toilets|exercise|migration|gaming|early career|child|children|students)$/;
-/* Words for where a study took place narrow a topic too much. Papers that have them come first, but they aren't required. */
-const SETTING=/^(farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
+/* Words for where a study took place, or what was done about a problem, narrow a topic too much ("tobacco control", "poultry farms").
+   Papers that have them come first, but they aren't required. */
+const SETTING=/^(control|management|programmes?|programs?|initiatives?|situation|scenario|community|communities|farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
 const idea=(l,w,m,a)=>({l,w,m:m||[],p:[],a:a||[]});
 function understand(text){
   const ex=EXAMPLES.find(e=>e.t.toLowerCase()===text.trim().toLowerCase());if(ex)return {ideas:copyOf(ex.c),unknown:[],parts:[]};
@@ -98,8 +99,8 @@ async function resolve(it){
   flush();return parts.length?parts:[it];
 }
 /* Adds the official heading, its other names and its narrower subjects. "Quick" only asks whether MeSH knows the phrase, and is used while a long phrase is being split. */
-async function enrich(it,quick){const r=await lookup(it.w[0],!quick);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);
-  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);if(!SETTING.test(it.w[0]))put(r.under||[],18);return true;}
+async function enrich(it,quick){if(SETTING.test(it.w[0]))return true;const r=await lookup(it.w[0],!quick);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);
+  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);put(r.under||[],18);return true;}
 /* "Heat stroke" is one illness, not "heat" and "stroke": a phrase with its own subject heading is kept whole. */
 async function deepen(u){
   await askAll(u);

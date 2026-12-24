@@ -288,7 +288,7 @@ async function runMap(){
 }
 
 /* ================= 10. Showing the map ================= */
-const SAY={big:"Big gap",gap:"Gap",maybe:"Possible gap",ok:"About right",lots:"Well studied",mixed:"Databases differ",tiny:"Too few to judge",none:"No papers"};
+const SAY={big:"Big gap",gap:"Gap",maybe:"Possible gap",rare:"Rare everywhere",ok:"About right",lots:"Well studied",mixed:"Databases differ",tiny:"Too few to judge",none:"No papers"};
 const KEYTEXT={big:"at most half the papers you'd expect",gap:"clearly fewer papers than expected",maybe:"fewer papers than expected, but it could be chance",ok:"no clear difference from what you'd expect",lots:"more papers than expected",mixed:"some say gap, others don't",tiny:"fewer than 5 papers expected in most databases",none:"nothing found, but fewer than 5 were expected"};
 const short=n=>n>=10000?Math.round(n/1000)+"k":n>=1000?(n/1000).toFixed(1).replace(".0","")+"k":near(n);
 const found=x=>!x.top.o?"no papers":`${short(x.top.o)} ${x.top.o===1?"paper":"papers"}${x.rows.length>1?" in "+DB[x.top.id].name:""}`;
@@ -322,7 +322,7 @@ function draw(){
 }
   $("tabs").innerHTML=(ds.length>1&&!running?[["all","All together"],...ds.map(d=>[d,DB[d].name])].map(([k,n])=>`<button type="button" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join(""):"")+(running?"":`<label class="push"><input type="checkbox" id="viewBox" ${view==="simple"?"":"checked"} style="width:20px;height:20px;accent-color:var(--link)"> Show expected numbers</label>`);
   drawMap();
-  $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="mixed"||(ds.length>1&&tab==="all")).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");
+  $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="rare"&&(k!=="mixed"||(ds.length>1&&tab==="all"))).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");
   $("gapsT").textContent=th?"Least studied":"Clearest gaps";$("gapsP").textContent=th?"Total papers for each, fewest first. Pick one to see its papers.":"Pick one to see its papers and check whether the gap is real.";
   $("gaps").innerHTML=th?th.rows.slice(0,8).map(x=>`<li><button type="button" data-r="${x.i}"><b>${esc(x.r.l)}</b><span>${x.n?plural(x.n,"paper"):"No papers found"}</span></button></li>`).join(""):g.length?g.slice(0,8).map(x=>`<li><button type="button" data-i="${x.i}" data-j="${x.j}"><b>${esc(pairName(x.r,x.k))}</b><span class="meter"><i style="width:${Math.min(100,Math.round(x.top.o/Math.max(x.top.e,.01)*100))}%"></i></span><span>${found(x)}, about ${short(x.top.e)} expected. ${agreeText(x)}</span></button></li>`).join(""):`<li class="quiet" style="padding:10px 6px">${running?"Waiting for the counts…":"Nothing stands out as missing."}</li>`;
 }
@@ -347,7 +347,7 @@ async function runGaps(){
   const g=await countGaps(c,usable(),()=>job===gapJob,x=>{gaps=x;const t=Date.now();if(t-last>700||!x.done){last=t;drawGaps();}});
   if(job===gapJob){gaps=g;drawGaps(side==="gaps");}
 }
-const RANK={big:0,gap:1,maybe:2,none:3,mixed:4,tiny:5,ok:6,lots:7};
+const RANK={big:0,gap:1,maybe:2,rare:3,none:4,mixed:5,tiny:6,ok:7,lots:8};
 function gapRows(g){return g.list.map((p,j)=>{const x=gapCell(g,j),o=x.v?x.top.o:null,out=x.v?Math.max(...Object.values(g.res).map(r=>r.C[j]||0)):0;return {p,j,x,o,out,score:x.v&&["big","gap","maybe","ok","lots","mixed"].includes(x.v)?Math.max(0,Math.min(100,Math.round(100*(1-x.ratio)))):null};})
   .sort((a,b)=>rankOf(a)-rankOf(b)||(b.score||0)-(a.score||0)||(a.o||0)-(b.o||0)||b.out-a.out);}
 const weak=y=>y.x.v==="maybe",rankOf=y=>!y.x.v?9:RANK[y.x.v];
@@ -381,7 +381,7 @@ function drawGaps(open){
 /* One angle: the verdict, a question to start from, and the papers that exist. Beside the list on a wide screen, in a panel on a phone. */
 function openGap(g,j){
   const p=g.list[j],y=gapRows(g).find(r=>r.j===j),x=y.x,q=askText(g,p),wide=matchMedia("(min-width:1001px)").matches,at=g.c.place?" in "+placeName(g.c):"",k=q+"|"+g.c.text,s={c:g.c,dbs:paperDbs(Object.keys(g.res)),r:null,k:p};
-  const none=x.v==="none"||x.v==="tiny",say=!x.v?"":none?`<b>${gapSays(g,y)}.</b> ${y.o?`The databases counted have ${plural(y.o,"paper")} on this${esc(at)}`:`None of the databases counted has a paper on this${esc(at)}`}${g.c.place?`, and there are ${fmt(y.out)} in the ${YARD.length} countries compared`:""}. ${y.out>=20&&g.c.place?"It has been studied elsewhere, so it can be done. That makes it worth a closer look.":"The numbers are too small to prove a gap, so check whether the question matters before you build on it."}`:x.wording?`<b>Possible gap.</b> The databases have about ${100-y.score}% of the papers you'd expect, but a looser search of PubMed finds ${fmt(g.loose[j].o)} where about ${near(g.loose[j].e)} would be expected. It may only be a matter of wording.`:verdict(x,null,p,g.c)+(g.loose[j]&&g.loose[j].holds?" A looser search of PubMed agrees.":"");
+  const none=x.v==="none"||x.v==="tiny",pct=n=>n<.005?"Hardly any":`Only about ${Math.max(1,Math.round(n*100))}%`,say=!x.v?"":x.v==="rare"?`<b>Rare everywhere.</b> ${pct(x.rare.all)} of the papers on this topic look at it, ${g.c.place?`and it is just as rare${esc(at)}`:"in any country"}. It could be a gap for the whole field, or a question that matters little for this topic, so check which before you build on it.`:none?`<b>${gapSays(g,y)}.</b> ${y.o?`The databases counted have ${plural(y.o,"paper")} on this${esc(at)}`:`None of the databases counted has a paper on this${esc(at)}`}${g.c.place?`, and there are ${fmt(y.out)} in the ${YARD.length} countries compared`:""}. ${y.out>=20&&g.c.place?"It has been studied elsewhere, so it can be done. That makes it worth a closer look.":"The numbers are too small to prove a gap, so check whether the question matters before you build on it."}`:x.wording?`<b>Possible gap.</b> The databases have about ${100-y.score}% of the papers you'd expect, but a looser search of PubMed finds ${fmt(g.loose[j].o)} where about ${near(g.loose[j].e)} would be expected. It may only be a matter of wording.`:verdict(x,null,p,g.c)+(g.loose[j]&&g.loose[j].holds?" A looser search of PubMed agrees.":"");
   const pub=build("pubmed",g.c,null,p),html=`<div class="gh"><div><h3>${esc(p.l)}</h3><p class="quiet">${y.score!=null&&x.v!=="lots"?`Gap score ${y.score} of 100. `:""}${gapCount(g,y)}</p></div><div class="row"><button type="button" class="btn small" data-g="copy">Copy search</button><button type="button" class="btn small main" data-g="save">${savedGaps.has(k)?"Saved (remove)":"Save gap"}</button></div></div>
     <p class="verdict" style="margin-top:12px">${say} <span data-but></span></p>
     <div class="ask1"><h4>A question to start from</h4><p>${esc(q)}</p><button type="button" class="btn small" data-g="q">Copy question</button>${ai?' <button type="button" class="btn small" data-g="ai">Write a sharper one with AI</button>':""}<div data-aiout></div></div>

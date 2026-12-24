@@ -265,7 +265,7 @@ Follow-up over time|cohort;longitudinal;prospective study;follow-up study;panel 
 People's experiences|qualitative;focus group;focus groups;in-depth interviews;semi-structured interviews;key informant interviews;lived experience;thematic analysis|Qualitative Research[mh]
 Causes and risk factors|risk factor;risk factors;determinants;predictors;associated factors;factors associated with|Risk Factors[mh]
 Children and teenagers|child;children;adolescent;adolescents;teenagers;paediatric;pediatric;infants;schoolchildren
-Older people|older adults;older people;older persons;elderly;ageing;aging;geriatric|Aged, 80 and over[mh]
+Older people|older adults;older people;older persons;elderly;ageing;aging;geriatric
 Women and men compared|gender differences;gender difference;sex differences;sex difference;gender inequality;gender gap;female gender;gender disparities;males and females;men and women|Sex Factors[mh]
 Rural and low-income groups|rural;slum;slums;low-income;poverty;underserved;marginalized;disadvantaged;informal settlements|Rural Population[mh];Poverty[mh]
 Costs|cost-effectiveness;cost effectiveness;economic evaluation;economic burden;cost analysis;cost of illness;healthcare costs;health care costs;out-of-pocket;health expenditure|Costs and Cost Analysis[mh]

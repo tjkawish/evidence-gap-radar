@@ -269,8 +269,8 @@ function mergePapers(lists){
 /* ================= 4. What counts as a gap ================= */
 const SHARE=.75; // a gap holds at most 75% of the papers expected
 const FEW=5;     // fewer than 5 expected is too little to judge (the usual limit for a chi-square test)
-const NATURAL=.2; // countries and groups differ by about this much anyway, so a shortfall must be bigger than chance and this together
-const SURE=.01, MAYBE=.15, ENOUGH_FOR_MAYBE=8; // how unusual a count must be for a clear gap, and for a possible one
+const NATURAL=.25; // countries differ by about this much anyway (measured on 30 topics), so a shortfall must be bigger than chance and this together
+const SURE=.01, MAYBE=.1; // how unusual a count must be for a clear gap, and for a possible one
 const expect=(d,i,j)=>d&&d.T>0&&d.R[i]!=null&&d.C[j]!=null?d.R[i]*d.C[j]/d.T:null;
 const zscore=(o,e)=>(o-e)/Math.sqrt(Math.max(e,.5)+(NATURAL*e)**2);
 /* The chance of finding this many papers or fewer when e are expected: a negative binomial, which is a Poisson that allows for natural differences. */
@@ -292,7 +292,7 @@ function cell(run,i,j,only){
   const ratio=median((n?vote:rows).map(x=>x.o/Math.max(x.e,.01))),z=median((n?vote:rows).map(x=>x.z)),mid=f=>n?median(vote.map(f)):0;
   let v=!n||(rows.length>1&&n<2)?"tiny":g>n/2?"gap":l>n/2?"lots":g>=n/2||(g&&l)?"mixed":"ok";
   if(v==="gap"&&ratio<=.5)v="big";
-  const maybe=(v==="ok"||v==="mixed"&&!l)&&n>=Math.min(2,rows.length)&&ratio<=SHARE&&mid(x=>x.e)>=ENOUGH_FOR_MAYBE&&mid(x=>x.p)<=MAYBE; // fewer than expected, but it could still be chance
+  const maybe=(v==="ok"||v==="mixed"&&!l)&&n>=Math.min(2,rows.length)&&ratio<=SHARE&&mid(x=>x.p)<=MAYBE; // fewer than expected, but it could still be chance
   if(v==="tiny"&&rows.every(x=>x.o===0))v="none";
   const top=[...rows].sort((a,b)=>b.o-a.o||b.e-a.e)[0]; // the largest count is the one shown: the same paper is often in several databases, so counts are never added up
   return {v:maybe?"maybe":v,rows,n,top,agree:v==="gap"||v==="big"?g:v==="lots"?l:null,ratio,z,min:Math.min(...rows.map(x=>x.o)),max:Math.max(...rows.map(x=>x.o)),emin:Math.min(...rows.map(x=>x.e)),emax:Math.max(...rows.map(x=>x.e))};

@@ -4,7 +4,7 @@ const HEALTH={l:"health",w:["health","patients","disease"],m:[],p:[],a:[]};
 const baseSeen=store.get("yard",{}),short32=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36);};
 function keepBase(k,v){const l=Object.keys(baseSeen);if(l.length>2500)l.slice(0,1200).forEach(x=>delete baseSeen[x]);baseSeen[k]=v;store.set("yard",baseSeen);}
 const probesFor=c=>[...PROBES.filter(p=>!c.topic.some(t=>!soft(t)&&t.w.some(w=>p.w.some(v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase()+"s")))),...c.probes];
-const gapCell=(g,j)=>{const x=cell({cfg:g.cfg,res:g.res},0,j,null),l=g.loose&&g.loose[j];if(l&&!l.holds&&(x.v==="big"||x.v==="gap")){x.v="maybe";x.wording=true;}return x;};
+const gapCell=(g,j)=>{const x=cell({cfg:g.cfg,res:g.res},0,j,null),l=g.loose&&g.loose[j];if(l&&!l.holds&&(x.v==="big"||x.v==="gap")){x.v="maybe";x.wording=true;}const r=rareAll(g,j,x);if(r){x.rare=r;x.v="rare";}return x;};
 /* Before anything is called a gap, or a topic "hardly studied", PubMed is searched again in a much looser way.
    If the gap disappears, it was a matter of wording and is only called possible. */
 const FEWPAPERS=30, HOLDS=.85;
@@ -17,6 +17,11 @@ async function secondLook(g,dbs){
   try{const R=g.looseR=await count(g.c,null);if(few||!found.length)return;const T=await count(base,null);
     await Promise.all(found.map(async y=>{const [o,C]=await Promise.all([count(g.c,y.p),count(base,y.p)]);if(o==null||!C||!T)return;const e=R*C/T;g.loose[y.j]={o,e,holds:o/Math.max(e,.01)<=HOLDS};}));}catch(e){}
 }
+/* Hardly studied anywhere: at most 3% of the topic's papers, both in this country and in the countries compared. */
+const RARE=.03;
+function rareAll(g,j,x){if(!x.v||!["ok","tiny","none"].includes(x.v)||topicTotal(g)<FEWPAPERS)return null;
+  const l=Object.values(g.res).filter(r=>r.R[0]>=10&&r.T>0&&typeof r.O[0][j]==="number"&&r.C[j]!=null);if(!l.length)return null;
+  const here=median(l.map(r=>r.O[0][j]/r.R[0])),all=median(l.map(r=>r.C[j]/r.T));return here<=RARE&&all<=RARE?{here,all}:null;}
 const topicTotal=g=>Math.max(0,...Object.values(g.res).map(r=>r.R[0]||0));
 /* Counts one topic (c) in each database: the topic, the yardstick, and every angle in both. "live" says whether anyone is still waiting. */
 async function countGaps(c,dbs,live,paint){
