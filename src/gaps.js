@@ -4,7 +4,8 @@ const HEALTH={l:"health",w:["health","patients","disease"],m:[],p:[],a:[]};
 const baseSeen=store.get("yard",{}),short32=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36);};
 function keepBase(k,v){const l=Object.keys(baseSeen);if(l.length>2500)l.slice(0,1200).forEach(x=>delete baseSeen[x]);baseSeen[k]=v;store.set("yard",baseSeen);}
 const probesFor=c=>[...PROBES.filter(p=>!c.topic.some(t=>!soft(t)&&t.w.some(w=>p.w.some(v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase()+"s")))),...c.probes];
-const gapCell=(g,j)=>{const x=cell({cfg:g.cfg,res:g.res},0,j,null),l=g.loose&&g.loose[j];if(l&&!l.holds&&(x.v==="big"||x.v==="gap")){x.v="maybe";x.wording=true;}const r=rareAll(g,j,x);if(r){x.rare=r;x.v="rare";}return x;};
+const gapCell=(g,j)=>{const x=cell({cfg:g.cfg,res:g.res},0,j,null),l=g.loose&&g.loose[j];if(l&&!l.holds&&(x.v==="big"||x.v==="gap")){x.v="maybe";x.wording=true;}if(x.v==="ok"&&x.ratio<=SHARE&&median(x.rows.map(r=>r.e))<15)x.v="tiny"; // "3 where 6 were expected" is too few to call either way
+  const r=rareAll(g,j,x);if(r){x.rare=r;x.v="rare";}return x;};
 /* Before anything is called a gap, or a topic "hardly studied", PubMed is searched again in a much looser way.
    If the gap disappears, it was a matter of wording and is only called possible. */
 const FEWPAPERS=30, HOLDS=.85;

@@ -62,7 +62,7 @@ function clause(db,it){ // one choice (or one idea of the topic) in one database
   const out=[];
   if(it.w.length||it.m.length||it.p.length){
     const near=it.near&&it.near.length&&it.w.length?it.near:[];
-    let s=it.w.length?LANG[db](db==="pubmed"||db==="epmc"?forms(it.w):near.length&&db!=="pmc"?[...new Set([...it.w,...near.slice(0,8)])]:it.w):"";
+    let s=it.w.length?LANG[db]((db==="pubmed"||db==="epmc")&&!it.plain?forms(it.w):near.length&&db!=="pmc"?[...new Set([...it.w,...near.slice(0,8)])]:it.w):"";
     if(near.length&&NEAR[db])s=s.slice(0,-1)+" OR "+NEAR[db](near).join(" OR ")+")";
     // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
     const extra=db==="pubmed"?[...it.m.map(m=>meshTag(m,it)).filter(Boolean),...it.p.map(p=>`"${p}"[pt]`)]:[];
@@ -84,7 +84,13 @@ const ideasOf=c=>[...(c.raw?[]:c.topic.filter(t=>!soft(t))),c.yard?yardItem(c.ya
 /* Studies of farms, food, germs and wildlife are often filed as animal studies, so for these topics they are always kept. */
 const CREATURES=/\b(animal|livestock|poultry|chicken|broiler|cattle|cow|dairy|buffalo|goat|sheep|camel|pig|swine|horse|dog|cat|rodent|rat|bat|bird|avian|fish|aquaculture|wildlife|veterinar\w*|zoono\w*|one health|vector|vector-borne|mosquito\w*|tick|sandfl\w*|aedes|anopheles|rabies|brucell\w*|anthrax|leptospir\w*|crimean-congo|q fever|farm\w*|agricultur\w*|abattoir|slaughter\w*|milk|meat|egg|food safety|food-?borne|aflatoxin|antimicrobial resistance|antibiotic resistance|resistance genes|bacteri\w*|parasit\w*|helminth\w*|pesticide|insecticide|microplastic\w*|heavy metal|ecosystem|biodiversity|environmental contamination|groundwater)s?\b/i;
 const creatures=c=>CREATURES.test(c.raw?c.raw:c.topic.map(t=>[t.l,...(t.key||t.w).slice(0,4),...t.m].join(" , ")).join(" , "));
+/* Inside an AI assistant, PubMed takes at most 20 ANDs and ORs, so there each idea keeps only its most important words. */
+const TIGHT=19;
+function trimmed(c,r,k){let n=7;const cut=x=>x&&!x.raw?{...x,w:x.w.slice(0,Math.max(1,n)),m:x.m.slice(0,1),p:x.p.slice(0,1),near:[]}:x,size=q=>(q.match(/ (AND|OR|NOT) /g)||[]).length;let o;
+  do{const place=c.place&&!c.raw?cut(placeItem(c.place)):null;const parts=(c.raw?[{raw:c.raw}]:c.topic.filter(t=>!soft(t)).map(cut)).concat([place,cut(r),cut(k)].filter(Boolean)).map(it=>{let s=clause("pubmed",{...it,plain:true});return s;}).filter(Boolean),y=years(c,[r,k]);
+    if(y&&y[0]>y[1])return null;o={q:parts.join(" AND ")+(y?" AND "+YEARQ.pubmed(y[0],y[1]):"")};n--;}while(size(o.q)>TIGHT&&n>0);return o;}
 function build(db,c,r,k){
+  if(conn&&db==="pubmed")return trimmed(c,r,k);
   const parts=(c.raw?[{raw:c.raw}]:[]).concat(ideasOf(c),[r,k].filter(Boolean)).map(it=>clause(db,it)).filter(Boolean);
   const y=years(c,[r,k]);
   if(y&&y[0]>y[1])return null; // the two choices never overlap in time
@@ -218,8 +224,11 @@ const NAMED=new Map(),plainWord=w=>w.toLowerCase().replace(/[\s\u2010-\u2015-]+/
 COUNTRIES.forEach(c=>c.w.concat(c.l).forEach(w=>{if(w.length>3)NAMED.set(plainWord(w),c.l);}));DEMONYMS.forEach(([w,c])=>{if(COUNTRY.has(c)&&!NAMED.has(plainWord(w)))NAMED.set(plainWord(w),c);});
 const NAMED_RX=new RegExp("(?<![\\p{L}\\p{N}])("+[...NAMED.keys()].sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"[\\s\\u2010-\\u2015-]+")).join("|")+")s?(?![\\p{L}\\p{N}])(?!\\s+encephalitis)","giu");
 function countriesIn(t){const n=new Map();for(const m of t.matchAll(NAMED_RX)){const c=NAMED.get(plainWord(m[1]));if(c)n.set(c,(n.get(c)||0)+1);}return n;}
+/* British, American and other studies often compare families "of Pakistani origin". Those are not studies of Pakistan. */
+const ABROAD=/\b(bradford|london|birmingham|manchester|leicester|glasgow|leeds|luton|england|scotland|wales|nhs|new york|california|toronto|oslo|copenhagen|amsterdam|sydney|melbourne)\b/i,ORIGIN=/\b(ethnic\w*|multi-?ethnic|heritage|descent|ancestry|immigrants?|migrants?|diaspora|[a-z]+[- ]born|origin|british|white|caucasians?|minorit\w+)\b/i;
 /* Is the paper about this country, or does it only mention it? Judged from the title first, then from the summary. */
 function about(country,T,A){
+  if(country.l!=="United Kingdom"&&country.l!=="United States"&&!country.w.some(w=>names(T,w))){const all=T+" "+A,noun=country.w.some(w=>names(A,w));if((ABROAD.test(all)||!noun&&ORIGIN.test(all))&&(!noun||ORIGIN.test(all)))return false;}
   const own=t=>{const n=countriesIn(t);if(!n.has(country.l)&&country.w.some(w=>names(t,w)))n.set(country.l,1);return n;},t=own(T);if(t.has(country.l))return true;
   const a=own(A),mine=a.get(country.l)||0;a.delete(country.l);t.forEach((v,c)=>a.set(c,(a.get(c)||0)+v));const most=Math.max(0,...a.values());
   if(t.size)return mine>most||/\b(refugee|displaced|migrant)/.test(T)&&mine>0&&a.size<2;
@@ -258,10 +267,11 @@ async function trialsFor(c,r,k){
   return {n:j.totalCount||0,link:"https://clinicaltrials.gov/search?term="+enc(o.q),list:(j.studies||[]).map(s=>{const p=s.protocolSection||{};return {id:(p.identificationModule||{}).nctId,title:(p.identificationModule||{}).briefTitle,status:((p.statusModule||{}).overallStatus||"").toLowerCase().replace(/_/g," "),start:(((p.statusModule||{}).startDateStruct)||{}).date||"",by:(((p.sponsorCollaboratorsModule||{}).leadSponsor)||{}).name||""};})};
 }
 /* Same paper from several databases -> one entry. Papers ranked high by more databases come first. */
+const NOT_A_PAPER=/^(new )?(highlights?|editorial board|issue information|table of contents|contents|front matter|back matter|cover( image)?|index|in this issue|masthead|calendar|erratum|corrigendum|announcements?|news|abstracts?|poster (session|abstracts?)|(author|subject) index)\.?$/i;
 function mergePapers(lists){
   const byKey=new Map(),out=[];
   lists.forEach(({db,list})=>list.forEach((p,i)=>{
-    if(!p.title)return;
+    if(!p.title||NOT_A_PAPER.test(p.title.trim()))return;
     const tk="t:"+p.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"").slice(0,120),ks=[p.doi&&"d:"+p.doi,p.pmid&&"p:"+p.pmid,tk].filter(Boolean);
     let e=ks.map(k=>byKey.get(k)).find(Boolean);
     if(!e){e={...p,src:[],score:0};out.push(e);}
