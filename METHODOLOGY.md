@@ -1,6 +1,6 @@
 # Methodology
 
-How Evidence Gap Radar 2.2 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 2.3 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
@@ -87,6 +87,8 @@ When more than half of the squares have too few papers to judge and no gap is fo
 ## 6. Papers inside a square
 
 The list uses the databases on the map plus OpenAlex, Crossref and OpenAIRE, so it can be longer than the count. Crossref can't count exact matches, and OpenAIRE and OpenAlex limit how many searches anyone can make, so they aren't used for counting (OpenAlex can be, with a free key).
+
+The Google tab isn't part of this list. It shows Google's own results from a chosen set of journal and research websites. Google's totals are rough estimates, so they are never counted and the radar doesn't check them.
 
 Papers are merged by DOI, PubMed ID or title. The radar then looks for each thing you asked for in the title and summary:
 

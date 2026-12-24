@@ -53,6 +53,8 @@ Only want papers? Press **Just show me the papers**.
 
 A paper found in several databases is listed only once. The radar checks each title and summary against what you asked for. Papers that match only in part are kept behind a button.
 
+**Google** has its own tab next to the paper list. It searches journal and research websites only, and finds words inside papers that the databases above don't index. Google may show ads there. Its results are never counted in the map.
+
 **Google Scholar** can't be searched by other tools: Google offers no way to do it and blocks attempts. Every paper list has a button that opens the same search there.
 
 **Scopus, Web of Science, Embase, the Cochrane Library, CINAHL and PsycINFO** don't let a free web page search them. For these, every square has a search you can copy and paste in through your library.
@@ -81,7 +83,7 @@ The whole tool is one file. Download `index.html` and open it in a browser, or f
 
 ## Cite it
 
-> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.2.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
+> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 2.3.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
 
 Please cite the original papers too.
 

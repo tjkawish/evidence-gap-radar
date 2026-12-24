@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-24
+
+### Added
+- A Google tab next to every paper list. It searches journal and research websites and shows the results inside the radar. Google loads only when you open the tab, and its results are never counted in the map.
+
 ## [2.2.0] - 2026-12-24
 
 Better search results. Counts differ from earlier versions.

@@ -6,7 +6,7 @@ authors:
   - family-names: Latif
     given-names: Tajamal
     affiliation: "Islamabad, Pakistan"
-version: 2.2.0
+version: 2.3.0
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/tjkawish/evidence-gap-radar"
