@@ -38,7 +38,7 @@ function understand(text){
   return {ideas:strong.length?strong:ideas,unknown:unknown.filter(u=>strong.length?strong.includes(u):true),parts};
 }
 /* Look a phrase up in the US National Library of Medicine's subject headings (MeSH): its official name, other names, and the narrower subjects under it. */
-const meshCache=new Map(),meshSeen=store.get("mesh",{}),plainTerm=x=>/^[A-Z][a-z]/.test(x)?x.toLowerCase():x;
+const meshCache=new Map(),meshSeen=store.get("mesh2",{}),plainTerm=x=>/^[A-Z][a-z]/.test(x)?x.toLowerCase():x;
 const wordsOf=(terms,most)=>[...new Set(terms.filter(x=>!x.includes(",")&&x.split(" ").length<=(most||4)).map(plainTerm))];
 /* The words of narrower subjects that are safe to look for on their own: not too short, and not so general that they'd bring in anything. */
 const GENERAL=/^(disease|diseases|syndrome|infection|infections|virus|viruses|animals|humans|persons|methods|other|general|acute disease|water|air|food|light|time|work|behavior|attitude|health|care|adult|child|infant|aged|female|male|pain|death|risk|history|science|surgery|therapy|family|parents|schools?|cities|economics|education|research|theory|program|programs)$/i;
@@ -61,7 +61,7 @@ async function askAll(u){
   (u.parts.length?u.parts:[{ideas:u.ideas,whole:""}]).forEach(p=>[p.whole,...p.ideas.filter(i=>u.unknown.includes(i)).map(i=>i.w[0])].filter(Boolean).forEach(t=>{const w=t.toLowerCase().split(" ");
     for(let n=Math.min(4,w.length);n>0;n--)for(let i=0;i+n<=w.length;i++){const s=w.slice(i,i+n);if(FILLER.test(s[0])||FILLER.test(s[n-1]))continue;l.add(s.join(" "));}l.add(w.join(" "));}));
   const ask=[...l].filter(k=>!known(k)).slice(0,40);if(ask.length<2)return;
-  try{const got=await meshAsk(ask.flatMap(formsOf));ask.forEach(k=>{const r=pickRecord(got,formsOf(k));keepCard(k,r?nameCard(r,k):null,false);});store.set("mesh",meshSeen);}catch(e){}
+  try{const got=await meshAsk(ask.flatMap(formsOf));ask.forEach(k=>{const r=pickRecord(got,formsOf(k));keepCard(k,r?nameCard(r,k):null,false);});store.set("mesh2",meshSeen);}catch(e){}
 }
 /* PubMed reads "respiratory disease" as the subject "Respiratory Tract Diseases". This asks it how it reads a phrase. */
 async function pubmedReads(k){
@@ -83,7 +83,7 @@ async function lookup(phrase,deep){
     if(!hit&&deep){const h=await pubmedReads(k);if(h)hit=await meshFind([h]);}
     if(hit){out=nameCard(hit,k);if(deep)out.under=await narrower(hit);}
   }catch(e){return null;}
-  keepCard(k,out,deep);store.set("mesh",meshSeen);return out;
+  keepCard(k,out,deep);store.set("mesh2",meshSeen);return out;
 }
 /* A long phrase the headings don't know, such as "quality of dengue care", is split into the parts they do know. */
 const VAGUE=/^(quality|care|service|services|management|use|uptake|need|needs|current|new|recent|high|low|health)$/;

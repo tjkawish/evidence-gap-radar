@@ -122,7 +122,7 @@ Psychosis|psychosis;psychotic;schizophrenia|Psychotic Disorders
 Autism|autism;autistic|Autism Spectrum Disorder
 ADHD|ADHD;attention deficit|Attention Deficit Disorder with Hyperactivity
 Eating disorders|eating disorder;eating disorders;anorexia;bulimia|Feeding and Eating Disorders
-Stigma|stigma;~stigmatization;~discrimination|Social Stigma
+Stigma|stigma;~stigmatization;~stigmatized|Social Stigma
 Help-seeking|help-seeking;help seeking|Help-Seeking Behavior
 Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress|Burnout, Professional;Stress, Psychological`);
 const MATERNAL=L(`Preterm birth|preterm;premature birth|Premature Birth
@@ -165,14 +165,14 @@ Foodborne disease|foodborne;food-borne;food safety;food poisoning;~food contamin
 Rabies|rabies;dog bite;~animal bite|Rabies
 Skin disease|skin disease;~dermatitis;~eczema;~scabies;~psoriasis;~fungal infection|Skin Diseases
 Eye disease|eye disease;visual impairment;vision loss;blindness;~cataract;~glaucoma;~trachoma;~refractive error;~retinopathy|Eye Diseases
-Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~dental care;~tooth loss;~edentulous;~denture|Oral Health;Tooth Diseases
+Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~tooth loss|Oral Health;Tooth Diseases
 Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic|Wounds and Injuries
 Dementia|dementia;alzheimer;~cognitive decline;~cognitive impairment|Dementia
 Epilepsy|epilepsy;~epileptic;~seizures|Epilepsy
 Thalassaemia|thalassemia;thalassaemia;~hemoglobinopathy;~haemoglobinopathy|Thalassemia`);
-const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air;~fine particles|Air Pollution
+const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air|Air Pollution
 Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke|Air Pollution, Indoor
-Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature;~high temperatures;~temperature exposure|Extreme Heat;Heat Stress Disorders
+Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature;~high temperatures|Extreme Heat;Heat Stress Disorders
 Climate change|climate change;global warming;climate crisis;~climate variability;~extreme weather|Climate Change
 Floods|flood;floods;flooding|Floods
 Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water|Drinking Water
@@ -235,7 +235,7 @@ kidney failure|kidney failure;renal failure;~chronic kidney disease;~end-stage r
 medicines|medicine use;medication;drug access;essential medicines|Drugs, Essential
 antibiotics|antibiotic;antimicrobial;~antibacterial|Anti-Bacterial Agents
 out-of-pocket costs|out-of-pocket;catastrophic health expenditure;health expenditure|Health Expenditures
-health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~health coverage;~Sehat Sahulat;~universal health coverage|Insurance, Health
+health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~Sehat Sahulat;~universal health coverage|Insurance, Health
 climate|climate change;climate;global warming|Climate Change
 water|drinking water;water quality;safe water|Drinking Water
 toilets|sanitation;latrine;open defecation|Sanitation
