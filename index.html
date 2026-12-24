@@ -758,7 +758,7 @@ async function lookup(phrase){
   if(conn)return null;
   let out=null;
   try{
-    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${clean(phrase)}"`,retmax:6})).esearchresult||{}).idlist||[];
+    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${clean(phrase)}"`,retmax:60})).esearchresult||{}).idlist||[];
     if(ids.length){const m=(await ncbi("esummary.fcgi",{db:"mesh",id:ids.join(",")})).result||{};
       const forms=[k,k+"s",k.replace(/s$/,"")];
       const hit=ids.map(i=>m[i]).filter(Boolean).find(r=>(r.ds_meshterms||[]).some(t=>forms.includes(t.toLowerCase()))&&/^68/.test(r.uid));
@@ -770,7 +770,7 @@ async function lookup(phrase){
 async function wider(it){
   const t=clean(bare(it.m[0]||"")||it.w[0]||"");if(!t||conn)return null;
   try{
-    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${t}"`,retmax:6})).esearchresult||{}).idlist||[];if(!ids.length)return null;
+    const ids=((await ncbi("esearch.fcgi",{db:"mesh",term:`"${t}"`,retmax:60})).esearchresult||{}).idlist||[];if(!ids.length)return null;
     const m=(await ncbi("esummary.fcgi",{db:"mesh",id:ids.join(",")})).result||{};
     const hit=ids.map(i=>m[i]).find(r=>r&&/^68/.test(r.uid)&&(r.ds_meshterms||[]).some(x=>x.toLowerCase()===t.toLowerCase()));
     const up=((hit||{}).ds_idxlinks||[]).filter(l=>(l.treenum||"").split(".").length>2)[0];if(!up)return null; // stops before headings as broad as "Wounds and Injuries"
@@ -781,6 +781,8 @@ async function wider(it){
 }
 async function offerWider(){
   const b=$("wide");b.innerHTML="";const me=run;if(!run||running||run.cfg.raw||!thin()||gapList().length)return;
+  if(thin().total>=BIG){const had=run.cfg.rows.map(x=>x.l).join(),sets=[["Large lower-income countries","places"],["Life stages","people"]].map(([n,g])=>GROUPS.find(x=>x.id===g).sets.find(s=>s[0]===n)).filter(s=>s&&s[1].map(x=>x.l).join()!==had);
+    sets.forEach(([n,l])=>{const x=document.createElement("button");x.type="button";x.className="btn";x.textContent=`Compare ${low(n)}`;x.onclick=()=>{cfg.rows=copyOf(l);cfg.own=true;keep();drawAsk();page.c=copyOf(cfg);runMap();};b.append(x);});return;}
   const got=(await Promise.all(run.cfg.topic.map(async(t,i)=>({i,x:await wider(t)})))).filter(o=>o.x);if(run!==me||running)return;
   run.cfg.topic.forEach((t,i)=>{const f=(t.w[0]||"").toLowerCase().split(/[\s-]+/)[0];if(f.length<4||FILLER.test(f)||VAGUE.test(f))return;
     const x=[...ENVIRON,...DISEASE,...MENTAL,...MATERNAL].find(y=>y.w.concat(y.l).some(w=>w.toLowerCase().split(/[\s-]+/).includes(f))&&!y.w.some(w=>t.w.some(v=>v.toLowerCase()===w.toLowerCase())));
@@ -1000,6 +1002,7 @@ const only=()=>tab==="all"?null:tab;
 const pairName=(r,k)=>`${r.l} and ${low(k.l)}`;
 function agreeText(x){if(only()||x.rows.length<2||!x.agree)return "";const w=x.n<x.rows.length?" with enough papers":"";return x.agree===x.n?(x.n===2?`Both databases${w} agree.`:`All ${x.n} databases${w} agree.`):`${x.agree} of ${x.n} databases${w} agree.`;}
 function allCells(){const o=[];run.cfg.rows.forEach((r,i)=>run.cfg.cols.forEach((k,j)=>{const x=cell(run,i,j,only());if(x.v)o.push({i,j,r,k,...x});}));return o;}
+const BIG=2000; // with this many papers, the topic is wide enough and it is the choices compared that are thin
 /* Too few papers to compare square by square: the honest answer is that hardly anything exists, not that there is no gap. */
 function thin(){const a=allCells(),few=a.filter(x=>x.v==="tiny"||x.v==="none").length;if(!a.length||few<=a.length/2)return null;
   const ds=only()?[only()]:Object.keys(run.res),top=ds.filter(d=>run.res[d].T>0).sort((p,q)=>run.res[q].T-run.res[p].T)[0];if(!top)return null;
@@ -1020,9 +1023,9 @@ function draw(){
   const c=run.cfg,ds=Object.keys(run.res);if(tab!=="all"&&!run.res[tab])tab="all";const g=running?[]:gapList(),th=running||g.length?null:thin();
   $("headline").textContent=running?`Searching for ${topicLow(c)}…`:g.length?`${plural(g.length,"gap")} in research on ${topicLow(c)}`:th?`Very little research on ${topicLow(c)} here`:`No clear gaps in research on ${topicLow(c)}`;
   const when=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  $("sub").textContent=running?"The map fills in as each database answers.":`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:th?`${th.db} has ${plural(th.total,"paper")} on this topic in all, but ${th.rows[0].n?"only ":""}${andList(th.rows.slice(0,3).map(x=>`${x.n?fmt(x.n):"none"} for ${x.r.l}`))}. That is too few to compare square by square. For a full map, search a wider topic. `:"Try other choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
-  if(!running){$("mapN").textContent=g.length?`(${plural(g.length,"gap")})`:th?"(little research)":"(no clear gaps)";
-    $("mapHint").hidden=side==="map";$("mapHint").innerHTML=`${g.length?`The gap map is ready: ${plural(g.length,"gap")} found. The clearest is ${esc(pairName(g[0].r,g[0].k))}.`:th?"The gap map is ready. There is very little research to compare.":"The gap map is ready. Nothing stands out as missing."} <button type="button" class="btn small" id="toMap">See the map</button>`;$("toMap").onclick=()=>{showSide("map");$("views").scrollIntoView({block:"start"});};}
+  $("sub").textContent=running?"The map fills in as each database answers.":`${g.length?`The clearest is ${pairName(g[0].r,g[0].k)}: ${found(g[0])} where about ${short(g[0].top.e)} would be expected. ${agreeText(g[0])} `:th?`${th.db} has ${plural(th.total,"paper")} on this topic in all, but ${th.rows[0].n?"only ":""}${andList(th.rows.slice(0,3).map(x=>`${x.n?fmt(x.n):"none"} for ${x.r.l}`))}. That is too few to compare square by square. ${th.total>=BIG?"The topic itself is well covered, so try comparing something else.":"For a full map, search a wider topic."} `:"Try other choices, or look at one database at a time. "}Counted on ${when} in ${andList(ds.map(d=>DB[d].name))}.`;
+  if(!running){$("mapN").textContent=g.length?`(${plural(g.length,"gap")})`:th?"(few papers to compare)":"(no clear gaps)";
+    $("mapHint").hidden=side==="map";$("mapHint").innerHTML=`${g.length?`The gap map is ready: ${plural(g.length,"gap")} found. The clearest is ${esc(pairName(g[0].r,g[0].k))}.`:th?`The gap map is ready. There are few papers for the ${esc(low(groupOf(c.rows).name))} you compare.`:"The gap map is ready. Nothing stands out as missing."} <button type="button" class="btn small" id="toMap">See the map</button>`;$("toMap").onclick=()=>{showSide("map");$("views").scrollIntoView({block:"start"});};}
   $("tabs").innerHTML=(ds.length>1&&!running?[["all","All together"],...ds.map(d=>[d,DB[d].name])].map(([k,n])=>`<button type="button" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join(""):"")+(running?"":`<label class="push"><input type="checkbox" id="viewBox" ${view==="simple"?"":"checked"} style="width:20px;height:20px;accent-color:var(--link)"> Show expected numbers</label>`);
   drawMap();
   $("key").innerHTML=Object.keys(SAY).filter(k=>k!=="mixed"||(ds.length>1&&tab==="all")).map(k=>`<li><i class="sw ${k}"></i><span><b>${SAY[k]}</b>: ${KEYTEXT[k]}</span></li>`).join("");

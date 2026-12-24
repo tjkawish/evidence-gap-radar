@@ -86,7 +86,7 @@ The number shown in a square comes from the database that found the most papers.
 
 PubMed and Europe PMC share most of their records, so their votes aren't independent. Agreement from DOAJ or OpenAlex tells you more than agreement between those two.
 
-When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first, and offers a broader topic: one step up in MeSH, or a related choice from its own lists.
+When more than half of the squares have too few papers to judge and no gap is found, the radar says that there is very little research. It then lists the total papers for each row, fewest first, and offers a broader topic: one step up in MeSH, or a related choice from its own lists. If a database has 2,000 papers or more on the topic, the topic is wide enough and the choices are what's thin, so it offers other things to compare instead.
 
 ## 6. The list of papers
 
