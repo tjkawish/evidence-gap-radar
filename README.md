@@ -1,5 +1,7 @@
 # Evidence Gap Radar
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25602426.svg)](https://doi.org/10.5281/zenodo.25602426)
+
 **Type any topic and pick a country. Get the papers from PubMed and the main journals, and see what has hardly been studied.**
 
 ### [Open the tool](https://tjkawish.github.io/evidence-gap-radar/)
@@ -90,7 +92,9 @@ The whole tool is one file, including its typeface ([Atkinson Hyperlegible Next]
 
 ## Cite it
 
-> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 3.1.0) [Computer software]. https://github.com/tjkawish/evidence-gap-radar
+> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 3.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25602427
+
+This DOI is for version 3.1.0. To point to the newest version instead, use https://doi.org/10.5281/zenodo.25602426.
 
 Please cite the original papers too.
 
