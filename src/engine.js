@@ -312,6 +312,7 @@ function cell(run,i,j,only){
   if(v==="gap"&&ratio<=.5)v="big";
   const maybe=(v==="ok"||v==="mixed"&&!l)&&n>=Math.min(2,rows.length)&&ratio<=SHARE&&mid(x=>x.p)<=MAYBE; // fewer than expected, but it could still be chance
   if(v==="tiny"&&rows.every(x=>x.o===0))v="none";
-  const top=[...rows].sort((a,b)=>b.o-a.o||b.e-a.e)[0]; // the largest count is the one shown: the same paper is often in several databases, so counts are never added up
+  // Counts are never added up, because the same paper is often in several databases. The one shown is the middle database, which is the one the verdict rests on.
+  const most=(a,b)=>b.o-a.o||b.e-a.e,mids=[...vote].sort((a,b)=>a.o/a.e-b.o/b.e),h=mids.length>>1,top=n?(n%2?mids[h]:[mids[h-1],mids[h]].sort((a,b)=>b.e-a.e)[0]):[...rows].sort(most)[0];
   return {v:maybe?"maybe":v,rows,n,top,agree:v==="gap"||v==="big"?g:v==="lots"?l:null,ratio,z,min:Math.min(...rows.map(x=>x.o)),max:Math.max(...rows.map(x=>x.o)),emin:Math.min(...rows.map(x=>x.e)),emax:Math.max(...rows.map(x=>x.e))};
 }

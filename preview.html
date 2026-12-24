@@ -204,7 +204,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
       <div class="head"><div><h3 id="headline"></h3><p id="sub"></p><p id="wide" class="row" style="margin-top:12px"></p></div></div>
       <div id="mapBody"><div class="tabs" id="tabs"></div>
       <div class="grid">
-        <div><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">Each number comes from the database that found the most papers. The same paper is often in several databases, so the counts are not added together.</p></div>
+        <div><div class="scroll"><table class="map" id="map"></table></div><ul class="key" id="key"></ul><p class="quiet" style="margin-top:12px">The same paper is often in several databases, so the counts are not added together. Each number comes from the database in the middle, and the tabs above show each one on its own.</p></div>
         <aside><h3 id="gapsT">Clearest gaps</h3><p id="gapsP"></p><ul class="gaps" id="gaps"></ul></aside>
       </div>
       <div class="tools" id="tools">
@@ -1114,7 +1114,8 @@ function cell(run,i,j,only){
   if(v==="gap"&&ratio<=.5)v="big";
   const maybe=(v==="ok"||v==="mixed"&&!l)&&n>=Math.min(2,rows.length)&&ratio<=SHARE&&mid(x=>x.p)<=MAYBE; // fewer than expected, but it could still be chance
   if(v==="tiny"&&rows.every(x=>x.o===0))v="none";
-  const top=[...rows].sort((a,b)=>b.o-a.o||b.e-a.e)[0]; // the largest count is the one shown: the same paper is often in several databases, so counts are never added up
+  // Counts are never added up, because the same paper is often in several databases. The one shown is the middle database, which is the one the verdict rests on.
+  const most=(a,b)=>b.o-a.o||b.e-a.e,mids=[...vote].sort((a,b)=>a.o/a.e-b.o/b.e),h=mids.length>>1,top=n?(n%2?mids[h]:[mids[h-1],mids[h]].sort((a,b)=>b.e-a.e)[0]):[...rows].sort(most)[0];
   return {v:maybe?"maybe":v,rows,n,top,agree:v==="gap"||v==="big"?g:v==="lots"?l:null,ratio,z,min:Math.min(...rows.map(x=>x.o)),max:Math.max(...rows.map(x=>x.o)),emin:Math.min(...rows.map(x=>x.e)),emax:Math.max(...rows.map(x=>x.e))};
 }
 
@@ -1870,7 +1871,7 @@ function mapPNG(){
       const a=short(q.top.o),b=q.v==="tiny"?"Too few":q.v==="mixed"?"Unclear":SAY[q.v];x.textAlign="center";F(17,700);
       if(q.v==="big"||q.v==="gap"){const m=x.measureText(a).width;x.fillStyle="#ffeadb";x.fillRect(X+w/2-m/2-5,Y+12,m+10,18);F(13,700);const m2=x.measureText(b).width;x.fillRect(X+w/2-m2/2-5,Y+33,m2+10,16);F(17,700);}
       x.fillStyle=q.v==="tiny"||q.v==="none"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
-  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the database with the most. Gap: at most 75% of the papers expected, and too few to be chance. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 3.2, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
+  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the middle database. Gap: at most 75% of the papers expected, and too few to be chance. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 3.2, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
   cv.toBlob(b=>give("evidence-gap-map.png",b,"image/png"));
 }
 $("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)return;const d=b.dataset.do;

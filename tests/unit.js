@@ -25,4 +25,5 @@ ok("same as expected",x.judge(20,20)==="ok");ok("far below",x.judge(4,40)==="gap
 ok("probabilities add up",Math.abs(x.chance(0,10)-Math.pow(16/26,16))<1e-9&&x.chance(5000,1000)>.99&&x.chance(100,1000)<.001);
 const run=(o,e)=>({cfg:{},res:Object.fromEntries(o.map((n,i)=>["d"+i,{T:1000,R:[e[i]*10],C:[100],O:[[n]]}]))});
 ok("one database alone can't make a gap",x.cell(run([4,40,40],[40,40,40]),0,0).v==="ok"||x.cell(run([4,40,40],[40,40,40]),0,0).v==="mixed");ok("two of three can",/big|gap/.test(x.cell(run([4,5,40],[40,40,40]),0,0).v));ok("a weaker shortfall is only possible",x.cell(run([13,12,14],[24,22,20]),0,0).v==="maybe",x.cell(run([13,12,14],[24,22,20]),0,0));
+const shown=x.cell(run([16,9,25],[40,24,24]),0,0);ok("the number shown fits the verdict",shown.top.o===16&&shown.top.e===40,shown.top);
 console.log(bad?`${bad} failed`:"all passed");process.exit(bad?1:0);
