@@ -8,16 +8,17 @@ const isPlace=x=>PLACE.has(x.l)||/, /.test(x.l)&&COUNTRY.has(x.l.split(", ").pop
 const DICT=new Map();
 const subjects=GROUPS.filter(g=>g.id!=="years"&&g.id!=="design").flatMap(g=>g.items);
 subjects.forEach(i=>DICT.has(i.l.toLowerCase())||DICT.set(i.l.toLowerCase(),i)); // names first, so "Lahore" means the city and not its province
+LAY.forEach(i=>DICT.has(i.l)||DICT.set(i.l,i)); // "nurses" means nurses, not every health worker
 subjects.forEach(i=>(i.key||i.w).forEach(w=>[w,w+"s",w.replace(/([^s])s$/,"$1")].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 LAY.forEach(i=>[i.l,...(i.key||i.w)].forEach(w=>[w,w+"s"].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 const KIDS={l:"children",w:["children","child","infants","paediatric","pediatric"],m:["Child","Infant"],p:[],a:[]};
 const WHO=NAMES([...PEOPLE,KIDS]);
-Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","dirty air":"Air pollution","breathing problems":"Respiratory disease","lung diseases":"Respiratory disease","respiratory diseases":"Respiratory disease","respiratory illnesses":"Respiratory disease","amr":"Antibiotic resistance","ncd":"Long-term illness","ncds":"Long-term illness","chronic diseases":"Long-term illness","maternal mortality":"Maternal deaths","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"childhood":KIDS,"children":KIDS,"child":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
+Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","dirty air":"Air pollution","breathing problems":"Respiratory disease","lung diseases":"Respiratory disease","respiratory diseases":"Respiratory disease","respiratory illnesses":"Respiratory disease","amr":"Antibiotic resistance","ncd":"Long-term illness","ncds":"Long-term illness","chronic diseases":"Long-term illness","maternal mortality":"Maternal deaths","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"childhood":KIDS,"children":KIDS,"child":KIDS,"child health":KIDS,"children's health":KIDS,"childrens health":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
 const FILLER=/^(the|a|an|of|to|its|their|about|what|which|how|why|when|where|does|do|did|is|are|was|were|can|could|we|i|my|me|by|at|as|or|this|that|there|paper|papers|article|articles|literature|review|reviews|evidence|regarding|related|towards|toward|latest|recent|new|research|studies|study|effect|effects|impact|impacts|role|influence|association|associations|relationship|relationships|link|links|prevalence|burden|risk|risks|factors|factor|determinants|causes|between|people|patients|population|populations|issues|problems|living|who|have|using|use|access|status|level|levels|outcomes|outcome)$/;
 const NOT_A_TERM=/^(sugar|periods|heat|water|waste|school|schools|medicines|pollution|climate|uk|usa|us|flu|tb|mothers|babies|kids|toilets|exercise|migration|gaming|early career|child|children|students)$/;
 /* Words for where a study took place, or what was done about a problem, narrow a topic too much ("tobacco control", "poultry farms").
    Papers that have them come first, but they aren't required. */
-const SETTING=/^(control|management|programmes?|programs?|initiatives?|situation|scenario|community|communities|farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
+const SETTING=/^(outbreaks?|epidemics?|control|management|programmes?|programs?|initiatives?|situation|scenario|community|communities|farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
 const idea=(l,w,m,a)=>({l,w,m:m||[],p:[],a:a||[]});
 function understand(text){
   const ex=EXAMPLES.find(e=>e.t.toLowerCase()===text.trim().toLowerCase());if(ex)return {ideas:copyOf(ex.c),unknown:[],parts:[]};
@@ -36,7 +37,7 @@ function understand(text){
   });
   // "sugar" is everyday speech for diabetes, except beside teeth, food or weight
   const sweet=ideas.findIndex(x=>x.w[0]==="diabetes"&&/\bsugar\b/i.test(text)&&!/diabet/i.test(text));
-  if(sweet>=0&&/\b(teeth|tooth|dental|caries|oral|cavit\w*|drinks?|beverages?|obes\w*|overweight|weight|diet\w*|food|foods|intake|tax|consumption)\b/i.test(text))ideas[sweet]=copyOf({...DICT.get("dietary sugar"),key:undefined});
+  if(sweet>=0&&/\b(teeth|tooth|dental|caries|oral|cavit\w*|drinks?|beverages?|obes\w*|overweight|weight|diet\w*|food|foods|intake|tax|consumption)\b/i.test(text)){const x=ideas[sweet],y=copyOf({...DICT.get("dietary sugar"),key:undefined});ideas[sweet]=y;parts.forEach(p=>{p.ideas=p.ideas.map(i=>i===x?y:i);});}
   // a bare "health" adds nothing once there is a real subject
   const strong=ideas.filter(x=>!/^(public |global )?health$/.test(x.w[0]));
   return {ideas:strong.length?strong:ideas,unknown:unknown.filter(u=>strong.length?strong.includes(u):true),parts};
@@ -103,7 +104,7 @@ async function resolve(it){
 }
 /* Adds the official heading, its other names and its narrower subjects. "Quick" only asks whether MeSH knows the phrase, and is used while a long phrase is being split. */
 async function enrich(it,quick){if(SETTING.test(it.w[0]))return true;const r=await lookup(it.w[0],!quick);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);
-  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);put(r.under||[],18);return true;}
+  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);if(!BROAD.has(r.heading))put(r.under||[],18);return true;}
 /* "Heat stroke" is one illness, not "heat" and "stroke": a phrase with its own subject heading is kept whole. */
 /* "HPV vaccine": every pairing of the words for its parts (papillomavirus, vaccination, immunization…), to be found near each other. */
 function pairUp(whole){

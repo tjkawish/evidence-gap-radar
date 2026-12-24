@@ -3,9 +3,10 @@
    A heading can carry its own PubMed tag, such as Cohort Studies[mh:noexp]. Without one, meshTag in section 2 decides.
    "Label | words | mesh | types | also" - the optional 5th part lists words of which one must ALSO appear.
    A word marked ~ is narrower than the label. It is searched for, but typing it alone doesn't bring in the whole group:
-   "respiratory disease" looks for bronchitis too, while "bronchitis" looks only for bronchitis. */
+   "respiratory disease" looks for bronchitis too, while "bronchitis" looks only for bronchitis.
+   A word marked ~~ is only related, such as "vaccination coverage" for zero-dose children. It is searched for, but a paper that has nothing closer ranks lower. */
 const L=t=>t.trim().split("\n").map(s=>{const [l,w,m,p,a]=s.split("|").map(x=>(x||"").trim());const f=x=>x?x.split(";").map(y=>y.trim()).filter(Boolean):[],ws=f(w);
-  const it={l,w:ws.length?ws.map(x=>x.replace(/^~/,"")):[l],m:f(m),p:f(p),a:f(a)};if(ws.some(x=>x[0]==="~"))it.key=ws.filter(x=>x[0]!=="~");return it;});
+  const it={l,w:ws.length?ws.map(x=>x.replace(/^~+/,"")):[l],m:f(m),p:f(p),a:f(a)};if(ws.some(x=>x[0]==="~"))it.key=ws.filter(x=>x[0]!=="~");const near=ws.filter(x=>x.startsWith("~~")).map(x=>x.slice(2));if(near.length)it.loose=near;return it;});
 const HEADING={"DR Congo":"Democratic Republic of the Congo","Ivory Coast":"Cote d'Ivoire","South Korea":"Republic of Korea","Georgia":"Georgia (Republic)","North Macedonia":"Republic of North Macedonia","Cape Verde":"Cabo Verde","Macao":"Macau","North Korea":"Democratic People's Republic of Korea","Republic of the Congo":"Congo","Palestine":"","Greenland":"Greenland"};
 const UNSAFE=new Set(["Georgia","Guinea","Niger"]); // a US state, a kind of pig and a fungus: these names are never searched on their own
 const place=s=>s.split(",").map(x=>{const [l,...alt]=x.trim().split("/"),h=HEADING[l]===undefined?l:HEADING[l];return {l,w:[...(UNSAFE.has(l)?[]:[l]),...alt,...(TOWNS[l]||[])],m:h?[h]:[],p:[],a:[]};});
@@ -97,10 +98,10 @@ const PEOPLE=L(`Newborns|newborn;newborns;neonatal;neonates|Infant, Newborn
 Children under 5|under-five;under five;under-5;infants;preschool children;toddlers|Infant;Child, Preschool
 School-age children|school children;schoolchildren;school-age;children|Child
 Adolescents|adolescent;adolescents;youth;teenagers;young people;~adolescence;~teenage;~young adults|Adolescent
-University students|university students;college students;undergraduates;medical students
+University students|university students;college students;undergraduates;~medical students
 Adults|adults|Adult
 Older adults|older adults;older people;elderly;geriatric;~older persons;~older patients;~ageing;~aging|Aged
-Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal|Pregnancy
+Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
 New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
 Women|women;females|Women
 Men|men;males|Men
@@ -108,44 +109,44 @@ Refugees and displaced people|refugees;refugee;internally displaced;asylum seeke
 Migrants|migrants;immigrants|Transients and Migrants
 Rural communities|rural;~remote areas|Rural Population
 People in urban slums|slum;slums;informal settlement;informal settlements;urban poor|Poverty Areas
-Health workers|health workers;healthcare workers;health personnel;nurses;physicians;~health care workers;~health professionals;~healthcare providers;~healthcare personnel;~medical staff;~hospital staff|Health Personnel
+Health workers|health workers;healthcare workers;health personnel;~nurses;~physicians;~health care workers;~health professionals;~healthcare providers;~healthcare personnel;~medical staff;~hospital staff;~doctors;~surgeons;~dentists;~medical personnel;~hospital personnel;~health care personnel;~health care providers;~health care professionals|Health Personnel
 Community health workers|community health workers;lady health workers|Community Health Workers
 Teachers|teachers;school staff|School Teachers
 People with disabilities|disability;disabilities;disabled|Persons with Disabilities
 Caregivers|caregivers;carers|Caregivers`);
-const MENTAL=L(`Depression|depression;depressive;~depressed|Depression;Depressive Disorder
-Anxiety|anxiety;~anxious|Anxiety;Anxiety Disorders
-Suicide and self-harm|suicide;suicidal;self-harm;~suicidality;~self-injury|Suicide;Self-Injurious Behavior
-Substance use|substance use;substance abuse;drug use;~alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~alcoholism|Substance-Related Disorders
+const MENTAL=L(`Depression|depression;depressive;~~depressed|Depression;Depressive Disorder
+Anxiety|anxiety;~anxious;~panic disorder;~phobia;~obsessive-compulsive|Anxiety;Anxiety Disorders
+Suicide and self-harm|suicide;suicidal;self-harm;~suicidality;~self-injury;~self-injurious;~self-poisoning;~self-immolation|Suicide;Self-Injurious Behavior
+Substance use|substance use;substance abuse;drug use;~alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~alcoholism;~drug dependence;~drug misuse;~substance misuse;~cannabis;~marijuana;~cocaine;~methamphetamine|Substance-Related Disorders
 Trauma and PTSD|PTSD;post-traumatic stress;posttraumatic stress|Stress Disorders, Post-Traumatic
-Psychosis|psychosis;psychotic;schizophrenia|Psychotic Disorders
+Psychosis|psychosis;psychotic;~schizophrenia;~psychoses;~schizoaffective|Psychotic Disorders
 Autism|autism;autistic|Autism Spectrum Disorder
 ADHD|ADHD;attention deficit|Attention Deficit Disorder with Hyperactivity
-Eating disorders|eating disorder;eating disorders;anorexia;bulimia|Feeding and Eating Disorders
+Eating disorders|eating disorder;eating disorders;~anorexia;~bulimia|Feeding and Eating Disorders
 Stigma|stigma;~stigmatization;~stigmatized|Social Stigma
 Help-seeking|help-seeking;help seeking|Help-Seeking Behavior
-Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress|Burnout, Professional;Stress, Psychological`);
+Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress;~emotional stress;~job stress;~compassion fatigue|Burnout, Professional;Stress, Psychological`);
 const MATERNAL=L(`Preterm birth|preterm;premature birth|Premature Birth
 Stillbirth|stillbirth;stillbirths|Stillbirth
 Low birth weight|low birth weight;low birthweight|Infant, Low Birth Weight
-Pre-eclampsia|preeclampsia;pre-eclampsia;gestational hypertension|Pre-Eclampsia
+Pre-eclampsia|preeclampsia;pre-eclampsia;~gestational hypertension;~eclampsia;~hypertensive disorders of pregnancy|Pre-Eclampsia
 Gestational diabetes|gestational diabetes|Diabetes, Gestational
-Anaemia|anemia;anaemia;~anemic;~anaemic;~iron deficiency|Anemia
-Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~undernourished;~underweight;~nutritional status;~nutritional deficiency|Malnutrition
+Anaemia|anemia;anaemia;~anemic;~anaemic;~~iron deficiency;~iron-deficient;~~hemoglobin;~~haemoglobin|Anemia
+Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~undernourished;~underweight;~~nutritional status;~nutritional deficiency;~nutritional deficiencies;~micronutrient deficiency;~vitamin deficiency;~kwashiorkor;~thinness;~~nutritional|Malnutrition
 Maternal deaths|maternal mortality;maternal death;maternal deaths|Maternal Mortality
-Newborn deaths|neonatal mortality;infant mortality|Infant Mortality
-Family planning|family planning;contraception;contraceptive;~birth spacing;~unmet need|Contraception;Family Planning Services
-Caesarean birth|cesarean;caesarean|Cesarean Section
+Newborn deaths|neonatal mortality;~infant mortality;~perinatal mortality;~neonatal deaths;~infant deaths|Infant Mortality
+Family planning|family planning;contraception;contraceptive;~birth spacing;~~unmet need;~birth control;~intrauterine device|Contraception;Family Planning Services
+Caesarean birth|cesarean;caesarean;~c-section|Cesarean Section
 Breastfeeding|breastfeeding;breast feeding;~breastfed;~breast milk;~lactation;~breast-feeding|Breast Feeding`);
 const DISEASE=L(`Diabetes|diabetes;diabetic;~T2DM;~hyperglycemia;~hyperglycaemia;~glycemic control;~glycaemic control|Diabetes Mellitus
-High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~elevated blood pressure;~blood pressure;~antihypertensive|Hypertension
-Heart disease|cardiovascular disease;heart disease;~cardiovascular;~cardiac;~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart;~atherosclerosis;~arrhythmia;~atrial fibrillation|Cardiovascular Diseases
-Stroke|stroke;~cerebrovascular|Stroke
+High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~elevated blood pressure;~~blood pressure;~antihypertensive|Hypertension
+Heart disease|cardiovascular disease;heart disease;~cardiovascular;~~cardiac;~~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart;~atherosclerosis;~arrhythmia;~atrial fibrillation;~angina;~cardiomyopathy;~vascular disease|Cardiovascular Diseases
+Stroke|stroke;~cerebrovascular;~cerebral infarction;~brain infarction;~intracerebral hemorrhage|Stroke
 Cancer|cancer;neoplasm;tumour;tumor;~carcinoma;~malignancy;~malignancies;~leukemia;~leukaemia;~lymphoma;~oncology|Neoplasms
 Asthma|asthma;~asthmatic;~wheeze;~wheezing|Asthma
 COPD|COPD;chronic obstructive pulmonary;~chronic bronchitis;~emphysema|Pulmonary Disease, Chronic Obstructive
-Obesity|obesity;overweight;~obese|Obesity
-Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~renal;~nephropathy;~dialysis;~glomerulonephritis;~albuminuria;~proteinuria|Kidney Diseases
+Obesity|obesity;overweight;~obese;~adiposity;~~body mass index|Obesity
+Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~~renal;~nephropathy;~dialysis;~glomerulonephritis;~~albuminuria;~~proteinuria;~CKD;~~glomerular|Kidney Diseases
 Tuberculosis|tuberculosis;~MDR-TB;~tuberculous|Tuberculosis
 HIV|HIV;AIDS;~antiretroviral|HIV Infections
 Malaria|malaria;~plasmodium|Malaria
@@ -155,75 +156,75 @@ Polio|polio;poliomyelitis;~poliovirus|Poliomyelitis
 Measles|measles|Measles
 COVID-19|COVID-19;SARS-CoV-2;~COVID;~coronavirus disease|COVID-19
 Diarrhoea|diarrhea;diarrhoea;~diarrheal;~diarrhoeal;~gastroenteritis;~cholera;~rotavirus|Diarrhea
-Pneumonia|pneumonia;~respiratory infection;~respiratory infections;~lower respiratory|Pneumonia
-Antibiotic resistance|antimicrobial resistance;antibiotic resistance;~drug-resistant;~drug resistance;~antibiotic-resistant;~antimicrobial-resistant;~multidrug-resistant;~multidrug resistance;~resistance genes;~resistant bacteria;~ESBL;~extended-spectrum;~carbapenem-resistant;~colistin resistance;~MRSA|Drug Resistance, Microbial
+Pneumonia|pneumonia;~~respiratory infection;~~respiratory infections;~~lower respiratory;~bronchopneumonia;~pneumonitis|Pneumonia
+Antibiotic resistance|antimicrobial resistance;antibiotic resistance;~drug-resistant;~drug resistance;~antibiotic-resistant;~antimicrobial-resistant;~multidrug-resistant;~multidrug resistance;~resistance genes;~resistant bacteria;~ESBL;~extended-spectrum;~carbapenem-resistant;~colistin resistance;~MRSA;~methicillin-resistant;~vancomycin-resistant;~beta-lactamase;~antimicrobial susceptibility;~antibiotic susceptibility|Drug Resistance, Microbial
 Respiratory disease|respiratory disease;respiratory illness;lung disease;respiratory health;respiratory problem;breathing problem;~asthma;~COPD;~chronic obstructive pulmonary;~pneumonia;~bronchitis;~bronchiolitis;~respiratory infection;~respiratory tract infection;~respiratory symptom;~respiratory morbidity;~lung function;~pulmonary function;~wheeze;~pulmonary disease|Respiratory Tract Diseases
 Long-term illness|noncommunicable disease;non-communicable disease;chronic disease;chronic illness;~NCDs;~multimorbidity;~diabetes;~hypertension;~cardiovascular disease|Noncommunicable Diseases;Chronic Disease
 Zoonotic disease|zoonosis;zoonoses;zoonotic;zoonotic disease;one health;~brucellosis;~leptospirosis;~rabies;~anthrax;~avian influenza;~Q fever;~Crimean-Congo|Zoonoses;One Health
 Mosquito-borne disease|mosquito-borne;vector-borne;vector-borne disease;~arbovirus;~dengue;~malaria;~chikungunya;~zika;~leishmaniasis|Vector Borne Diseases
 Foodborne disease|foodborne;food-borne;food safety;food poisoning;~food contamination;~foodborne pathogen;~aflatoxin|Foodborne Diseases;Food Safety
-Rabies|rabies;dog bite;~animal bite|Rabies
+Rabies|rabies;~dog bite;~animal bite|Rabies
 Skin disease|skin disease;~dermatitis;~eczema;~scabies;~psoriasis;~fungal infection|Skin Diseases
 Eye disease|eye disease;visual impairment;vision loss;blindness;~cataract;~glaucoma;~trachoma;~refractive error;~retinopathy|Eye Diseases
-Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~tooth loss|Oral Health;Tooth Diseases
-Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic|Wounds and Injuries
-Dementia|dementia;alzheimer;~cognitive decline;~cognitive impairment|Dementia
+Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~tooth loss;~gingivitis;~~dental|Oral Health;Tooth Diseases
+Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic;~trauma;~fracture;~wounds|Wounds and Injuries
+Dementia|dementia;~alzheimer;~cognitive decline;~cognitive impairment;~memory impairment|Dementia
 Epilepsy|epilepsy;~epileptic;~seizures|Epilepsy
 Thalassaemia|thalassemia;thalassaemia;~hemoglobinopathy;~haemoglobinopathy|Thalassemia`);
-const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air|Air Pollution
-Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke|Air Pollution, Indoor
-Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature;~high temperatures|Extreme Heat;Heat Stress Disorders
+const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air;~airborne particles;~black carbon;~vehicle emissions|Air Pollution
+Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke;~indoor air quality|Air Pollution, Indoor
+Extreme heat|extreme heat;heatwave;heat wave;~~high temperature;heat exposure;heat stress;~heat-related;~hot weather;~~ambient temperature;~~high temperatures;~heat stroke;~heat exhaustion;~heat illness;~hyperthermia|Extreme Heat;Heat Stress Disorders
 Climate change|climate change;global warming;climate crisis;~climate variability;~extreme weather|Climate Change
 Floods|flood;floods;flooding|Floods
-Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water|Drinking Water
-Sanitation and hygiene|sanitation;hygiene;handwashing;~hand washing;~open defecation;~latrine;~toilet;~sewage|Sanitation;Hygiene
-Lead exposure|lead exposure;lead poisoning;blood lead|Lead Poisoning
-Pesticides|pesticide;pesticides;~insecticide;~organophosphate|Pesticides
-Noise|noise exposure;traffic noise;environmental noise|Noise
+Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water;~potable water;~tap water;~household water|Drinking Water
+Sanitation and hygiene|sanitation;hygiene;~handwashing;~hand washing;~open defecation;~latrine;~toilet;~sewage;~hand hygiene|Sanitation;Hygiene
+Lead exposure|lead exposure;lead poisoning;blood lead;~lead toxicity;~lead levels;~plumbism|Lead Poisoning
+Pesticides|pesticide;pesticides;~insecticide;~organophosphate;~herbicide;~organochlorine;~paraquat;~carbamate;~glyphosate|Pesticides
+Noise|noise exposure;traffic noise;environmental noise;~noise pollution;~occupational noise;~noise-induced;~~noise|Noise
 Green space|green space;green spaces;greenness;urban parks;~urban green;~greenery;~tree cover|Parks, Recreational
-Solid waste|solid waste;waste management;landfill;~medical waste;~e-waste;~garbage|Waste Management
+Solid waste|solid waste;waste management;landfill;~medical waste;~e-waste;~garbage;~hazardous waste;~recycling;~incineration|Waste Management
 Plastics|microplastics;microplastic;plastic pollution|Microplastics
 Tobacco|smoking;tobacco;~cigarette;~smokers;~nicotine;~waterpipe|Tobacco Use;Smoking`);
-const ACTION=L(`Vaccination|vaccination;immunization;immunisation;vaccine|Vaccination;Immunization Programs
-Digital health and apps|digital health;mHealth;mobile health;telemedicine;telehealth|Telemedicine
+const ACTION=L(`Vaccination|vaccination;immunization;immunisation;vaccine;~vaccinated;~unvaccinated;~immunized|Vaccination;Immunization Programs
+Digital health and apps|digital health;mHealth;mobile health;telemedicine;telehealth;~eHealth;~teleconsultation;~telemonitoring;~remote monitoring;~telecare;~mobile app;~smartphone app;~text messaging|Telemedicine
 School programmes|school-based;school based|School Health Services
 Community programmes|community-based;community based|Community Health Services
-Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;counselling;counseling|Psychotherapy
+Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;counselling;counseling;~behavior therapy;~behaviour therapy;~psychological intervention|Psychotherapy
 Peer support|peer support;peer-led;lay health worker|Peer Group
 Health education|health education;health literacy;awareness campaign|Health Education
 Nutrition support|nutrition intervention;supplementation;food fortification|Dietary Supplements
-Physical activity|physical activity;exercise;~sedentary;~physical inactivity;~physical fitness|Exercise
+Physical activity|physical activity;exercise;~sedentary;~physical inactivity;~physical fitness;~exercise training;~walking;~resistance training|Exercise
 Cash support|cash transfer;cash transfers;financial incentives
 Screening|screening;~early detection;~mammography|Mass Screening;Early Detection of Cancer
 Policy and law|health policy;policy analysis;legislation;regulation;governance;policymakers;policy makers;national policy|Health Policy[mh]
 Training health staff|capacity building;training programme;training program|Inservice Training
 Artificial intelligence|artificial intelligence;machine learning;deep learning|Artificial Intelligence`);
 /* Everyday words, with the words researchers use for the same thing. Used to understand what people type. */
-const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate;~medical resident|Physicians
+const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate;~medical resident;~surgeon;~clinician;~medical practitioner|Physicians
 early career|early career;early-career;junior doctor;young doctor;resident doctor;house officer;medical graduate;medical student;trainee
 brain drain|brain drain;physician migration;health worker migration;migration of health;emigration;intention to migrate;human capital flight;medical migration|Brain Drain;Emigration and Immigration
-nurses|nurse;~nursing staff;~nursing workforce;~midwives|Nurses
-health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider;~healthcare personnel;~medical staff;~hospital staff|Health Personnel;Health Workforce
+nurses|nurse;~nursing staff;~nursing workforce;~midwives;~nursing personnel;~~nursing|Nurses
+health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider;~healthcare personnel;~medical staff;~hospital staff;~nurse;~physician;~doctor;~surgeon;~dentist;~medical personnel;~hospital personnel;~health care personnel;~health professional|Health Personnel;Health Workforce
 community health workers|community health worker;lady health worker;lay health worker|Community Health Workers
 job satisfaction|job satisfaction;work satisfaction;workplace satisfaction|Job Satisfaction
 salary|salary;salaries;remuneration;wages;pay satisfaction|Salaries and Fringe Benefits
 migration|migration;emigration;immigration;migrant|Emigration and Immigration
 unemployment|unemployment;unemployed;joblessness|Unemployment
-poverty|poverty;poor households;low-income;~low income;~socioeconomic status;~deprivation;~deprived;~disadvantaged;~impoverished|Poverty
+poverty|poverty;poor households;low-income;~low income;~~socioeconomic status;~deprivation;~deprived;~disadvantaged;~impoverished;~poor people;~homeless;~~socioeconomic;~~socio-economic|Poverty
 hospitals|hospital;tertiary care;secondary care|Hospitals
 primary care|primary care;primary health care;primary healthcare;basic health unit|Primary Health Care
 medical education|medical education;medical school;residency training;medical curriculum|Education, Medical
 smoking|smoking;tobacco;cigarette|Smoking
 vaping|vaping;e-cigarette;electronic cigarette|Vaping
 drug use|drug use;substance use;drug abuse;~addiction;~substance abuse;~illicit drug;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~cocaine|Substance-Related Disorders
-sleep|sleep;insomnia;~sleep quality;~sleep duration;~sleep disturbance;~sleepiness|Sleep;Sleep Wake Disorders
+sleep|sleep;~insomnia;~sleep quality;~sleep duration;~sleep disturbance;~sleepiness|Sleep;Sleep Wake Disorders
 screen time|screen time;smartphone use;digital media use;media use|Screen Time
-social media|social media;facebook;instagram;tiktok|Social Media
-gaming|video game;online gaming;internet gaming|Video Games
+social media|social media;~facebook;~instagram;~tiktok|Social Media
+gaming|video game;online gaming;internet gaming;~gaming;~video gaming;~computer game;~esports|Video Games
 bullying|bullying;cyberbullying;peer victimization|Bullying
-domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~physical abuse|Domestic Violence;Intimate Partner Violence
+domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~~physical abuse;~battered women;~family violence;~marital violence|Domestic Violence;Intimate Partner Violence
 child marriage|child marriage;early marriage;adolescent marriage|Marriage
-road accidents|road traffic accident;road accident;road traffic injury;traffic accident;road crash;~traffic injuries;~traffic crash;~motor vehicle;~road safety;~drunk driving;~car crash|Accidents, Traffic
+road accidents|road traffic accident;road accident;road traffic injury;traffic accident;road crash;~traffic injuries;~traffic crash;~motor vehicle;~road safety;~drunk driving;~car crash;~traffic crashes;~traffic collision;~traffic fatalities;~car accident;~vehicle crash;~driving under the influence;~drink driving;~~drivers|Accidents, Traffic
 heart attack|myocardial infarction;heart attack;acute coronary syndrome|Myocardial Infarction
 sugar|diabetes;diabetic;blood sugar|Diabetes Mellitus
 blood pressure|blood pressure;~hypertension;~hypertensive;~systolic|Blood Pressure;Hypertension
@@ -235,19 +236,19 @@ kidney failure|kidney failure;renal failure;~chronic kidney disease;~end-stage r
 medicines|medicine use;medication;drug access;essential medicines|Drugs, Essential
 antibiotics|antibiotic;antimicrobial;~antibacterial|Anti-Bacterial Agents
 out-of-pocket costs|out-of-pocket;catastrophic health expenditure;health expenditure|Health Expenditures
-health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~Sehat Sahulat;~universal health coverage|Insurance, Health
-climate|climate change;climate;global warming|Climate Change
+health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~Sehat Sahulat;~~universal health coverage|Insurance, Health
+climate|climate change;climate;global warming;~weather;~rainfall;~seasonality;~meteorological;~humidity;~~temperature|Climate Change;Climate
 water|drinking water;water quality;safe water|Drinking Water
 toilets|sanitation;latrine;open defecation|Sanitation
 food insecurity|food insecurity;food security;hunger|Food Insecurity
 junk food|fast food;ultra-processed;junk food;sugar-sweetened|Fast Foods
-exercise|physical activity;exercise;sedentary|Exercise
+exercise|physical activity;exercise;sedentary;~exercise training;~walking;~resistance training;~physical inactivity;~physical fitness|Exercise
 women's health|women's health;reproductive health;maternal health|Women's Health
 periods|menstruation;menstrual hygiene;menstrual health|Menstruation
 miscarriage|miscarriage;spontaneous abortion;pregnancy loss|Abortion, Spontaneous
 misinformation|misinformation;disinformation;infodemic;rumours|Misinformation
 self-medication|self-medication;self medication;over-the-counter|Self Medication
-waste|solid waste;medical waste;waste management;landfill|Waste Management
+waste|solid waste;~medical waste;waste management;landfill|Waste Management
 poultry|poultry;chicken;broiler;laying hens;~avian;~poultry farm;~backyard flock|Poultry;Chickens
 livestock|livestock;cattle;farm animals;~cow;~buffalo;~goat;~sheep;~dairy;~veterinary|Livestock;Cattle
 farmers|farmer;farm worker;agricultural worker;~farmworker|Farmers
@@ -256,14 +257,40 @@ alcohol|alcohol;alcohol use;alcohol drinking;alcohol consumption;~alcoholism;~al
 sugary drinks|sugary drink;sugar-sweetened beverage;sugar-sweetened drink;soft drink;fizzy drink;~soda;~sweetened beverages|Sugar-Sweetened Beverages
 bed nets|bed net;bednet;mosquito net;~insecticide-treated net;~treated nets;~ITN;~LLIN|Insecticide-Treated Bednets;Mosquito Nets
 mortality|mortality;death;~fatality|Mortality
-zero dose|zero-dose;zero dose;unvaccinated children;missed vaccination;~incomplete vaccination;~incomplete immunization;~under-immunized;~vaccination coverage;~immunization coverage|Vaccination Coverage
-quality of life|quality of life;~HRQoL;~well-being;~wellbeing|Quality of Life
+zero dose|zero-dose;zero dose;unvaccinated children;missed vaccination;~incomplete vaccination;~incomplete immunization;~under-immunized;~~vaccination coverage;~~immunization coverage|Vaccination Coverage
+quality of life|quality of life;~HRQoL;~~well-being;~~wellbeing|Quality of Life
 antenatal care|antenatal care;prenatal care;~antenatal visit|Prenatal Care
-maternal health|maternal health;~maternal mortality;~maternal morbidity;~antenatal care;~pregnancy complications;~obstetric|Maternal Health
+treatment adherence|treatment adherence;medication adherence;medication compliance;treatment compliance;adherence to treatment;adherence to medication;~non-adherence;~nonadherence;~noncompliance;~non-compliance;~adherence|Medication Adherence;Patient Compliance;Treatment Adherence and Compliance
+maternal health|maternal health;~maternal mortality;~maternal morbidity;~antenatal care;~pregnancy complications;~~obstetric|Maternal Health
 health system|health system;health systems;~healthcare system;~health system strengthening|Delivery of Health Care
 loneliness|loneliness;social isolation|Loneliness;Social Isolation
-diet|diet;dietary;~eating habits;~food intake;~nutrition|Diet
-gender-based violence|gender-based violence;violence against women;~intimate partner violence;~domestic violence;~sexual violence|Gender-Based Violence`);
+diet|diet;dietary;~eating habits;~food intake;~~nutrition|Diet
+gender-based violence|gender-based violence;violence against women;~intimate partner violence;~domestic violence;~sexual violence|Gender-Based Violence
+kidney stones|kidney stone;renal stone;nephrolithiasis;urolithiasis;renal calculi;kidney calculi;~urinary stone;~urinary calculi|Kidney Calculi;Urolithiasis
+eczema|eczema;atopic dermatitis;atopic eczema|Dermatitis, Atopic;Eczema
+wound infection|wound infection;surgical site infection;postoperative infection;post-operative infection|Surgical Wound Infection;Wound Infection
+mosquito control|mosquito control;vector control;larvicide;larval control;~indoor residual spraying;~insecticide spraying;~fogging;~wolbachia;~~insecticide resistance;~~aedes aegypti|Mosquito Control
+hearing loss|hearing loss;hearing impairment;deafness;~hearing threshold;~threshold shift;~ototoxicity;~~hearing|Hearing Loss
+smoking cessation|smoking cessation;tobacco cessation;quit smoking;stop smoking;~quitting smoking;~nicotine replacement;~varenicline|Smoking Cessation
+cervical cancer|cervical cancer;cervical carcinoma;cancer of the cervix;~cervical intraepithelial;~cervical dysplasia;~cervical neoplasia;~cervical lesions|Uterine Cervical Neoplasms
+breast cancer|breast cancer;breast carcinoma;breast tumour;breast tumor;~mammary carcinoma|Breast Neoplasms
+lung cancer|lung cancer;lung carcinoma;lung tumour;lung tumor;~NSCLC;~mesothelioma|Lung Neoplasms
+back pain|back pain;low back pain;lumbago;~musculoskeletal pain;~~musculoskeletal|Back Pain
+head injury|head injury;head injuries;brain injury;head trauma;~brain injuries;~concussion;~skull fracture|Craniocerebral Trauma
+helmets|helmet;~headgear;~head protection|Head Protective Devices
+osteoporosis|osteoporosis;~osteoporotic;~osteopenia;~bone mineral density;~bone density;~bone loss|Osteoporosis
+HIV testing|HIV testing;HIV test;HIV screening;HIV counselling;HIV counseling;~HIV self-testing|HIV Testing
+postpartum depression|postpartum depression;postnatal depression;perinatal depression;~maternal depression;~puerperal depression|Depression, Postpartum
+teenage pregnancy|teenage pregnancy;adolescent pregnancy;~pregnant adolescents;~teenage mothers;~adolescent mothers;~early childbearing|Pregnancy in Adolescence
+vaccine hesitancy|vaccine hesitancy;vaccination hesitancy;vaccine refusal;vaccine acceptance;~vaccine confidence;~immunization refusal;~vaccination refusal;~~vaccine uptake|Vaccination Hesitancy;Vaccination Refusal
+cholera|cholera;~vibrio cholerae|Cholera
+snakebite|snakebite;snake bite;envenomation;~antivenom|Snake Bites
+hand washing|hand washing;handwashing;hand hygiene;hand disinfection;~hand sanitizer;~handrub;~hand rub|Hand Disinfection;Hand Hygiene
+worms|intestinal worms;helminth;helminthiasis;soil-transmitted;~ascaris;~hookworm;~trichuris;~schistosomiasis;~deworming;~roundworm;~filariasis|Helminthiasis
+food allergy|food allergy;food hypersensitivity;~peanut allergy;~milk allergy;~egg allergy;~food-allergic;~food sensitization|Food Hypersensitivity
+prisoners|prisoner;prison;inmate;incarcerated;~jail;~incarceration;~detainee;~custody;~offenders|Prisoners
+shift work|shift work;night shift;night work;shiftwork;~rotating shift;~shift workers;~~work schedule|Shift Work Schedule
+liver disease|liver disease;cirrhosis;~fatty liver;~liver injury;~liver fibrosis;~hepatocellular;~~hepatic|Liver Diseases`);
 /* What a study on any topic could look at. Each is compared with how often it is studied elsewhere. "{t}" is the topic, "{in}" the place. */
 const PROBES=L(`Trials|randomized;randomised;randomly assigned;randomly allocated;clinical trial;controlled trial||Randomized Controlled Trial
 Follow-up over time|cohort;longitudinal;prospective study;follow-up study;panel study|Cohort Studies[mh:noexp];Longitudinal Studies[mh:noexp];Prospective Studies[mh:noexp]

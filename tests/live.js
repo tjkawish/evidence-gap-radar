@@ -11,7 +11,8 @@ async function testFind(from,to,set){
   const all=[];
   for(const f of (set||FIND).slice(from,to)){say("Testing "+f.t);
     try{const ideas=(await read(f.t)).filter(x=>!soft(x)),mh=h=>`"${h}"[mh]`,gold=`${mh(f.a)} AND ${mh(f.b)} AND (${head(f.a)} OR ${head(f.b)})`,now=ideas.map(newWords).join(" AND "),full=ideas.map(x=>clause("pubmed",x)).join(" AND "),was=[],wasFull=[];
-      for(const x of WAS[f.t]){was.push(await oldPart(x));wasFull.push(await oldPart(x,true));}
+      for(const x of WAS[f.t]||[]){was.push(await oldPart(x));wasFull.push(await oldPart(x,true));}
+      if(!was.length){was.push("all[sb]");wasFull.push("all[sb]");} // no 3.1 search was kept for this set, so its column shows 100%
       const w0=was.join(" AND "),w1=wasFull.join(" AND "),on=`${mh(f.a)} AND ${mh(f.b)}`,done="medline[sb]";
       const [G,a,b,c,d,wa,wb,na,nb]=await Promise.all([gold,`(${gold}) AND ${w0}`,`(${gold}) AND ${now}`,`(${gold}) AND ${w1}`,`(${gold}) AND ${full}`,`${w0} AND ${done} AND ${on}`,`${w0} AND ${done}`,`${now} AND ${done} AND ${on}`,`${now} AND ${done}`].map(hits));
       const r={G,a:pc(a,G),b:pc(b,G),c:pc(c,G),d:pc(d,G),pw:pc(wa,wb),pn:pc(na,nb)};all.push(r);
@@ -35,7 +36,18 @@ async function testGaps(from,to,set){
   out(`PUBMED AND DOAJ on the same angle (${pairs.length} with at least 8 expected in both): correlation ${(sxy/Math.sqrt(sx*sy)).toFixed(2)}. Where PubMed has a shortfall (${low.length}), DOAJ is also below expected in ${pc(low.filter(p=>p[1]<1).length,low.length)}%. Where PubMed has a surplus (${high.length}), DOAJ is also above in ${pc(high.filter(p=>p[1]>1).length,high.length)}%.`);
   out("RATIOS found/expected by angle (middle value, spread, times judged): "+Object.entries(angle).map(([l,a])=>{const m=median(a),d=median(a.map(x=>Math.abs(x-m)))*1.4826;return `${l} ${m.toFixed(2)} ±${d.toFixed(2)} (${a.length})`;}).join("; "));say("done");
 }
+/* Do other papers name what a review calls missing? Each review's own summary is left out, or the radar would be marking its own copy. */
+async function testAuthors(from,to,set){
+  const m={here:[0,0,0,0,0,0],reviews:[0,0,0,0,0,0]},add=(k,q,hit)=>{const i=q==null?4:q?0:2;m[k][i+1]++;if(hit)m[k][i]++;};
+  for(const s of set.slice(from,to)){say(`Reading about ${s.t}, ${s.c}`);
+    try{const topic=await read(s.t),c={topic,place:{c:s.c,r:""},raw:"",lo:"",hi:"",noAnimals:true,probes:[]},list=probesFor(c),a=await authorGaps(c,list),own=x=>x.p.pmid!==s.p,g={authors:{here:a.here.filter(own),wide:a.wide.filter(own)}},all=papersOf(g.authors.wide),by=l=>authorsOn(g,l),h=l=>by(l).here>=SAID_BY,w=l=>h(l)||by(l).wide>=Math.max(2,.2*all);
+      out(`## ${s.t}, ${s.c}: `+list.map(p=>[p.l,by(p.l)]).filter(x=>x[1].here||x[1].wide).map(x=>`${x[0]} ${x[1].here}+${x[1].wide}`).join("; "));
+      list.forEach(p=>{add("here",null,h(p.l));add("reviews",null,w(p.l));});s.s.forEach(q=>{if(!list.some(p=>p.l===q.l))return;add("here",q.gap,h(q.l));add("reviews",q.gap,w(q.l));out(`   review says ${q.gap?"missing":"covered"}: ${q.l}, named by ${by(q.l).here} papers and ${by(q.l).wide} reviews`);});
+    }catch(e){out(s.t+" failed: "+(e.code||e.message||e));}}
+  const line=(n,x)=>`${n}: missing ${x[0]}/${x[1]}, covered ${x[2]}/${x[3]}, all angles ${x[4]}/${x[5]} (${pc(x[4],x[5])}%)`;out("AT LEAST 2 PAPERS "+line("from the country",m.here)+" | "+line("or a fifth of the reviews",m.reviews));say("done");
+}
 const near1=e=>e<10?e.toFixed(1):Math.round(e);
 const range=/=(\d+)-(\d+)/.exec(location.hash),A=range?+range[1]:0,Z=range?+range[2]+1:999;
 document.getElementById("b1").onclick=()=>testFind(0,999,FINAL);document.getElementById("b2").onclick=()=>testGaps(0,999,[...SAID,...SAID2]);
-if(/^#find/.test(location.hash))testFind(A,Z);if(/^#final/.test(location.hash))testFind(A,Z,FINAL);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);if(/^#newgaps/.test(location.hash))testGaps(A,Z,SAID2);if(/^#allgaps/.test(location.hash))testGaps(A,Z,[...SAID,...SAID2]);
+document.getElementById("b3").onclick=()=>testAuthors(0,999,[...SAID,...SAID2]);
+if(/^#fourth/.test(location.hash))testFind(A,Z,FOURTH);if(/^#authors/.test(location.hash))testAuthors(A,Z,[...SAID,...SAID2]);if(/^#find/.test(location.hash))testFind(A,Z);if(/^#final/.test(location.hash))testFind(A,Z,FINAL);if(/^#fresh/.test(location.hash))testFind(A,Z,FRESH);if(/^#gaps/.test(location.hash))testGaps(A,Z);if(/^#newgaps/.test(location.hash))testGaps(A,Z,SAID2);if(/^#allgaps/.test(location.hash))testGaps(A,Z,[...SAID,...SAID2]);

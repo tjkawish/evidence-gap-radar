@@ -43,6 +43,9 @@ def route(r):
         return js({"esearchresult":{"count":str(cnt("pubmed",p["term"]))}})
     if "europepmc" in u:
         if "epmc" in st["down"]: return r.abort()
+        if "ABSTRACT:" in p["query"]: # what authors say is missing
+            wide="PUB_TYPE" in p["query"]; at="" if wide else " in Pakistan"; one=lambda i,t,a:{"id":i,"source":"MED","pmid":i,"doi":"10.9/"+i,"title":t,"authorString":"Q R.","pubYear":"2024","abstractText":a}
+            return js({"hitCount":2,"resultList":{"result":[one("9"+str(int(wide)),"Mental health of adolescents"+at+": "+("a review" if wide else "a survey"),"<h4>Background</h4>Mental health of adolescents"+at+" matters.<h4>Conclusion</h4>Longitudinal studies are needed <img src=x onerror=alert(2)>."),one("8"+str(int(wide)),"Depression among adolescents"+at,"Depression in adolescents"+at+" was common. Longitudinal and economic evaluations are lacking.")]}})
         if p["pageSize"]!="1" or "EXT_ID" in p["query"]: return js({"hitCount":2,"resultList":{"result":[{"id":"1","source":"MED","pmid":"1","doi":"10.1000/s1","title":"Shared study one.","authorString":"Khan A, B C.","journalInfo":{"journal":{"title":"Lancet"}},"pubYear":"2020","abstractText":"<h4>Aim</h4>Summary text here on mental health in adolescents, a cohort from Dhaka, qualitative, randomised","citedByCount":7,"fullTextUrlList":{"fullTextUrl":[{"availabilityCode":"OA","url":"https://x.org/f"}]}},{"id":"PPR1","source":"PPR","title":"A preprint <img src=x onerror=alert(1)>","authorString":"Z Z.","pubYear":"2026","citedByCount":0}]}})
         return js({"hitCount":cnt("epmc",p["query"])})
     if "openalex" in u:

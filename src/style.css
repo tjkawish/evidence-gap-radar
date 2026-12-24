@@ -21,6 +21,8 @@ a{color:var(--link)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.06rem;margin-inline-end:auto}
 .bar button{background:none;border:0;color:var(--on-band);padding:10px 4px;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:4px}
 .bar button:hover{text-decoration-color:#fff}
+#themeBtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid #ffffff59;border-radius:999px;padding:7px 14px;min-height:42px}#themeBtn:hover{background:#ffffff1f}#themeBtn .sun,[data-now=dark] #themeBtn .moon{display:none}[data-now=dark] #themeBtn .sun{display:inline}
+@media(max-width:600px){.bar .brand{flex:1 0 calc(100% - 70px)}#themeBtn{padding:0;width:44px;height:44px;justify-content:center}#themeTo{display:none}.bar button:not(#themeBtn){order:1}}
 .band h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:800;letter-spacing:-.015em}
 .band .lead{color:var(--band-quiet);max-width:62ch;margin:10px 0 26px;font-size:1.08rem}
 .ask{display:grid;gap:16px;max-width:980px}
@@ -114,6 +116,7 @@ textarea.field{min-height:120px;resize:vertical;line-height:1.45}
 .bars dd{display:grid;gap:3px;margin-top:4px}.bars i{display:block;height:11px;border-radius:3px;min-width:2px;background:var(--link)}.bars i.e{background:var(--gap-line);height:7px}
 .papers>li{padding:14px 0;border-top:1px solid var(--line)}.papers h4{margin:0;font-size:1.04rem;font-weight:700;line-height:1.35}.papers h4 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}.papers h4 a:hover{text-decoration-color:currentColor}
 .papers .m{color:var(--quiet);font-size:.95rem;margin-top:3px;overflow-wrap:anywhere}.papers .a{margin-top:6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:.97rem}.papers .a button{background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.papers>li.grp{padding:18px 0 10px;border-top:0}.papers>li.grp h3{margin:0;font-size:1.12rem}.papers>li.grp+li{border-top:0}.papers .warn{color:var(--gap)}
 .papers .abs{margin-top:8px;font-size:.98rem;max-width:68ch}
 .str{background:var(--soft);border-radius:6px;padding:10px 12px;font-size:.92rem;overflow-wrap:anywhere;max-height:150px;overflow-y:auto;margin:6px 0}
 details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:10px 0;font-weight:600}
@@ -139,6 +142,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 .gapc .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.gapc b{font-size:1.06rem}.gapc .d{color:var(--quiet);font-size:.95rem}.gapc em{font-style:normal;font-weight:600;font-size:.95rem;white-space:nowrap}
 .score{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:center;border-radius:5px;padding:1px 7px;background:var(--soft)}
 .gapc.maybe .score{background:var(--gap-fill);color:var(--gap)}.gapc.big .score,.gapc.gap .score{background:repeating-linear-gradient(-45deg,var(--gap-line) 0 1.5px,transparent 1.5px 9px),var(--gap-fill);color:var(--gap)}.gapc.rare em{color:var(--mixed-ink)}.gapc.maybe em,.gapc.big em,.gapc.gap em,.gapc.none em{color:var(--gap)}
+.gapc .by{font-size:.95rem;font-weight:600;color:var(--link)}.authors{align-items:center;margin-top:12px}.authors span{flex:1 1 320px}.lines{display:grid;gap:14px;margin:12px 0}.lines li{border-inline-start:3px solid var(--lots);padding-inline-start:14px;max-width:70ch}.lines .m{color:var(--quiet);font-size:.95rem;margin-top:3px}.lines .m a{color:inherit}
 .gapc.wait{opacity:.6}
 .gapp:not(:empty){border-inline-start:1px solid var(--line);padding-inline-start:28px}.gh{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:start}.gh h3{font-size:1.45rem}.gh .btn.main,.ask1 .btn{font-size:.96rem}.gh .btn.main{min-height:38px;padding:5px 14px}
 .ask1{background:var(--soft);border-radius:8px;padding:14px 16px}.ask1 h4{margin:0 0 4px;font-size:.98rem;color:var(--quiet);font-weight:600}.ask1>p{font-size:1.16rem;line-height:1.4;margin-bottom:10px}

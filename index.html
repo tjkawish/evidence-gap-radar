@@ -35,6 +35,8 @@ a{color:var(--link)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.06rem;margin-inline-end:auto}
 .bar button{background:none;border:0;color:var(--on-band);padding:10px 4px;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:4px}
 .bar button:hover{text-decoration-color:#fff}
+#themeBtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid #ffffff59;border-radius:999px;padding:7px 14px;min-height:42px}#themeBtn:hover{background:#ffffff1f}#themeBtn .sun,[data-now=dark] #themeBtn .moon{display:none}[data-now=dark] #themeBtn .sun{display:inline}
+@media(max-width:600px){.bar .brand{flex:1 0 calc(100% - 70px)}#themeBtn{padding:0;width:44px;height:44px;justify-content:center}#themeTo{display:none}.bar button:not(#themeBtn){order:1}}
 .band h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:800;letter-spacing:-.015em}
 .band .lead{color:var(--band-quiet);max-width:62ch;margin:10px 0 26px;font-size:1.08rem}
 .ask{display:grid;gap:16px;max-width:980px}
@@ -128,6 +130,7 @@ textarea.field{min-height:120px;resize:vertical;line-height:1.45}
 .bars dd{display:grid;gap:3px;margin-top:4px}.bars i{display:block;height:11px;border-radius:3px;min-width:2px;background:var(--link)}.bars i.e{background:var(--gap-line);height:7px}
 .papers>li{padding:14px 0;border-top:1px solid var(--line)}.papers h4{margin:0;font-size:1.04rem;font-weight:700;line-height:1.35}.papers h4 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}.papers h4 a:hover{text-decoration-color:currentColor}
 .papers .m{color:var(--quiet);font-size:.95rem;margin-top:3px;overflow-wrap:anywhere}.papers .a{margin-top:6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:.97rem}.papers .a button{background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.papers>li.grp{padding:18px 0 10px;border-top:0}.papers>li.grp h3{margin:0;font-size:1.12rem}.papers>li.grp+li{border-top:0}.papers .warn{color:var(--gap)}
 .papers .abs{margin-top:8px;font-size:.98rem;max-width:68ch}
 .str{background:var(--soft);border-radius:6px;padding:10px 12px;font-size:.92rem;overflow-wrap:anywhere;max-height:150px;overflow-y:auto;margin:6px 0}
 details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:10px 0;font-weight:600}
@@ -153,6 +156,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 .gapc .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.gapc b{font-size:1.06rem}.gapc .d{color:var(--quiet);font-size:.95rem}.gapc em{font-style:normal;font-weight:600;font-size:.95rem;white-space:nowrap}
 .score{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:center;border-radius:5px;padding:1px 7px;background:var(--soft)}
 .gapc.maybe .score{background:var(--gap-fill);color:var(--gap)}.gapc.big .score,.gapc.gap .score{background:repeating-linear-gradient(-45deg,var(--gap-line) 0 1.5px,transparent 1.5px 9px),var(--gap-fill);color:var(--gap)}.gapc.rare em{color:var(--mixed-ink)}.gapc.maybe em,.gapc.big em,.gapc.gap em,.gapc.none em{color:var(--gap)}
+.gapc .by{font-size:.95rem;font-weight:600;color:var(--link)}.authors{align-items:center;margin-top:12px}.authors span{flex:1 1 320px}.lines{display:grid;gap:14px;margin:12px 0}.lines li{border-inline-start:3px solid var(--lots);padding-inline-start:14px;max-width:70ch}.lines .m{color:var(--quiet);font-size:.95rem;margin-top:3px}.lines .m a{color:inherit}
 .gapc.wait{opacity:.6}
 .gapp:not(:empty){border-inline-start:1px solid var(--line);padding-inline-start:28px}.gh{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:start}.gh h3{font-size:1.45rem}.gh .btn.main,.ask1 .btn{font-size:.96rem}.gh .btn.main{min-height:38px;padding:5px 14px}
 .ask1{background:var(--soft);border-radius:8px;padding:14px 16px}.ask1 h4{margin:0 0 4px;font-size:.98rem;color:var(--quiet);font-weight:600}.ask1>p{font-size:1.16rem;line-height:1.4;margin-bottom:10px}
@@ -163,6 +167,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.band .ask,.filt,#start,#gapHint,.bar button,.tools,.tabs,dialog,.toast{display:none!important}.band{background:none;color:#000;padding:0}.band .lead{display:none}.grid{display:block}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
+<script>try{var t=JSON.parse(localStorage.getItem("egr2-theme"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="band"><div class="in">
@@ -170,6 +175,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
     <span class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="#fff"><rect x="3" y="3" width="12" height="12" rx="2.5"/><rect x="17" y="3" width="12" height="12" rx="2.5"/><rect x="3" y="17" width="12" height="12" rx="2.5"/></g><rect x="18.2" y="18.2" width="9.6" height="9.6" rx="2" fill="none" stroke="#ff8f45" stroke-width="2.4" stroke-dasharray="3.4 2.2"/></svg>Evidence Gap Radar</span>
     <button type="button" id="helpBtn">How it works</button>
     <button type="button" id="savedBtn">Saved (<span id="savedN">0</span>)</button>
+    <button type="button" id="themeBtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/><g class="sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M5.300 18.700l1.500-1.500M17.200 6.800l1.500-1.500"/></g></svg><span id="themeTo">Dark mode</span></button>
   </div>
   <h1>Find the papers. See what’s missing.</h1>
   <p class="lead">Type any topic and pick a country. You get the papers from PubMed and the main journals, and what has hardly been studied.</p>
@@ -215,7 +221,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   </div>
 </div></main>
 <footer><div class="in">
-  <p>Evidence Gap Radar 3.2 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>. To cite it, use <a href="https://doi.org/10.5281/zenodo.25602426">doi.org/10.5281/zenodo.25602426</a>.</p>
+  <p>Evidence Gap Radar 3.3 by <a href="https://github.com/tjkawish">Tajamal Latif</a>. Free and open source: <a href="https://github.com/tjkawish/evidence-gap-radar">code and full method on GitHub</a>. To cite it, use <a href="https://doi.org/10.5281/zenodo.25602426">doi.org/10.5281/zenodo.25602426</a>.</p>
   <p>These are search results, not papers that someone has read and checked. Use a gap as a lead, then read what exists before you build on it. Please cite the original papers.</p>
 </div></footer>
 <dialog id="pick" aria-labelledby="pickT"></dialog><dialog id="words" aria-labelledby="wordsT"></dialog><dialog id="dbs" aria-labelledby="dbsT"></dialog><dialog id="journals" aria-labelledby="journalsT"></dialog>
@@ -427,9 +433,10 @@ Zimbabwe:Bulawayo;Harare;Manicaland;Mashonaland Central;Mashonaland East;Mashona
    A heading can carry its own PubMed tag, such as Cohort Studies[mh:noexp]. Without one, meshTag in section 2 decides.
    "Label | words | mesh | types | also" - the optional 5th part lists words of which one must ALSO appear.
    A word marked ~ is narrower than the label. It is searched for, but typing it alone doesn't bring in the whole group:
-   "respiratory disease" looks for bronchitis too, while "bronchitis" looks only for bronchitis. */
+   "respiratory disease" looks for bronchitis too, while "bronchitis" looks only for bronchitis.
+   A word marked ~~ is only related, such as "vaccination coverage" for zero-dose children. It is searched for, but a paper that has nothing closer ranks lower. */
 const L=t=>t.trim().split("\n").map(s=>{const [l,w,m,p,a]=s.split("|").map(x=>(x||"").trim());const f=x=>x?x.split(";").map(y=>y.trim()).filter(Boolean):[],ws=f(w);
-  const it={l,w:ws.length?ws.map(x=>x.replace(/^~/,"")):[l],m:f(m),p:f(p),a:f(a)};if(ws.some(x=>x[0]==="~"))it.key=ws.filter(x=>x[0]!=="~");return it;});
+  const it={l,w:ws.length?ws.map(x=>x.replace(/^~+/,"")):[l],m:f(m),p:f(p),a:f(a)};if(ws.some(x=>x[0]==="~"))it.key=ws.filter(x=>x[0]!=="~");const near=ws.filter(x=>x.startsWith("~~")).map(x=>x.slice(2));if(near.length)it.loose=near;return it;});
 const HEADING={"DR Congo":"Democratic Republic of the Congo","Ivory Coast":"Cote d'Ivoire","South Korea":"Republic of Korea","Georgia":"Georgia (Republic)","North Macedonia":"Republic of North Macedonia","Cape Verde":"Cabo Verde","Macao":"Macau","North Korea":"Democratic People's Republic of Korea","Republic of the Congo":"Congo","Palestine":"","Greenland":"Greenland"};
 const UNSAFE=new Set(["Georgia","Guinea","Niger"]); // a US state, a kind of pig and a fungus: these names are never searched on their own
 const place=s=>s.split(",").map(x=>{const [l,...alt]=x.trim().split("/"),h=HEADING[l]===undefined?l:HEADING[l];return {l,w:[...(UNSAFE.has(l)?[]:[l]),...alt,...(TOWNS[l]||[])],m:h?[h]:[],p:[],a:[]};});
@@ -521,10 +528,10 @@ const PEOPLE=L(`Newborns|newborn;newborns;neonatal;neonates|Infant, Newborn
 Children under 5|under-five;under five;under-5;infants;preschool children;toddlers|Infant;Child, Preschool
 School-age children|school children;schoolchildren;school-age;children|Child
 Adolescents|adolescent;adolescents;youth;teenagers;young people;~adolescence;~teenage;~young adults|Adolescent
-University students|university students;college students;undergraduates;medical students
+University students|university students;college students;undergraduates;~medical students
 Adults|adults|Adult
 Older adults|older adults;older people;elderly;geriatric;~older persons;~older patients;~ageing;~aging|Aged
-Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal|Pregnancy
+Pregnant women|pregnant;pregnancy;antenatal;prenatal;~gestational;~gestation;~maternal;~perinatal;~pregnancies;~expectant mothers;~~obstetric|Pregnancy
 New mothers|postpartum;postnatal;breastfeeding|Postpartum Period
 Women|women;females|Women
 Men|men;males|Men
@@ -532,44 +539,44 @@ Refugees and displaced people|refugees;refugee;internally displaced;asylum seeke
 Migrants|migrants;immigrants|Transients and Migrants
 Rural communities|rural;~remote areas|Rural Population
 People in urban slums|slum;slums;informal settlement;informal settlements;urban poor|Poverty Areas
-Health workers|health workers;healthcare workers;health personnel;nurses;physicians;~health care workers;~health professionals;~healthcare providers;~healthcare personnel;~medical staff;~hospital staff|Health Personnel
+Health workers|health workers;healthcare workers;health personnel;~nurses;~physicians;~health care workers;~health professionals;~healthcare providers;~healthcare personnel;~medical staff;~hospital staff;~doctors;~surgeons;~dentists;~medical personnel;~hospital personnel;~health care personnel;~health care providers;~health care professionals|Health Personnel
 Community health workers|community health workers;lady health workers|Community Health Workers
 Teachers|teachers;school staff|School Teachers
 People with disabilities|disability;disabilities;disabled|Persons with Disabilities
 Caregivers|caregivers;carers|Caregivers`);
-const MENTAL=L(`Depression|depression;depressive;~depressed|Depression;Depressive Disorder
-Anxiety|anxiety;~anxious|Anxiety;Anxiety Disorders
-Suicide and self-harm|suicide;suicidal;self-harm;~suicidality;~self-injury|Suicide;Self-Injurious Behavior
-Substance use|substance use;substance abuse;drug use;~alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~alcoholism|Substance-Related Disorders
+const MENTAL=L(`Depression|depression;depressive;~~depressed|Depression;Depressive Disorder
+Anxiety|anxiety;~anxious;~panic disorder;~phobia;~obsessive-compulsive|Anxiety;Anxiety Disorders
+Suicide and self-harm|suicide;suicidal;self-harm;~suicidality;~self-injury;~self-injurious;~self-poisoning;~self-immolation|Suicide;Self-Injurious Behavior
+Substance use|substance use;substance abuse;drug use;~alcohol use;~addiction;~illicit drug;~drug abuse;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~alcoholism;~drug dependence;~drug misuse;~substance misuse;~cannabis;~marijuana;~cocaine;~methamphetamine|Substance-Related Disorders
 Trauma and PTSD|PTSD;post-traumatic stress;posttraumatic stress|Stress Disorders, Post-Traumatic
-Psychosis|psychosis;psychotic;schizophrenia|Psychotic Disorders
+Psychosis|psychosis;psychotic;~schizophrenia;~psychoses;~schizoaffective|Psychotic Disorders
 Autism|autism;autistic|Autism Spectrum Disorder
 ADHD|ADHD;attention deficit|Attention Deficit Disorder with Hyperactivity
-Eating disorders|eating disorder;eating disorders;anorexia;bulimia|Feeding and Eating Disorders
+Eating disorders|eating disorder;eating disorders;~anorexia;~bulimia|Feeding and Eating Disorders
 Stigma|stigma;~stigmatization;~stigmatized|Social Stigma
 Help-seeking|help-seeking;help seeking|Help-Seeking Behavior
-Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress|Burnout, Professional;Stress, Psychological`);
+Stress and burnout|burnout;psychological stress;~occupational stress;~work stress;~emotional exhaustion;~perceived stress;~emotional stress;~job stress;~compassion fatigue|Burnout, Professional;Stress, Psychological`);
 const MATERNAL=L(`Preterm birth|preterm;premature birth|Premature Birth
 Stillbirth|stillbirth;stillbirths|Stillbirth
 Low birth weight|low birth weight;low birthweight|Infant, Low Birth Weight
-Pre-eclampsia|preeclampsia;pre-eclampsia;gestational hypertension|Pre-Eclampsia
+Pre-eclampsia|preeclampsia;pre-eclampsia;~gestational hypertension;~eclampsia;~hypertensive disorders of pregnancy|Pre-Eclampsia
 Gestational diabetes|gestational diabetes|Diabetes, Gestational
-Anaemia|anemia;anaemia;~anemic;~anaemic;~iron deficiency|Anemia
-Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~undernourished;~underweight;~nutritional status;~nutritional deficiency|Malnutrition
+Anaemia|anemia;anaemia;~anemic;~anaemic;~~iron deficiency;~iron-deficient;~~hemoglobin;~~haemoglobin|Anemia
+Stunting and wasting|stunting;stunted;wasting;undernutrition;malnutrition;~malnourished;~undernourished;~underweight;~~nutritional status;~nutritional deficiency;~nutritional deficiencies;~micronutrient deficiency;~vitamin deficiency;~kwashiorkor;~thinness;~~nutritional|Malnutrition
 Maternal deaths|maternal mortality;maternal death;maternal deaths|Maternal Mortality
-Newborn deaths|neonatal mortality;infant mortality|Infant Mortality
-Family planning|family planning;contraception;contraceptive;~birth spacing;~unmet need|Contraception;Family Planning Services
-Caesarean birth|cesarean;caesarean|Cesarean Section
+Newborn deaths|neonatal mortality;~infant mortality;~perinatal mortality;~neonatal deaths;~infant deaths|Infant Mortality
+Family planning|family planning;contraception;contraceptive;~birth spacing;~~unmet need;~birth control;~intrauterine device|Contraception;Family Planning Services
+Caesarean birth|cesarean;caesarean;~c-section|Cesarean Section
 Breastfeeding|breastfeeding;breast feeding;~breastfed;~breast milk;~lactation;~breast-feeding|Breast Feeding`);
 const DISEASE=L(`Diabetes|diabetes;diabetic;~T2DM;~hyperglycemia;~hyperglycaemia;~glycemic control;~glycaemic control|Diabetes Mellitus
-High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~elevated blood pressure;~blood pressure;~antihypertensive|Hypertension
-Heart disease|cardiovascular disease;heart disease;~cardiovascular;~cardiac;~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart;~atherosclerosis;~arrhythmia;~atrial fibrillation|Cardiovascular Diseases
-Stroke|stroke;~cerebrovascular|Stroke
+High blood pressure|hypertension;high blood pressure;~hypertensive;~raised blood pressure;~elevated blood pressure;~~blood pressure;~antihypertensive|Hypertension
+Heart disease|cardiovascular disease;heart disease;~cardiovascular;~~cardiac;~~coronary;~myocardial infarction;~heart failure;~heart attack;~ischemic heart;~ischaemic heart;~atherosclerosis;~arrhythmia;~atrial fibrillation;~angina;~cardiomyopathy;~vascular disease|Cardiovascular Diseases
+Stroke|stroke;~cerebrovascular;~cerebral infarction;~brain infarction;~intracerebral hemorrhage|Stroke
 Cancer|cancer;neoplasm;tumour;tumor;~carcinoma;~malignancy;~malignancies;~leukemia;~leukaemia;~lymphoma;~oncology|Neoplasms
 Asthma|asthma;~asthmatic;~wheeze;~wheezing|Asthma
 COPD|COPD;chronic obstructive pulmonary;~chronic bronchitis;~emphysema|Pulmonary Disease, Chronic Obstructive
-Obesity|obesity;overweight;~obese|Obesity
-Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~renal;~nephropathy;~dialysis;~glomerulonephritis;~albuminuria;~proteinuria|Kidney Diseases
+Obesity|obesity;overweight;~obese;~adiposity;~~body mass index|Obesity
+Kidney disease|kidney disease;renal disease;~kidney failure;~renal failure;~kidney injury;~~renal;~nephropathy;~dialysis;~glomerulonephritis;~~albuminuria;~~proteinuria;~CKD;~~glomerular|Kidney Diseases
 Tuberculosis|tuberculosis;~MDR-TB;~tuberculous|Tuberculosis
 HIV|HIV;AIDS;~antiretroviral|HIV Infections
 Malaria|malaria;~plasmodium|Malaria
@@ -579,75 +586,75 @@ Polio|polio;poliomyelitis;~poliovirus|Poliomyelitis
 Measles|measles|Measles
 COVID-19|COVID-19;SARS-CoV-2;~COVID;~coronavirus disease|COVID-19
 Diarrhoea|diarrhea;diarrhoea;~diarrheal;~diarrhoeal;~gastroenteritis;~cholera;~rotavirus|Diarrhea
-Pneumonia|pneumonia;~respiratory infection;~respiratory infections;~lower respiratory|Pneumonia
-Antibiotic resistance|antimicrobial resistance;antibiotic resistance;~drug-resistant;~drug resistance;~antibiotic-resistant;~antimicrobial-resistant;~multidrug-resistant;~multidrug resistance;~resistance genes;~resistant bacteria;~ESBL;~extended-spectrum;~carbapenem-resistant;~colistin resistance;~MRSA|Drug Resistance, Microbial
+Pneumonia|pneumonia;~~respiratory infection;~~respiratory infections;~~lower respiratory;~bronchopneumonia;~pneumonitis|Pneumonia
+Antibiotic resistance|antimicrobial resistance;antibiotic resistance;~drug-resistant;~drug resistance;~antibiotic-resistant;~antimicrobial-resistant;~multidrug-resistant;~multidrug resistance;~resistance genes;~resistant bacteria;~ESBL;~extended-spectrum;~carbapenem-resistant;~colistin resistance;~MRSA;~methicillin-resistant;~vancomycin-resistant;~beta-lactamase;~antimicrobial susceptibility;~antibiotic susceptibility|Drug Resistance, Microbial
 Respiratory disease|respiratory disease;respiratory illness;lung disease;respiratory health;respiratory problem;breathing problem;~asthma;~COPD;~chronic obstructive pulmonary;~pneumonia;~bronchitis;~bronchiolitis;~respiratory infection;~respiratory tract infection;~respiratory symptom;~respiratory morbidity;~lung function;~pulmonary function;~wheeze;~pulmonary disease|Respiratory Tract Diseases
 Long-term illness|noncommunicable disease;non-communicable disease;chronic disease;chronic illness;~NCDs;~multimorbidity;~diabetes;~hypertension;~cardiovascular disease|Noncommunicable Diseases;Chronic Disease
 Zoonotic disease|zoonosis;zoonoses;zoonotic;zoonotic disease;one health;~brucellosis;~leptospirosis;~rabies;~anthrax;~avian influenza;~Q fever;~Crimean-Congo|Zoonoses;One Health
 Mosquito-borne disease|mosquito-borne;vector-borne;vector-borne disease;~arbovirus;~dengue;~malaria;~chikungunya;~zika;~leishmaniasis|Vector Borne Diseases
 Foodborne disease|foodborne;food-borne;food safety;food poisoning;~food contamination;~foodborne pathogen;~aflatoxin|Foodborne Diseases;Food Safety
-Rabies|rabies;dog bite;~animal bite|Rabies
+Rabies|rabies;~dog bite;~animal bite|Rabies
 Skin disease|skin disease;~dermatitis;~eczema;~scabies;~psoriasis;~fungal infection|Skin Diseases
 Eye disease|eye disease;visual impairment;vision loss;blindness;~cataract;~glaucoma;~trachoma;~refractive error;~retinopathy|Eye Diseases
-Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~tooth loss|Oral Health;Tooth Diseases
-Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic|Wounds and Injuries
-Dementia|dementia;alzheimer;~cognitive decline;~cognitive impairment|Dementia
+Oral health|oral health;dental health;~dental caries;~tooth decay;~periodontal;~periodontitis;~oral hygiene;~tooth loss;~gingivitis;~~dental|Oral Health;Tooth Diseases
+Injuries|injury;injuries;~burns;~falls;~drowning;~road traffic;~trauma;~fracture;~wounds|Wounds and Injuries
+Dementia|dementia;~alzheimer;~cognitive decline;~cognitive impairment;~memory impairment|Dementia
 Epilepsy|epilepsy;~epileptic;~seizures|Epilepsy
 Thalassaemia|thalassemia;thalassaemia;~hemoglobinopathy;~haemoglobinopathy|Thalassemia`);
-const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air|Air Pollution
-Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke|Air Pollution, Indoor
-Extreme heat|extreme heat;heatwave;heat wave;high temperature;heat exposure;heat stress;~heat-related;~hot weather;~ambient temperature;~high temperatures|Extreme Heat;Heat Stress Disorders
+const ENVIRON=L(`Air pollution|air pollution;smog;particulate matter;PM2.5;air quality;~PM10;~air pollutant;~ambient air;~nitrogen dioxide;~sulfur dioxide;~ozone;~polluted air;~traffic-related;~diesel exhaust;~household air pollution;~indoor air;~airborne particles;~black carbon;~vehicle emissions|Air Pollution
+Indoor smoke|household air pollution;indoor air pollution;biomass fuel;cooking smoke;~biomass smoke;~solid fuel;~cookstove;~clean cooking;~indoor smoke;~indoor air quality|Air Pollution, Indoor
+Extreme heat|extreme heat;heatwave;heat wave;~~high temperature;heat exposure;heat stress;~heat-related;~hot weather;~~ambient temperature;~~high temperatures;~heat stroke;~heat exhaustion;~heat illness;~hyperthermia|Extreme Heat;Heat Stress Disorders
 Climate change|climate change;global warming;climate crisis;~climate variability;~extreme weather|Climate Change
 Floods|flood;floods;flooding|Floods
-Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water|Drinking Water
-Sanitation and hygiene|sanitation;hygiene;handwashing;~hand washing;~open defecation;~latrine;~toilet;~sewage|Sanitation;Hygiene
-Lead exposure|lead exposure;lead poisoning;blood lead|Lead Poisoning
-Pesticides|pesticide;pesticides;~insecticide;~organophosphate|Pesticides
-Noise|noise exposure;traffic noise;environmental noise|Noise
+Unsafe water|drinking water;water quality;unsafe water;water contamination;~contaminated water;~waterborne;~water supply;~groundwater;~well water;~potable water;~tap water;~household water|Drinking Water
+Sanitation and hygiene|sanitation;hygiene;~handwashing;~hand washing;~open defecation;~latrine;~toilet;~sewage;~hand hygiene|Sanitation;Hygiene
+Lead exposure|lead exposure;lead poisoning;blood lead;~lead toxicity;~lead levels;~plumbism|Lead Poisoning
+Pesticides|pesticide;pesticides;~insecticide;~organophosphate;~herbicide;~organochlorine;~paraquat;~carbamate;~glyphosate|Pesticides
+Noise|noise exposure;traffic noise;environmental noise;~noise pollution;~occupational noise;~noise-induced;~~noise|Noise
 Green space|green space;green spaces;greenness;urban parks;~urban green;~greenery;~tree cover|Parks, Recreational
-Solid waste|solid waste;waste management;landfill;~medical waste;~e-waste;~garbage|Waste Management
+Solid waste|solid waste;waste management;landfill;~medical waste;~e-waste;~garbage;~hazardous waste;~recycling;~incineration|Waste Management
 Plastics|microplastics;microplastic;plastic pollution|Microplastics
 Tobacco|smoking;tobacco;~cigarette;~smokers;~nicotine;~waterpipe|Tobacco Use;Smoking`);
-const ACTION=L(`Vaccination|vaccination;immunization;immunisation;vaccine|Vaccination;Immunization Programs
-Digital health and apps|digital health;mHealth;mobile health;telemedicine;telehealth|Telemedicine
+const ACTION=L(`Vaccination|vaccination;immunization;immunisation;vaccine;~vaccinated;~unvaccinated;~immunized|Vaccination;Immunization Programs
+Digital health and apps|digital health;mHealth;mobile health;telemedicine;telehealth;~eHealth;~teleconsultation;~telemonitoring;~remote monitoring;~telecare;~mobile app;~smartphone app;~text messaging|Telemedicine
 School programmes|school-based;school based|School Health Services
 Community programmes|community-based;community based|Community Health Services
-Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;counselling;counseling|Psychotherapy
+Talking therapies|psychotherapy;cognitive behavioural;cognitive behavioral;counselling;counseling;~behavior therapy;~behaviour therapy;~psychological intervention|Psychotherapy
 Peer support|peer support;peer-led;lay health worker|Peer Group
 Health education|health education;health literacy;awareness campaign|Health Education
 Nutrition support|nutrition intervention;supplementation;food fortification|Dietary Supplements
-Physical activity|physical activity;exercise;~sedentary;~physical inactivity;~physical fitness|Exercise
+Physical activity|physical activity;exercise;~sedentary;~physical inactivity;~physical fitness;~exercise training;~walking;~resistance training|Exercise
 Cash support|cash transfer;cash transfers;financial incentives
 Screening|screening;~early detection;~mammography|Mass Screening;Early Detection of Cancer
 Policy and law|health policy;policy analysis;legislation;regulation;governance;policymakers;policy makers;national policy|Health Policy[mh]
 Training health staff|capacity building;training programme;training program|Inservice Training
 Artificial intelligence|artificial intelligence;machine learning;deep learning|Artificial Intelligence`);
 /* Everyday words, with the words researchers use for the same thing. Used to understand what people type. */
-const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate;~medical resident|Physicians
+const LAY=L(`doctors|doctor;physician;medical officer;general practitioner;medical graduate;~medical resident;~surgeon;~clinician;~medical practitioner|Physicians
 early career|early career;early-career;junior doctor;young doctor;resident doctor;house officer;medical graduate;medical student;trainee
 brain drain|brain drain;physician migration;health worker migration;migration of health;emigration;intention to migrate;human capital flight;medical migration|Brain Drain;Emigration and Immigration
-nurses|nurse;~nursing staff;~nursing workforce;~midwives|Nurses
-health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider;~healthcare personnel;~medical staff;~hospital staff|Health Personnel;Health Workforce
+nurses|nurse;~nursing staff;~nursing workforce;~midwives;~nursing personnel;~~nursing|Nurses
+health workers|health worker;healthcare worker;health care worker;health personnel;health workforce;healthcare provider;~healthcare personnel;~medical staff;~hospital staff;~nurse;~physician;~doctor;~surgeon;~dentist;~medical personnel;~hospital personnel;~health care personnel;~health professional|Health Personnel;Health Workforce
 community health workers|community health worker;lady health worker;lay health worker|Community Health Workers
 job satisfaction|job satisfaction;work satisfaction;workplace satisfaction|Job Satisfaction
 salary|salary;salaries;remuneration;wages;pay satisfaction|Salaries and Fringe Benefits
 migration|migration;emigration;immigration;migrant|Emigration and Immigration
 unemployment|unemployment;unemployed;joblessness|Unemployment
-poverty|poverty;poor households;low-income;~low income;~socioeconomic status;~deprivation;~deprived;~disadvantaged;~impoverished|Poverty
+poverty|poverty;poor households;low-income;~low income;~~socioeconomic status;~deprivation;~deprived;~disadvantaged;~impoverished;~poor people;~homeless;~~socioeconomic;~~socio-economic|Poverty
 hospitals|hospital;tertiary care;secondary care|Hospitals
 primary care|primary care;primary health care;primary healthcare;basic health unit|Primary Health Care
 medical education|medical education;medical school;residency training;medical curriculum|Education, Medical
 smoking|smoking;tobacco;cigarette|Smoking
 vaping|vaping;e-cigarette;electronic cigarette|Vaping
 drug use|drug use;substance use;drug abuse;~addiction;~substance abuse;~illicit drug;~substance use disorder;~opioid;~injection drug;~inject drugs;~injecting drug;~drug users;~heroin;~cocaine|Substance-Related Disorders
-sleep|sleep;insomnia;~sleep quality;~sleep duration;~sleep disturbance;~sleepiness|Sleep;Sleep Wake Disorders
+sleep|sleep;~insomnia;~sleep quality;~sleep duration;~sleep disturbance;~sleepiness|Sleep;Sleep Wake Disorders
 screen time|screen time;smartphone use;digital media use;media use|Screen Time
-social media|social media;facebook;instagram;tiktok|Social Media
-gaming|video game;online gaming;internet gaming|Video Games
+social media|social media;~facebook;~instagram;~tiktok|Social Media
+gaming|video game;online gaming;internet gaming;~gaming;~video gaming;~computer game;~esports|Video Games
 bullying|bullying;cyberbullying;peer victimization|Bullying
-domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~physical abuse|Domestic Violence;Intimate Partner Violence
+domestic violence|domestic violence;intimate partner violence;spousal violence;~partner violence;~partner abuse;~domestic abuse;~spouse abuse;~abused women;~violence against women;~~physical abuse;~battered women;~family violence;~marital violence|Domestic Violence;Intimate Partner Violence
 child marriage|child marriage;early marriage;adolescent marriage|Marriage
-road accidents|road traffic accident;road accident;road traffic injury;traffic accident;road crash;~traffic injuries;~traffic crash;~motor vehicle;~road safety;~drunk driving;~car crash|Accidents, Traffic
+road accidents|road traffic accident;road accident;road traffic injury;traffic accident;road crash;~traffic injuries;~traffic crash;~motor vehicle;~road safety;~drunk driving;~car crash;~traffic crashes;~traffic collision;~traffic fatalities;~car accident;~vehicle crash;~driving under the influence;~drink driving;~~drivers|Accidents, Traffic
 heart attack|myocardial infarction;heart attack;acute coronary syndrome|Myocardial Infarction
 sugar|diabetes;diabetic;blood sugar|Diabetes Mellitus
 blood pressure|blood pressure;~hypertension;~hypertensive;~systolic|Blood Pressure;Hypertension
@@ -659,19 +666,19 @@ kidney failure|kidney failure;renal failure;~chronic kidney disease;~end-stage r
 medicines|medicine use;medication;drug access;essential medicines|Drugs, Essential
 antibiotics|antibiotic;antimicrobial;~antibacterial|Anti-Bacterial Agents
 out-of-pocket costs|out-of-pocket;catastrophic health expenditure;health expenditure|Health Expenditures
-health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~Sehat Sahulat;~universal health coverage|Insurance, Health
-climate|climate change;climate;global warming|Climate Change
+health insurance|health insurance;social health protection;~insurance coverage;~uninsured;~medicaid;~Sehat Sahulat;~~universal health coverage|Insurance, Health
+climate|climate change;climate;global warming;~weather;~rainfall;~seasonality;~meteorological;~humidity;~~temperature|Climate Change;Climate
 water|drinking water;water quality;safe water|Drinking Water
 toilets|sanitation;latrine;open defecation|Sanitation
 food insecurity|food insecurity;food security;hunger|Food Insecurity
 junk food|fast food;ultra-processed;junk food;sugar-sweetened|Fast Foods
-exercise|physical activity;exercise;sedentary|Exercise
+exercise|physical activity;exercise;sedentary;~exercise training;~walking;~resistance training;~physical inactivity;~physical fitness|Exercise
 women's health|women's health;reproductive health;maternal health|Women's Health
 periods|menstruation;menstrual hygiene;menstrual health|Menstruation
 miscarriage|miscarriage;spontaneous abortion;pregnancy loss|Abortion, Spontaneous
 misinformation|misinformation;disinformation;infodemic;rumours|Misinformation
 self-medication|self-medication;self medication;over-the-counter|Self Medication
-waste|solid waste;medical waste;waste management;landfill|Waste Management
+waste|solid waste;~medical waste;waste management;landfill|Waste Management
 poultry|poultry;chicken;broiler;laying hens;~avian;~poultry farm;~backyard flock|Poultry;Chickens
 livestock|livestock;cattle;farm animals;~cow;~buffalo;~goat;~sheep;~dairy;~veterinary|Livestock;Cattle
 farmers|farmer;farm worker;agricultural worker;~farmworker|Farmers
@@ -680,14 +687,40 @@ alcohol|alcohol;alcohol use;alcohol drinking;alcohol consumption;~alcoholism;~al
 sugary drinks|sugary drink;sugar-sweetened beverage;sugar-sweetened drink;soft drink;fizzy drink;~soda;~sweetened beverages|Sugar-Sweetened Beverages
 bed nets|bed net;bednet;mosquito net;~insecticide-treated net;~treated nets;~ITN;~LLIN|Insecticide-Treated Bednets;Mosquito Nets
 mortality|mortality;death;~fatality|Mortality
-zero dose|zero-dose;zero dose;unvaccinated children;missed vaccination;~incomplete vaccination;~incomplete immunization;~under-immunized;~vaccination coverage;~immunization coverage|Vaccination Coverage
-quality of life|quality of life;~HRQoL;~well-being;~wellbeing|Quality of Life
+zero dose|zero-dose;zero dose;unvaccinated children;missed vaccination;~incomplete vaccination;~incomplete immunization;~under-immunized;~~vaccination coverage;~~immunization coverage|Vaccination Coverage
+quality of life|quality of life;~HRQoL;~~well-being;~~wellbeing|Quality of Life
 antenatal care|antenatal care;prenatal care;~antenatal visit|Prenatal Care
-maternal health|maternal health;~maternal mortality;~maternal morbidity;~antenatal care;~pregnancy complications;~obstetric|Maternal Health
+treatment adherence|treatment adherence;medication adherence;medication compliance;treatment compliance;adherence to treatment;adherence to medication;~non-adherence;~nonadherence;~noncompliance;~non-compliance;~adherence|Medication Adherence;Patient Compliance;Treatment Adherence and Compliance
+maternal health|maternal health;~maternal mortality;~maternal morbidity;~antenatal care;~pregnancy complications;~~obstetric|Maternal Health
 health system|health system;health systems;~healthcare system;~health system strengthening|Delivery of Health Care
 loneliness|loneliness;social isolation|Loneliness;Social Isolation
-diet|diet;dietary;~eating habits;~food intake;~nutrition|Diet
-gender-based violence|gender-based violence;violence against women;~intimate partner violence;~domestic violence;~sexual violence|Gender-Based Violence`);
+diet|diet;dietary;~eating habits;~food intake;~~nutrition|Diet
+gender-based violence|gender-based violence;violence against women;~intimate partner violence;~domestic violence;~sexual violence|Gender-Based Violence
+kidney stones|kidney stone;renal stone;nephrolithiasis;urolithiasis;renal calculi;kidney calculi;~urinary stone;~urinary calculi|Kidney Calculi;Urolithiasis
+eczema|eczema;atopic dermatitis;atopic eczema|Dermatitis, Atopic;Eczema
+wound infection|wound infection;surgical site infection;postoperative infection;post-operative infection|Surgical Wound Infection;Wound Infection
+mosquito control|mosquito control;vector control;larvicide;larval control;~indoor residual spraying;~insecticide spraying;~fogging;~wolbachia;~~insecticide resistance;~~aedes aegypti|Mosquito Control
+hearing loss|hearing loss;hearing impairment;deafness;~hearing threshold;~threshold shift;~ototoxicity;~~hearing|Hearing Loss
+smoking cessation|smoking cessation;tobacco cessation;quit smoking;stop smoking;~quitting smoking;~nicotine replacement;~varenicline|Smoking Cessation
+cervical cancer|cervical cancer;cervical carcinoma;cancer of the cervix;~cervical intraepithelial;~cervical dysplasia;~cervical neoplasia;~cervical lesions|Uterine Cervical Neoplasms
+breast cancer|breast cancer;breast carcinoma;breast tumour;breast tumor;~mammary carcinoma|Breast Neoplasms
+lung cancer|lung cancer;lung carcinoma;lung tumour;lung tumor;~NSCLC;~mesothelioma|Lung Neoplasms
+back pain|back pain;low back pain;lumbago;~musculoskeletal pain;~~musculoskeletal|Back Pain
+head injury|head injury;head injuries;brain injury;head trauma;~brain injuries;~concussion;~skull fracture|Craniocerebral Trauma
+helmets|helmet;~headgear;~head protection|Head Protective Devices
+osteoporosis|osteoporosis;~osteoporotic;~osteopenia;~bone mineral density;~bone density;~bone loss|Osteoporosis
+HIV testing|HIV testing;HIV test;HIV screening;HIV counselling;HIV counseling;~HIV self-testing|HIV Testing
+postpartum depression|postpartum depression;postnatal depression;perinatal depression;~maternal depression;~puerperal depression|Depression, Postpartum
+teenage pregnancy|teenage pregnancy;adolescent pregnancy;~pregnant adolescents;~teenage mothers;~adolescent mothers;~early childbearing|Pregnancy in Adolescence
+vaccine hesitancy|vaccine hesitancy;vaccination hesitancy;vaccine refusal;vaccine acceptance;~vaccine confidence;~immunization refusal;~vaccination refusal;~~vaccine uptake|Vaccination Hesitancy;Vaccination Refusal
+cholera|cholera;~vibrio cholerae|Cholera
+snakebite|snakebite;snake bite;envenomation;~antivenom|Snake Bites
+hand washing|hand washing;handwashing;hand hygiene;hand disinfection;~hand sanitizer;~handrub;~hand rub|Hand Disinfection;Hand Hygiene
+worms|intestinal worms;helminth;helminthiasis;soil-transmitted;~ascaris;~hookworm;~trichuris;~schistosomiasis;~deworming;~roundworm;~filariasis|Helminthiasis
+food allergy|food allergy;food hypersensitivity;~peanut allergy;~milk allergy;~egg allergy;~food-allergic;~food sensitization|Food Hypersensitivity
+prisoners|prisoner;prison;inmate;incarcerated;~jail;~incarceration;~detainee;~custody;~offenders|Prisoners
+shift work|shift work;night shift;night work;shiftwork;~rotating shift;~shift workers;~~work schedule|Shift Work Schedule
+liver disease|liver disease;cirrhosis;~fatty liver;~liver injury;~liver fibrosis;~hepatocellular;~~hepatic|Liver Diseases`);
 /* What a study on any topic could look at. Each is compared with how often it is studied elsewhere. "{t}" is the topic, "{in}" the place. */
 const PROBES=L(`Trials|randomized;randomised;randomly assigned;randomly allocated;clinical trial;controlled trial||Randomized Controlled Trial
 Follow-up over time|cohort;longitudinal;prospective study;follow-up study;panel study|Cohort Studies[mh:noexp];Longitudinal Studies[mh:noexp];Prospective Studies[mh:noexp]
@@ -805,19 +838,21 @@ function homeOf(p){
 const clean=w=>String(w).replace(/["\\]/g," ").replace(/\s+/g," ").trim();
 const q2=ws=>ws.map(w=>`"${clean(w)}"`).join(" OR ");
 const noComma=ws=>ws.map(w=>clean(w).replace(/[,|:()]/g," ").replace(/\s+/g," ").trim());
-/* PubMed and Europe PMC match exact words, so "doctor" would miss "doctors". The other form is added for them. */
+/* PubMed, Europe PMC and DOAJ match exact words, so "doctor" would miss "doctors". The other form is added for them. */
 const formsMemo=new Map();
 function forms(ws){const k=ws.join("|");let o=formsMemo.get(k);if(o)return o;const have=new Set(ws.map(w=>w.toLowerCase()));o=[];
   ws.forEach(w=>{o.push(w);if(!/[a-z]{4}$/.test(w)||/^[A-Z]/.test(w)||ws.length>30)return;
-    const x=/(ss|us|is|ics|ing|ed|tion|ity|ness|ism|al|ic|ive|ous|ant|ary)$/.test(w)?"":/ies$/.test(w)?w.slice(0,-3)+"y":/(sh|ch|x|ss)es$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ies":/(sh|ch|x)$/.test(w)?w+"es":w+"s";
+    const x=/(ss|us|is|ics|ing|ed|tion|ity|ness|ism|al|ic|ive|ous|ant|ary|health|matter|dioxide|smog|ozone|water|asthma|malaria|cholera|pneumonia|an(a)?emia|diarrh(o)?ea)$/.test(w)?"":/ies$/.test(w)?w.slice(0,-3)+"y":/(sh|ch|x|ss)es$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ies":/(sh|ch|x)$/.test(w)?w+"es":w+"s";
     if(x&&!have.has(x.toLowerCase())){have.add(x.toLowerCase());o.push(x);}});formsMemo.set(k,o);return o;}
+/* DOAJ takes a search only in the web address, up to about 4,000 characters, so single words go without quotes and long word lists are shortened. */
+const bareOr=ws=>ws.map(w=>/^[A-Za-z\d]{2,}$/.test(w)&&!/^(and|or|not)$/i.test(w)?w:`"${clean(w)}"`).join(" OR ");
 const LANG={ // words -> "any of these words is in the title or abstract"
   pubmed:ws=>`(${ws.map(w=>`"${clean(w)}"[tiab]`).join(" OR ")})`,
   pmc:ws=>`(${ws.map(w=>`"${clean(w)}"[Title/Abstract]`).join(" OR ")})`,
   pmcbody:ws=>`(${ws.map(w=>`"${clean(w)}"[Body - All Words]`).join(" OR ")})`,
   epmc:ws=>`(${ws.map(w=>`TITLE_ABS:"${clean(w)}"`).join(" OR ")})`,
   openalex:ws=>`(${q2(noComma(ws))})`,
-  doaj:ws=>`(bibjson.title:(${q2(ws)}) OR bibjson.abstract:(${q2(ws)}))`,
+  doaj:ws=>`(title:(${bareOr(ws)}) OR abstract:(${bareOr(ws)}))`,
   eric:ws=>`(title:(${q2(ws)}) OR description:(${q2(ws)}))`,
   trials:ws=>`(${q2(ws)})`,
   scopus:ws=>`TITLE-ABS-KEY(${q2(ws)})`, wos:ws=>`TS=(${q2(ws)})`,
@@ -860,14 +895,18 @@ const bare=m=>m.replace(/\[[^\]]*\]$/,"");
 function meshTag(m,it){const t=/^(.*)(\[[^\]]*\])$/.exec(m);if(t)return `"${t[1]}"${t[2]}`;
   if(LOOSE.has(m)&&it.w.length)return "";
   return `"${m}"${BROAD.has(m)?"[majr]":"[mh]"}`;}
+/* Europe PMC keeps MeSH headings and authors' keywords in one field, without the narrower headings below them. Very broad headings and headings for age or sex are left out. */
+const PLAIN_HEADS=new Set([...BROAD,...LOOSE].flatMap(h=>[h.toLowerCase(),h.toLowerCase()+"s"]));
+function epmcKeys(it){const lo=new Set(it.loose||[]),l=[...it.m.map(bare).filter(m=>!BROAD.has(m)&&!LOOSE.has(m)),...it.w.filter(w=>!lo.has(w)&&!PLAIN_HEADS.has(w.toLowerCase())).slice(0,8)],have=new Set();
+  return l.filter(w=>!have.has(w.toLowerCase())&&have.add(w.toLowerCase())).map(w=>` OR KW:"${clean(w)}"`).join("");}
 function clause(db,it){ // one choice (or one idea of the topic) in one database's language
   if(it.raw)return rawClause(db,it.raw);
   const out=[];
   if(it.w.length||it.m.length||it.p.length){
     const near=it.near&&it.near.length&&it.w.length?it.near:[];
-    let s=it.w.length?LANG[db]((db==="pubmed"||db==="epmc")&&!it.plain?forms(it.w):near.length&&db!=="pmc"?[...new Set([...it.w,...near.slice(0,8)])]:it.w):"";
+    let s=it.w.length?LANG[db]((db==="pubmed"||db==="epmc"||db==="doaj"&&!(it.near||[]).length)&&!it.plain?forms(it.w):near.length&&db!=="pmc"?[...new Set([...(db==="doaj"?forms(it.w):it.w),...near.slice(0,8)])]:it.w):"";
     if(near.length&&NEAR[db])s=s.slice(0,-1)+" OR "+NEAR[db](near).join(" OR ")+")";
-    // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
+    if(db==="epmc"&&s)s=s.slice(0,-1)+epmcKeys(it)+")";
     const extra=db==="pubmed"?[...it.m.map(m=>meshTag(m,it)).filter(Boolean),...it.p.map(p=>`"${p}"[pt]`)]:[];
     if(extra.length)s=s?s.slice(0,-1)+" OR "+extra.join(" OR ")+")":`(${extra.join(" OR ")})`;
     if(!s)s=LANG[db](it.m.map(bare).concat(it.p).map(x=>{const k=x.indexOf(", ");return k>0?x.slice(k+2)+" "+x.slice(0,k):x;}));
@@ -892,9 +931,18 @@ const TIGHT=19;
 function trimmed(c,r,k){let n=7;const cut=x=>x&&!x.raw?{...x,w:x.w.slice(0,Math.max(1,n)),m:x.m.slice(0,1),p:x.p.slice(0,1),near:[]}:x,size=q=>(q.match(/ (AND|OR|NOT) /g)||[]).length;let o;
   do{const place=c.place&&!c.raw?cut(placeItem(c.place)):null;const parts=(c.raw?[{raw:c.raw}]:c.topic.filter(t=>!soft(t)).map(cut)).concat([place,cut(r),cut(k)].filter(Boolean)).map(it=>{let s=clause("pubmed",{...it,plain:true});return s;}).filter(Boolean),y=years(c,[r,k]);
     if(y&&y[0]>y[1])return null;o={q:parts.join(" AND ")+(y?" AND "+YEARQ.pubmed(y[0],y[1]):"")};n--;}while(size(o.q)>TIGHT&&n>0);return o;}
-function build(db,c,r,k){
+/* The same words must be used for the country and for the countries it is compared with, and for every angle. So what the longest of those searches needs decides how many words each part of the topic keeps. */
+const DOAJ_MAX=3900;let doajRest=0;
+const inSummary=x=>[x.w,x.a].filter(l=>l&&l.length).map(l=>`abstract:(${bareOr(l)})`).join(" AND "); // when counting, places are looked for in the summary alone, to save room
+const addr=q=>enc(q).length;
+function doajRoom(){if(!doajRest)doajRest=addr(inSummary(yardItem([COUNTRIES.reduce((a,b)=>b.w.join().length>a.w.join().length?b:a)])))+Math.max(...PROBES.map(p=>addr(clause("doaj",p))))+40;return DOAJ_MAX-doajRest;}
+function shorter(items,room){let l=items.map(x=>x&&!x.raw?{...x,near:(x.near||[]).slice(0,4)}:x);const size=()=>l.reduce((a,x)=>a+(x?addr(clause("doaj",x))+15:0),0);
+  while(size()>room){const at=l.reduce((b,x,i)=>x&&!x.raw&&(x.w.length>3||(x.near||[]).length)&&(b<0||x.w.length+(x.near||[]).length>l[b].w.length+(l[b].near||[]).length)?i:b,-1);if(at<0)break;const x=l[at];l[at]=x.near.length?{...x,near:x.near.slice(0,-1)}:{...x,w:x.w.slice(0,-1)};}return l;}
+function build(db,c,r,k,list){ // "list": for showing papers, where nothing has to be compared, so more words fit
   if(conn&&db==="pubmed")return trimmed(c,r,k);
-  const parts=(c.raw?[{raw:c.raw}]:[]).concat(ideasOf(c),[r,k].filter(Boolean)).map(it=>clause(db,it)).filter(Boolean);
+  if(db==="doaj"&&!c.raw&&!c.short){const o=build(db,{...c,topic:shorter(c.topic,list?DOAJ_MAX-60-[c.yard?null:placeItem(c.place),r,k].reduce((a,x)=>a+(x?addr(clause("doaj",x)):0),0):doajRoom()),short:list?"list":"count"},r,k);if(!o||addr(o.q)<=DOAJ_MAX)return o;
+    const at=c.yard?yardItem(c.yard):placeItem(c.place),[r2,k2,...t2]=shorter([r,k,...c.topic],DOAJ_MAX-(at?addr(inSummary(at)):0)-60);return build(db,{...c,topic:t2,short:"count"},r2,k2);}
+  const parts=(c.raw?[{raw:c.raw}]:[]).concat(ideasOf(c),[r,k].filter(Boolean)).map(it=>c.short==="count"&&(it.l==="yardstick"||isPlace(it))?inSummary(it):clause(db,it)).filter(Boolean);
   const y=years(c,[r,k]);
   if(y&&y[0]>y[1])return null; // the two choices never overlap in time
   let q=parts.join(" AND ");
@@ -928,8 +976,8 @@ const LONG=3500; // longer searches are sent in the body of the request, because
 async function getJSON(name,gap,url,text,later){
   for(let n=0;n<5;n++){
     await lane(name,gap,later);
-    let r;const long=name==="ncbi"&&url.length>LONG,cut=url.indexOf("?");
-    try{r=await fetch(long?url.slice(0,cut):url,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined,...(long?{method:"POST",body:new URLSearchParams(url.slice(cut+1))}:{})});}
+    let r;const long=(name==="ncbi"||name==="epmc")&&url.length>LONG,cut=url.indexOf("?");
+    try{r=await fetch(long?url.slice(0,cut)+(name==="epmc"?"POST":""):url,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined,...(long?{method:"POST",body:new URLSearchParams(url.slice(cut+1))}:{})});}
     catch(e){if(n<3){await sleep(1200*(n+1));continue;}throw {code:"network"};}
     if(r.status===429&&name==="openalex")throw {code:"quota"};
     if(r.status===429||r.status>=500){await sleep(1200*(n+1)+Math.random()*500);continue;}
@@ -973,8 +1021,8 @@ const DB={
  doaj:{name:"DOAJ",about:"Free-to-read journals, including many from South Asia, Africa and Latin America",size:"Over 10 million articles",par:3,
   url:(q,n)=>"https://doaj.org/api/search/articles/"+enc(q.replace(/\//g," "))+"?pageSize="+n,
   async count(o){return num((await getJSON("doaj",360,this.url(o.q,1),false,1)).total);},
-  async papers(o,n){const j=await getJSON("doaj",360,this.url(o.q,Math.min(n,100)));return withTotal(j.total,(j.results||[]).map(r=>{const b=r.bibjson||{},l=(b.link||[]).find(x=>/^https?:/.test(x.url||""))||{},d=doi(((b.identifier||[]).find(x=>x.type==="doi")||{}).id);return {title:strip(b.title),authors:(b.author||[]).map(a=>a.name).filter(Boolean),journal:(b.journal||{}).title||"",year:+b.year||null,doi:d,abstract:strip(b.abstract),free:l.url||"",url:d?"https://doi.org/"+d:l.url||"https://doaj.org/article/"+r.id};}));},
-  link:q=>"https://doaj.org/search/articles?source="+enc(JSON.stringify({query:{query_string:{query:q,default_operator:"AND"}}}))},
+  async papers(o,n){const j=await getJSON("doaj",360,this.url(o.q,Math.min(n,100)));return withTotal(j.total,(j.results||[]).map(r=>{const b=r.bibjson||{},l=(b.link||[]).find(x=>/^https?:/.test(x.url||""))||{},d=doi(((b.identifier||[]).find(x=>x.type==="doi")||{}).id);return {title:strip(b.title),authors:(b.author||[]).map(a=>a.name).filter(Boolean),journal:(b.journal||{}).title||"",kw:(b.keywords||[]).join("; "),year:+b.year||null,doi:d,abstract:strip(b.abstract),free:l.url||"",url:d?"https://doi.org/"+d:l.url||"https://doaj.org/article/"+r.id};}));},
+  link:q=>"https://doaj.org/search/articles?source="+enc(JSON.stringify({query:{query_string:{query:q.replace(/\b(title|abstract):\(/g,"bibjson.$1:("),default_operator:"AND"}}}))},
  eric:{name:"ERIC",about:"Education and school research, from the US Department of Education",size:"2 million records",par:4,
   url:(q,n)=>"https://api.ies.ed.gov/eric/?"+new URLSearchParams({search:q,rows:n,format:"json"}),
   async count(o){const j=await getJSON("eric",200,this.url(o.q,0),false,1);if(!j.response)throw {code:"query",message:((j.error||{}).msg)||""};return num(j.response.numFound);},
@@ -982,7 +1030,7 @@ const DB={
   link:q=>"https://eric.ed.gov/?q="+enc(q)}
 };
 function epmcPaper(a){const ft=((a.fullTextUrlList||{}).fullTextUrl||[]).find(x=>x.availabilityCode==="OA"||x.availabilityCode==="F")||{};
-  return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",pmcid:a.pmcid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
+  return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",pmcid:a.pmcid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),kw:((a.keywordList||{}).keyword||[]).join("; "),main:((a.meshHeadingList||{}).meshHeading||[]).filter(h=>h.majorTopic_YN==="Y"||[].concat((h.meshQualifierList||{}).meshQualifier||[]).some(q=>q.majorTopic_YN==="Y")).map(h=>h.descriptorName),retracted:((a.pubTypeList||{}).pubType||[]).includes("Retracted Publication"),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
 /* For paper lists only: NCBI's full-text library, the publishers themselves through Crossref (their shared register of articles), and arXiv and Zenodo through DataCite.
    None of them can be counted fairly against the others, so they never affect the map. */
 const wantWords=s=>[s.c.raw?s.c.text:"",...ideasOf(s.c).map(t=>t.w[0]||bare(t.m[0]||"")),...(s.c.place&&s.c.place.r?[s.c.place.c]:[]),...(s.c.raw?[]:s.c.topic.filter(soft).map(t=>t.w[0])),s.r&&!s.r.y&&s.r.w[0],s.k&&!s.k.y&&s.k.w[0]].filter(Boolean).join(" ").slice(0,300);
@@ -1010,7 +1058,7 @@ const dbName=d=>(DB[d]||EXTRA[d]||{name:"Paperguide"}).name;
 /* PubMed's own list comes without summaries, so they are fetched from Europe PMC in one go. */
 const summaryOf=new Map();
 async function addSummaries(list){
-  const put=p=>{const e=summaryOf.get(p.pmid);if(e){p.abstract=p.abstract||e.abstract;p.free=p.free||e.free;if(p.cited==null)p.cited=e.cited;}};
+  const put=p=>{const e=summaryOf.get(p.pmid);if(e){p.abstract=p.abstract||e.abstract;p.free=p.free||e.free;if(p.cited==null)p.cited=e.cited;p.kw=p.kw||e.kw;p.main=p.main||e.main;p.retracted=p.retracted||e.retracted;}};
   list.forEach(p=>p.pmid&&put(p));
   const need=[...new Set(list.filter(p=>p.pmid&&!p.abstract&&!summaryOf.has(p.pmid)).map(p=>p.pmid))],jobs=[];
   for(let i=0;i<need.length;i+=80){const ids=need.slice(i,i+80);jobs.push(getJSON("epmc",130,DB.epmc.url(`SRC:MED AND (${ids.map(x=>"EXT_ID:"+x).join(" OR ")})`,{pageSize:100,resultType:"core"})).then(j=>{((j.resultList||{}).result||[]).forEach(r=>summaryOf.set(r.pmid,epmcPaper(r)));}).catch(()=>{}));}
@@ -1037,10 +1085,38 @@ function about(country,T,A){
   if(t.size)return mine>most||/\b(refugee|displaced|migrant)/.test(T)&&mine>0&&a.size<2;
   return !mine||!a.size||mine>most||a.size<3&&mine>1;
 }
+/* How strongly is a paper about one thing that was asked for? 3: the title names it. About 2: the summary returns to it, names it in the aim, or it is a main heading or keyword.
+   About 1: one mention in the summary, or only a related word. 0: nothing. */
+const counters=new Map();
+function counter(w){let r=counters.get(w);if(!r){r=new RegExp("(?<![\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?(?![\\p{L}\\p{N}])","gu");counters.set(w,r);}return r;}
+const times=(t,w)=>(t.match(counter(w))||[]).length;
+const AIM=/\b(aim|aims|aimed|objective|objectives|purpose|sought|this study|this review|we (investigate|examine|assess|evaluate|explore|estimate|determine|describe|compare|identif|analy)\w*)\b/;
+const closeWords=x=>{const lo=x.loose||[];return x.w.filter(w=>!lo.includes(w));};
+function strength(x,T,A,p){
+  const lo=x.loose||[],w=closeWords(x),near=x.near||[];if(w.some(y=>names(T,y))||near.some(y=>nearby(T,y)))return 3;
+  let n=w.reduce((a,y)=>a+times(A,y),0);if(!n&&near.some(y=>nearby(A,y)))n=1;
+  let s=n>2?2.4:n===2?2:n?1.2:0;
+  if(n&&A.split(/(?<=[.?!:])\s+/).some(q=>AIM.test(q)&&w.some(y=>names(q,y))))s=Math.max(s,2.2);
+  if(p.kw&&w.some(y=>names(p.kw.toLowerCase(),y))||(p.main||[]).some(h=>x.m.includes(h)))s=Math.max(s,2);
+  if(s<1.6&&lo.some(y=>names(T,y)))return 1.6;
+  if(s<1){const l=lo.reduce((a,y)=>a+times(A,y),0);s=Math.max(s,l>1?1:l?.6:0);}return s;}
+/* A title is one statement, so words in it always belong together. In a summary, "maternal" beside "nutrition" says more than each of them in a different sentence. */
+function besides(t,a,b){const at=x=>closeWords(x).flatMap(w=>[...t.matchAll(counter(w))].map(m=>[m.index,m.index+m[0].length])),y=at(b);
+  return at(a).some(p=>y.some(q=>{const d=Math.max(p[0]-q[1],q[0]-p[1]);return d>=0&&d<=40&&!/[.;]\s/.test(t.slice(Math.min(p[1],q[1]),Math.max(p[0],q[0])));}));}
+const STRONG=1.8; // every part of the topic, and the place, must be at least this strong, and the parts must be named together somewhere
+function match(s,p,needs,at,T,A){
+  const l=needs.map(x=>strength(x,T,A,p));
+  if(at){const c=COUNTRY.get(s.c.place.c),own=s.c.place.r?0:countriesIn(A).get(c.l)||0;l.push(said(at,T)||!s.c.place.r&&countriesIn(T).has(c.l)?3:Math.min(2.4,1+.5*(own+at.w.reduce((a,w)=>a+(w===c.l?0:times(A,w)),0))));}
+  if(!l.length)return;const v=l.map(x=>x||.8),low=Math.min(...v);let z=.6*low+.4*v.reduce((a,b)=>a+b,0)/v.length+Math.min(.2,p.src.length*.04);
+  const k=needs.length,by=[0,0];for(let i=1;i<k;i++){by[0]+=l[i-1]===3&&l[i]===3;by[1]+=besides(A,needs[i-1],needs[i]);}
+  if(k>1)z+=(.6*by[0]+.3*by[1])/(k-1);if(needs.some(x=>x.w[0]&&names(T,x.w[0])))z+=.15*needs.filter(x=>x.w[0]&&names(T,x.w[0])).length/k;z+=.15*needs.filter(x=>(p.main||[]).some(h=>x.m.includes(h))).length/Math.max(1,k);
+  p.strong=low>=STRONG&&(k<2||by[0]+by[1]>0||l.slice(0,k).every(x=>x===3));
+  p.score=z+Math.min(.05,p.score*.05);
+}
 function rate(s,p){
   const at=placeItem(s.c.place),needs=[...ideasOf(s.c).filter(x=>x!==at),s.r,s.k].filter(x=>x&&!x.y&&x.w.length),T=p.title.toLowerCase(),A=(p.abstract||"").toLowerCase(),all=T+" . "+A;
-  let miss=0,sc=0,core=true;
-  needs.forEach(x=>{if(said(x,T))sc+=2;else if(A&&said(x,all))sc+=1;else{miss++;if(x!==s.k)core=false;}});
+  let miss=0,core=true;p.kw=p.kw||"";const kws=p.kw.toLowerCase();
+  needs.forEach(x=>{if(!said(x,T)&&!(A&&said(x,all))&&!(kws&&said(x,kws))){miss++;if(x!==s.k)core=false;}});
   /* Three ways a paper can qualify: its title and summary mention everything; or PubMed matched it, where a librarian filed it under what the words don't say;
      or it has no summary to read, a database matched the whole search, and the title itself names all but one of the things asked for. */
   const exact=p.src.some(d=>!["crossref","paperguide","pmc","books","aff"].includes(d)),first=needs[0],inTitle=needs.filter(x=>said(x,T)).length;
@@ -1053,11 +1129,11 @@ function rate(s,p){
     const country=COUNTRY.get(s.c.place.c),there=said(at,all)||!s.c.place.r&&countriesIn(all).has(country.l)||p.src.includes("pubmed")&&!(p.src.length===1&&p.src[0]==="aff");
     if(!there){p.where=p.src.includes("aff")?"team":"no";p.fit=p.where==="team"&&p.fit;p.inside=false;if(p.where==="no")p.core=false;}
     else if(!about(country,T,A)){p.where="abroad";p.away=p.fit;p.fit=false;}
-    else if(said(at,T)||!s.c.place.r&&countriesIn(T).has(country.l))sc+=2;else sc+=1;
   }
-  const n=needs.length+(at?1:0);p.score+=n?sc/n*.12:0;
-  if(!s.c.raw)s.c.topic.forEach(x=>{if(soft(x)&&said(x,all)){p.score+=.12;p.also=true;}});
-  p.unrev=UNREVIEWED.test(p.home);if(p.unrev)p.score*=.45; // journals first, then preprints and uploads
+  match(s,p,needs,at,T,A);
+  if(!s.c.raw)s.c.topic.forEach(x=>{if(soft(x)&&said(x,all)){p.score+=.25;p.also=true;}});
+  p.retracted=p.retracted||/^\W*(retracted|withdrawn)\b/i.test(p.title)||/^\W*retracted(?=\W|[A-Z]|$)/.test((p.abstract||"").replace(/^R/,"r"));if(p.retracted){p.score-=9;p.strong=false;}
+  p.unrev=UNREVIEWED.test(p.home);if(p.unrev)p.score*=.75; // journals first, then preprints and uploads
 }
 /* Papers by researchers based in the country that don't say where the study was done. Kept apart from the rest. */
 async function teamPapers(s,n){
@@ -1071,14 +1147,16 @@ async function trialsFor(c,r,k){
 }
 /* Same paper from several databases -> one entry. Papers ranked high by more databases come first. */
 const NOT_A_PAPER=/^(new )?(highlights?|editorial board|issue information|table of contents|contents|front matter|back matter|cover( image)?|index|in this issue|masthead|calendar|erratum|corrigendum|announcements?|news|abstracts?|poster (session|abstracts?)|(author|subject) index)\.?$/i;
+/* Notices about another paper. A paper that was itself retracted stays in the list, last and labelled. */
+const NOTICE=/^\W*(retraction( note| notice)?|(author |publisher )?correction( to)?|corrigendum( to)?|erratum( to)?|expression of concern|withdrawal|comment on|reply to|response to comments?( on)?)\s*[:“”"'‘]|[-–—:.(\[]\s*(corrigendum|erratum|correction|retraction notice)\W*$/i;
 function mergePapers(lists){
   const byKey=new Map(),out=[];
   lists.forEach(({db,list})=>list.forEach((p,i)=>{
-    if(!p.title||NOT_A_PAPER.test(p.title.trim()))return;
+    if(!p.title||NOT_A_PAPER.test(p.title.trim())||NOTICE.test(p.title))return;
     const tk="t:"+p.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"").slice(0,120),ks=[p.doi&&"d:"+p.doi,p.pmid&&"p:"+p.pmid,tk].filter(Boolean);
     let e=ks.map(k=>byKey.get(k)).find(Boolean);
     if(!e){e={...p,src:[],score:0};out.push(e);}
-    else for(const f of["doi","pmid","pmcid","publisher","abstract","free","journal","year","url"])if(!e[f]&&p[f])e[f]=p[f];
+    else for(const f of["doi","pmid","pmcid","publisher","abstract","free","journal","year","url","kw","main","retracted"])if(!e[f]&&p[f])e[f]=p[f];
     if(p.cited!=null)e.cited=Math.max(e.cited||0,p.cited);
     if((p.authors||[]).length&&!(e.authors||[]).length)e.authors=p.authors;
     if(!e.src.includes(db)){e.src.push(db);e.score+=1/(8+i);}
@@ -1130,16 +1208,17 @@ const isPlace=x=>PLACE.has(x.l)||/, /.test(x.l)&&COUNTRY.has(x.l.split(", ").pop
 const DICT=new Map();
 const subjects=GROUPS.filter(g=>g.id!=="years"&&g.id!=="design").flatMap(g=>g.items);
 subjects.forEach(i=>DICT.has(i.l.toLowerCase())||DICT.set(i.l.toLowerCase(),i)); // names first, so "Lahore" means the city and not its province
+LAY.forEach(i=>DICT.has(i.l)||DICT.set(i.l,i)); // "nurses" means nurses, not every health worker
 subjects.forEach(i=>(i.key||i.w).forEach(w=>[w,w+"s",w.replace(/([^s])s$/,"$1")].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 LAY.forEach(i=>[i.l,...(i.key||i.w)].forEach(w=>[w,w+"s"].forEach(k=>DICT.has(k.toLowerCase())||DICT.set(k.toLowerCase(),i))));
 const KIDS={l:"children",w:["children","child","infants","paediatric","pediatric"],m:["Child","Infant"],p:[],a:[]};
 const WHO=NAMES([...PEOPLE,KIDS]);
-Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","dirty air":"Air pollution","breathing problems":"Respiratory disease","lung diseases":"Respiratory disease","respiratory diseases":"Respiratory disease","respiratory illnesses":"Respiratory disease","amr":"Antibiotic resistance","ncd":"Long-term illness","ncds":"Long-term illness","chronic diseases":"Long-term illness","maternal mortality":"Maternal deaths","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"childhood":KIDS,"children":KIDS,"child":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
+Object.entries({"mental health":EXAMPLES[0].c[0],"kids":"School-age children","teens":"Adolescents","teenage":"Adolescents","vaccines":"Vaccination","immunizations":"Vaccination","pollution":"Air pollution","dirty air":"Air pollution","breathing problems":"Respiratory disease","lung diseases":"Respiratory disease","respiratory diseases":"Respiratory disease","respiratory illnesses":"Respiratory disease","amr":"Antibiotic resistance","ncd":"Long-term illness","ncds":"Long-term illness","chronic diseases":"Long-term illness","maternal mortality":"Maternal deaths","heat":"Extreme heat","heat stress":"Extreme heat","tb":"Tuberculosis","mothers":"New mothers","elderly people":"Older adults","diabetics":"Diabetes","uk":"United Kingdom","usa":"United States","school":"School programmes","schools":"School programmes","students":"University students","nutrition":EXAMPLES[5].c[0],"maternal nutrition":EXAMPLES[5].c[0],"childhood":KIDS,"children":KIDS,"child":KIDS,"child health":KIDS,"children's health":KIDS,"childrens health":KIDS,"babies":"Newborns"}).forEach(([k,v])=>DICT.set(k,typeof v==="string"?findItem(v):v));
 const FILLER=/^(the|a|an|of|to|its|their|about|what|which|how|why|when|where|does|do|did|is|are|was|were|can|could|we|i|my|me|by|at|as|or|this|that|there|paper|papers|article|articles|literature|review|reviews|evidence|regarding|related|towards|toward|latest|recent|new|research|studies|study|effect|effects|impact|impacts|role|influence|association|associations|relationship|relationships|link|links|prevalence|burden|risk|risks|factors|factor|determinants|causes|between|people|patients|population|populations|issues|problems|living|who|have|using|use|access|status|level|levels|outcomes|outcome)$/;
 const NOT_A_TERM=/^(sugar|periods|heat|water|waste|school|schools|medicines|pollution|climate|uk|usa|us|flu|tb|mothers|babies|kids|toilets|exercise|migration|gaming|early career|child|children|students)$/;
 /* Words for where a study took place, or what was done about a problem, narrow a topic too much ("tobacco control", "poultry farms").
    Papers that have them come first, but they aren't required. */
-const SETTING=/^(control|management|programmes?|programs?|initiatives?|situation|scenario|community|communities|farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
+const SETTING=/^(outbreaks?|epidemics?|control|management|programmes?|programs?|initiatives?|situation|scenario|community|communities|farms?|farming|settings?|area|areas|regions?|sites?|villages?|households?|fields?|markets?|districts?|cities|towns?|countries|sector|sectors)$/i;
 const idea=(l,w,m,a)=>({l,w,m:m||[],p:[],a:a||[]});
 function understand(text){
   const ex=EXAMPLES.find(e=>e.t.toLowerCase()===text.trim().toLowerCase());if(ex)return {ideas:copyOf(ex.c),unknown:[],parts:[]};
@@ -1158,7 +1237,7 @@ function understand(text){
   });
   // "sugar" is everyday speech for diabetes, except beside teeth, food or weight
   const sweet=ideas.findIndex(x=>x.w[0]==="diabetes"&&/\bsugar\b/i.test(text)&&!/diabet/i.test(text));
-  if(sweet>=0&&/\b(teeth|tooth|dental|caries|oral|cavit\w*|drinks?|beverages?|obes\w*|overweight|weight|diet\w*|food|foods|intake|tax|consumption)\b/i.test(text))ideas[sweet]=copyOf({...DICT.get("dietary sugar"),key:undefined});
+  if(sweet>=0&&/\b(teeth|tooth|dental|caries|oral|cavit\w*|drinks?|beverages?|obes\w*|overweight|weight|diet\w*|food|foods|intake|tax|consumption)\b/i.test(text)){const x=ideas[sweet],y=copyOf({...DICT.get("dietary sugar"),key:undefined});ideas[sweet]=y;parts.forEach(p=>{p.ideas=p.ideas.map(i=>i===x?y:i);});}
   // a bare "health" adds nothing once there is a real subject
   const strong=ideas.filter(x=>!/^(public |global )?health$/.test(x.w[0]));
   return {ideas:strong.length?strong:ideas,unknown:unknown.filter(u=>strong.length?strong.includes(u):true),parts};
@@ -1225,7 +1304,7 @@ async function resolve(it){
 }
 /* Adds the official heading, its other names and its narrower subjects. "Quick" only asks whether MeSH knows the phrase, and is used while a long phrase is being split. */
 async function enrich(it,quick){if(SETTING.test(it.w[0]))return true;const r=await lookup(it.w[0],!quick);if(!r)return false;if(!it.m.includes(r.heading))it.m.push(r.heading);
-  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);put(r.under||[],18);return true;}
+  const put=(l,n)=>l.slice(0,n).forEach(w=>{if(!it.w.some(x=>x.toLowerCase()===w.toLowerCase()))it.w.push(w);});put(r.words,6);if(!BROAD.has(r.heading))put(r.under||[],18);return true;}
 /* "Heat stroke" is one illness, not "heat" and "stroke": a phrase with its own subject heading is kept whole. */
 /* "HPV vaccine": every pairing of the words for its parts (papillomavirus, vaccination, immunization…), to be found near each other. */
 function pairUp(whole){
@@ -1304,6 +1383,57 @@ async function countGaps(c,dbs,live,paint){
     await Promise.all(Array.from({length:d==="pubmed"&&keys.ncbi?5:DB[d].par},work));if(dead)g.fails[d]=dead;}));
   if(!live())return g;await secondLook(g,dbs);g.busy=false;for(const d in g.res)if(g.res[d].R[0]==null||!(g.res[d].T>0))delete g.res[d];return g;
 }
+/* ================= 7. What authors say is missing ================= */
+/* The counts can only show what is studied less here than elsewhere. Authors often mean something else: hardly any studies exist.
+   So the radar also looks for sentences such as "longitudinal studies are needed" in summaries on the topic, and shows them with their source. */
+const GAP_WORDS=["few studies","few data","limited research","limited evidence","limited data","limited studies","limited information","lack of research","lack of evidence","lack of data","lack of studies","lack of longitudinal","paucity of","dearth of","scarcity of","scarce","little is known","little research","little evidence","research gap","research gaps","knowledge gap","knowledge gaps","evidence gap","evidence gaps","gaps in","understudied","under-researched","underexplored","under-explored","underrepresented","future research","future studies","further research","further studies","more research","more studies","longitudinal studies","no studies","no study","not been studied","poorly understood","remains unclear","research is needed","studies are needed"];
+const SECTION_HEADS="(?:Conclusions?|Results|Methods|Methodology|Background|Objectives?|Discussion|Interpretation|Findings|Introduction|Design|Setting|Aims?|Purpose|Main|Participants|Implications|Recommendations?|Limitations)";
+const sentences=t=>String(t||"").replace(new RegExp("([.?!;:)a-z0-9%])("+SECTION_HEADS+")(?=[A-Z:])","g"),"$1 \u0001").split(/\u0001|(?<=[.?!;])\s+(?=[A-Z(\d])/).map(s=>s.trim()).filter(Boolean);
+const STUDIES="(?:stud(?:y|ies)|research|evidence|data|literature|trials?|evaluations?|investigations?|surveys?|analys[ie]s)",WORD="(?:[\\w\u2010-\u2015'’/-]+,?\\s+)";
+/* Each rule is a way of saying that research is missing. The angle must be named inside the match, or within so many letters before and after it. */
+const CUES=[
+  [new RegExp("\\b(?:no|few|fewer|limited|scarce|scant|sparse|insufficient|inadequate|little|lack(?:s|ing)?(?: of)?|paucity of|dearth of|absence of|scarcity of|shortage of|minimal|only (?:one|two|three|a few))\\s+(?!significant|further|knowledge)"+WORD+"{0,6}?"+STUDIES+"\\b","gi"),20,75],
+  [new RegExp("\\b"+STUDIES+"\\b[^.;]{0,110}?\\b(?:is|are|remains?|were|was|being)\\s+"+WORD+"{0,2}?(?:limited|scarce|lacking|sparse|scant|insufficient|missing|needed|required|warranted|necessary|absent|rare|essential|recommended|understudied|underexplored)\\b","gi"),45,60],
+  [new RegExp("\\b(?:future|further|more|additional|larger|subsequent)\\s+"+WORD+"{0,5}?(?:"+STUDIES+"|work|efforts)\\b[^.;]{0,150}","gi"),0,0],
+  [new RegExp("\\b(?:need|call)(?:s|ed|ing)?\\s+(?:for|to conduct|to undertake)\\s+[^.;]{0,120}?"+STUDIES+"\\b[^.;]{0,40}","gi"),0,0],
+  [/\b(?:under-?(?:studied|researched|explored|investigated|represented)|not (?:yet )?been (?:\w+ )?(?:studied|investigated|explored|examined|documented)|poorly (?:understood|studied|documented)|little is known|remains? (?:largely |poorly |relatively )?(?:unclear|unknown|unexplored|undocumented)|largely absent from)\b/gi,110,110],
+  [/\b(?:(?:research|evidence|data|critical|important|significant|major|key|existing) )?gaps?\s+(?:in|on|regarding|about|remain|exist|include)\b(?! practice| care| access| service| key)[^.;]{0,120}/gi,0,0]];
+const CROSS=/\b(?:most|majority|mainly|mostly|largely|predominantly|dominated by|all)\b[^.;]{0,45}\bcross-sectional\b/i; // "mostly cross-sectional" means that nobody followed people over time
+const NAMES_ANGLE={
+  "Trials":/\b(randomi[sz]ed|trials?|interventional|intervention(?:-based)? (?:studies|research|trials)|experimental (?:studies|designs?|research)|(?:test|evaluat|assess|develop)\w*[^.;]{0,40}interventions?|(?:effective|effectiveness|efficacy)[^.;]{0,20}interventions?|interventions?[^.;]{0,25}(?:effectiveness|efficacy))\b/i,
+  "Follow-up over time":/\b(longitudinal|cohort (?:studies|study|data|designs?)|longitudinal cohorts?|prospective|follow-?up (?:studies|study|data|period)|long-term (?:data|outcomes?|effects?|consequences|follow|stud\w+|evidence|impacts?|sustainab\w+|effectiveness))\b/i,
+  "People's experiences":/\b(qualitative|lived experiences?|experiences of|mixed-?methods?|patient-reported|(?:patients?|women|users?|caregivers?|community|stakeholders?)['’]?s? perspectives?)\b/i,
+  "Causes and risk factors":/\b(risk factors?|determinants|predictors|causal\w*|a?etiolog\w+|associated factors)\b/i,
+  "Children and teenagers":/\b(child\w*|adolescen\w*|pa?ediatric|infants?|youths?|neonat\w*|teen\w*)\b/i,
+  "Older people":/\b(older (?:adults|people|persons|patients|refugees|women|men)|elderly|geriatric|ageing|aging)\b/i,
+  "Women and men compared":/\b(gender(?:ed|s)?(?!-matched| matched)|sex[- ](?:differences?|specific|disaggregated|based)|among men|men['’]s|male (?:partners?|caregivers?|engagement|involvement|patients))\b/i,
+  "Rural and low-income groups":/\b(rural|slums?|low-income (?:groups?|communit\w+|households?|populations?)|poor(?:er)? (?:communit\w+|households?|populations?)|marginali[sz]ed|disadvantaged|underserved|vulnerable|remote|indigenous|refugees?)\b/i,
+  "Costs":/\b(cost(?:s|ing)?|cost-\w+|economic (?:evaluations?|burden|analys[ie]s|impact|studies)|financial (?:burden|protection|costs?))\b/i,
+  "Policy and law":/\b(polic(?:y|ies)|governance|legislat\w+)\b/i,
+  "Putting it into practice":/\b(implementation|scal(?:e|ing)[- ]?up|feasib\w+|real-world|scalab\w+)\b/i,
+  "AI and digital tools":/\b(digital|mhealth|telemedicine|telehealth|artificial intelligence|machine learning|mobile (?:health|phone|app)\w*)\b/i,
+  "Climate and environment":/\b(climat\w+|environmental|pollution|seasonal(?! migra| work)\w*)\b/i,
+  "Reviews of the evidence":/\b(systematic reviews?|meta-analys[ie]s|evidence synthes[ie]s)\b/i};
+const namesAngle=(p,t)=>NAMES_ANGLE[p.l]?NAMES_ANGLE[p.l].test(t):p.w.some(w=>names(t.toLowerCase(),w));
+/* The sentences of one summary that say research is missing, each with the angles it names. */
+function gapLines(text,list){const o=[];
+  sentences(text).forEach(s=>{if(s.length<30||s.length>650)return;let hit=false;const at=new Set();
+    CUES.forEach(([r,before,after])=>{for(const m of s.matchAll(r)){hit=true;const part=s.slice(Math.max(0,m.index-before),m.index+m[0].length+after);list.forEach(p=>{if(namesAngle(p,part))at.add(p.l);});}});
+    if(CROSS.test(s)&&list.some(p=>p.l==="Follow-up over time")){hit=true;at.add("Follow-up over time");}
+    if(hit)o.push({s,at:[...at]});});return o;}
+const IS_REVIEW='(PUB_TYPE:"review" OR PUB_TYPE:"systematic review" OR TITLE:"review" OR TITLE:"meta-analysis")';
+/* Two searches of Europe PMC: summaries from this country, and reviews from anywhere. */
+async function authorGaps(c,list){
+  if(conn||c.raw)return null;const said1=`(${GAP_WORDS.map(w=>`ABSTRACT:"${w}"`).join(" OR ")})`,none={here:[],wide:[],read:0};
+  const ask=async(k,extra,n)=>{const o=build("epmc",k,null,null);if(!o)return [];const j=await getJSON("epmc",130,DB.epmc.url(`${o.q} AND ${said1}${extra}`,{pageSize:n,resultType:"core"}),false,1),s={c:k,r:null,k:null};
+    const l=mergePapers([{db:"epmc",list:((j.resultList||{}).result||[]).map(epmcPaper)}]);l.forEach(p=>rate(s,p));return l.filter(p=>p.fit&&!p.retracted).sort((a,b)=>b.score-a.score);};
+  const lines=l=>l.flatMap(p=>gapLines(p.abstract,list).map(x=>({...x,p})));
+  try{const [a,b]=await Promise.all([c.place?ask(c,"",100):[],ask({...c,place:null}," AND "+IS_REVIEW,60)]),mine=new Set(a.map(p=>p.pmid||p.doi||p.title));
+    return {here:lines(a),wide:lines(b.filter(p=>!mine.has(p.pmid||p.doi||p.title))),read:a.length+b.length};}catch(e){return none;}
+}
+const SAID_BY=2; // this many papers must say it before an angle is marked
+const papersOf=l=>new Set(l.map(x=>x.p)).size;
+function authorsOn(g,label){const a=g.authors;if(!a)return {here:0,wide:0,list:[]};const f=l=>l.filter(x=>x.at.includes(label)),h=f(a.here),w=f(a.wide);return {here:papersOf(h),wide:papersOf(w),list:[...h,...w]};}
 /* ================= 7. State ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1320,7 +1450,7 @@ function okItem(x){
   if(!x||typeof x.l!=="string"||!x.l.trim())return null;
   const s=(a,n)=>Array.isArray(a)?a.filter(y=>typeof y==="string"&&y.trim()).slice(0,n).map(y=>y.slice(0,120)):[];
   const it={l:x.l.slice(0,80),w:s(x.w,40),m:s(x.m,8),p:s(x.p,5),a:s(x.a,12)};
-  if(Array.isArray(x.y)&&x.y.length===2&&x.y.every(Number.isFinite))it.y=x.y.map(Math.round);if(x.soft)it.soft=true;if(x.ctx)it.ctx=true;if(x.near&&x.near.length)it.near=s(x.near,30);
+  if(Array.isArray(x.y)&&x.y.length===2&&x.y.every(Number.isFinite))it.y=x.y.map(Math.round);if(x.soft)it.soft=true;if(x.ctx)it.ctx=true;if(x.near&&x.near.length)it.near=s(x.near,30);if(x.loose&&x.loose.length)it.loose=s(x.loose,12);
   return it.w.length||it.m.length||it.p.length||it.y?it:null;
 }
 function okCfg(c,blank){
@@ -1455,6 +1585,9 @@ function setupAsk(){
   $("stopBtn").onclick=()=>{stop=true;};
   $("rowBtn").onclick=()=>openPick("rows");$("colBtn").onclick=()=>openPick("cols");$("dbBtn").onclick=openDbs;
   $("helpBtn").onclick=openHelp;$("savedBtn").onclick=openSaved;
+  /* Light or dark: the device decides until the reader chooses. */
+  const root=document.documentElement,sys=matchMedia("(prefers-color-scheme:dark)"),now=()=>root.dataset.theme||(sys.matches?"dark":"light"),paintTheme=()=>{root.dataset.now=now();const to=now()==="dark"?"Light mode":"Dark mode";$("themeTo").textContent=to;$("themeBtn").setAttribute("aria-label",to);};
+  if(HOST)$("themeBtn").hidden=true;$("themeBtn").onclick=()=>{const t=now()==="dark"?"light":"dark";root.dataset.theme=t;store.set("theme",t);paintTheme();};sys.addEventListener("change",paintTheme);paintTheme();
 }
 function topicOK(){if(cfg.topic.length||cfg.raw.trim())return true;note("Type a topic first, such as “asthma in children”.");$("topic").focus();return false;}
 const again=()=>{if(page)search(true);}; // a changed choice shows its effect straight away
@@ -1650,13 +1783,30 @@ const savedGaps=new Map(store.get("gaps",[]).filter(g=>g&&g.k&&g.q).map(g=>[g.k,
 const askText=(g,p)=>{const x=PROBE_TEXT[p.l],t=low(bareTopic(g.c)),at=g.c.place?" in "+placeName(g.c):"";return x?x[1].replace("{t}",t).replace("{in}",at):`What is known about ${low(p.l)} and ${t}${at}, and what is missing?`;};
 async function runGaps(){
   const job=++gapJob,c=copyOf(page.c);let last=0;c.probes=copyOf(cfg.probes);
-  const g=await countGaps(c,usable(),()=>job===gapJob,x=>{gaps=x;const t=Date.now();if(t-last>700||!x.done){last=t;drawGaps();}});
-  if(job===gapJob){gaps=g;drawGaps(side==="gaps");}
+  let authors=null,asked=false;authorGaps(c,probesFor(c)).then(a=>{authors=a;asked=true;if(job===gapJob&&gaps){gaps.authors=a;gaps.asked=true;if(!gaps.busy){gapAgainPane(gaps);drawGaps(side==="gaps");}}});
+  const g=await countGaps(c,usable(),()=>job===gapJob,x=>{x.authors=authors;x.asked=asked;gaps=x;const t=Date.now();if(t-last>700||!x.done){last=t;drawGaps();}});
+  if(job===gapJob){g.authors=authors;g.asked=asked;gaps=g;drawGaps(side==="gaps");}
 }
+/* The authors' sentences can arrive after an angle was opened, so its box is filled in then. */
+function gapAgainPane(g){document.querySelectorAll("[data-authors]").forEach(b=>{const p=g.list.find(x=>x.l===b.dataset.authors);if(p)fillAuthors(b,g,p);});}
+const paperLink=p=>p.doi?"https://doi.org/"+p.doi:p.pmid?`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`:p.url;
+const lineHTML=x=>`<li><p>“${esc(x.s)}”</p><p class="m">${safe(paperLink(x.p))?`<a href="${esc(paperLink(x.p))}" target="_blank" rel="noopener">${esc(x.p.title)}</a>`:esc(x.p.title)}${x.p.year?` (${x.p.year})`:""}</p></li>`;
+const byText=(g,b)=>g.c.place?[b.here?`${plural(b.here,"paper")} from ${esc(g.c.place.r||g.c.place.c)}`:"",b.wide?`${plural(b.wide,"review")} worldwide`:""].filter(Boolean).join(" and "):plural(b.wide,"review");
+function fillAuthors(box,g,p){
+  if(conn||g.c.raw){box.innerHTML="";return;}
+  if(!g.asked){box.innerHTML='<h3>What authors say is missing</h3><p class="quiet">Reading summaries…</p>';return;}
+  const b=authorsOn(g,p.l),n=box._all?b.list.length:4;
+  box.innerHTML=`<h3>What authors say is missing</h3>${b.list.length?`<p class="quiet">${byText(g,b)} ${b.here+b.wide===1?"says":"say"} that research on this is missing. The sentences were picked out by their wording, so read the paper before you quote one.</p><ul class="lines">${b.list.slice(0,n).map(lineHTML).join("")}</ul>${b.list.length>n?`<button type="button" class="btn small" data-allsay>Show all ${b.list.length}</button>`:""}`:`<p class="quiet">No summary was found that names this as missing${g.c.place?`, from ${esc(g.c.place.r||g.c.place.c)} or in reviews worldwide`:""}.</p>`}`;
+  const m=box.querySelector("[data-allsay]");if(m)m.onclick=()=>{box._all=true;fillAuthors(box,g,p);};
+}
+/* Every sentence that was found, by angle. */
+function allLines(g){
+  const a=g.authors,all=[...a.here,...a.wide],part=(t,l)=>l.length?`<h3>${esc(t)} (${papersOf(l)})</h3><ul class="lines">${l.map(lineHTML).join("")}</ul>`:"";
+  show("sheet",`<p class="quiet">Sentences from paper summaries that say research is missing. They were picked out by their wording, so read the paper before you quote one.</p>${g.list.map(p=>[p.l,all.filter(x=>x.at.includes(p.l))]).sort((x,y)=>papersOf(y[1])-papersOf(x[1])).map(x=>part(x[0],x[1])).join("")}${part("Something else",all.filter(x=>!x.at.length))}`,"What authors say is missing");$("sheet").querySelector(".db").scrollTop=0;}
 const RANK={big:0,gap:1,maybe:2,rare:3,none:4,mixed:5,tiny:6,ok:7,lots:8};
-function gapRows(g){return g.list.map((p,j)=>{const x=gapCell(g,j),o=x.v?x.top.o:null,out=x.v?Math.max(...Object.values(g.res).map(r=>r.C[j]||0)):0;return {p,j,x,o,out,score:x.v&&["big","gap","maybe","ok","lots","mixed"].includes(x.v)?Math.max(0,Math.min(100,Math.round(100*(1-x.ratio)))):null};})
+function gapRows(g){return g.list.map((p,j)=>{const x=gapCell(g,j),o=x.v?x.top.o:null,out=x.v?Math.max(...Object.values(g.res).map(r=>r.C[j]||0)):0;return {p,j,x,o,out,by:authorsOn(g,p.l),score:x.v&&["big","gap","maybe","ok","lots","mixed"].includes(x.v)?Math.max(0,Math.min(100,Math.round(100*(1-x.ratio)))):null};})
   .sort((a,b)=>rankOf(a)-rankOf(b)||(b.score||0)-(a.score||0)||(a.o||0)-(b.o||0)||b.out-a.out);}
-const weak=y=>y.x.v==="maybe",rankOf=y=>!y.x.v?9:RANK[y.x.v];
+const weak=y=>y.x.v==="maybe",named=y=>y.by.here>=SAID_BY,rankOf=y=>!y.x.v?9:named(y)?(RANK[y.x.v]<3?RANK[y.x.v]-.5:y.x.v==="lots"?RANK.lots:2.5):RANK[y.x.v]; // gaps that authors name too come first
 const gapSays=(g,y)=>{const v=y.x.v,at=g.c.place;return !v?"Counting…":v==="none"?(at?"None here yet":"No papers yet"):v==="tiny"?"Few papers":v==="mixed"?"Unclear":SAY[v];};
 /* Two different questions: how much of the topic looks at this angle here, and is that less than elsewhere? */
 const sharePct=(g,y)=>{const n=y.x.top&&g.res[y.x.top.id]?g.res[y.x.top.id].R[0]:0;if(!n)return "";const p=100*y.o/n;return p>0&&p<1?"under 1%":Math.round(p)+"%";};
@@ -1673,18 +1823,21 @@ async function offerFewer(g,n){
   box.innerHTML=l.map((x,i)=>`<button type="button" class="btn small" data-w="${i}">Search without “${esc(low(x.t.l||x.t.w[0]))}” (${fmt(x.n)} in PubMed)</button>`).join("");
   box.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const i=g.c.topic.indexOf(l[+b.dataset.w].t);if(cfg.topic[i]){cfg.topic[i].soft=true;search(true);}});
 }
+function authorsLine(g,rows){if(conn||g.c.raw)return "";if(!g.asked)return '<p class="quiet">Reading what authors say is missing…</p>';const a=g.authors;if(!a||!a.here.length&&!a.wide.length)return "";
+  const l=rows.filter(named).sort((x,y)=>y.by.here-x.by.here),n=papersOf([...a.here,...a.wide]);
+  return `<p class="row authors"><span>${l.length?`<b>Authors ${g.c.place?`writing about ${esc(g.c.place.r||g.c.place.c)} `:""}often name as missing:</b> ${esc(andList(l.slice(0,4).map(y=>low(y.p.l))))}.`:`${plural(n,"paper")} on this topic ${n===1?"names":"name"} something as missing.`}</span> <button type="button" class="btn small" id="allSay">Read what they say</button></p>`;}
 function drawGaps(open){
   const g=gaps;if(!g||!page)return;const rows=gapRows(g),clear=rows.filter(y=>y.x.v==="big"||y.x.v==="gap"),none=rows.filter(y=>y.x.v==="none"),maybe=rows.filter(weak),butMaybe=maybe.length?`, but ${plural(maybe.length,"possible gap")}`:"",n=topicTotal(g),t=low(bareTopic(g.c)),at=g.c.place?" in "+placeName(g.c):"",few=!g.busy&&n<FEWPAPERS,more=few&&g.looseR>=Math.max(FEWPAPERS,2*n)?g.looseR:0,dead=!g.busy&&!Object.keys(g.res).length;
   $("gapN").textContent=g.busy?`(${Math.min(99,Math.round(g.done/g.all*100))}%)`:dead?"(no result)":clear.length?`(${clear.length})`:few?more?"(few match)":"(hardly studied)":"";
   $("gapSay").innerHTML=dead?`<p class="note">The databases couldn't be reached. Check your internet connection, then <button type="button" class="btn small" id="gapAgain">Try again</button></p>`:g.busy?`<p class="quiet">Counting the papers on ${esc(t)}${esc(at)} in ${esc(andList(usable().map(d=>DB[d].name)))}…</p>`
     :`<h3>${few?(more?`Only ${plural(n,"paper")} ${n===1?"matches":"match"} these words, but that isn't a gap`:n?`Only ${plural(n,"paper")} on ${esc(t)}${esc(at)}`:`No papers found on ${esc(t)}${esc(at)}`):clear.length?`${plural(clear.length,"clear gap")} in research on ${esc(t)}${esc(at)}`:maybe.length?`${plural(maybe.length,"possible gap")} in research on ${esc(t)}${esc(at)}`:`No clear gaps in research on ${esc(t)}${esc(at)}`}</h3>
-      <p class="quiet">${more?`A looser search of PubMed finds <b>${fmt(more)}</b> on ${esc(t)}${esc(at)}. <a href="${esc(DB.pubmed.link(buildWide(g.c,null).q))}" target="_blank" rel="noopener">Look through them</a>, note the words they use, and add those under “Change words”. `:few?`${n?"The whole topic has hardly been studied"+(at?" there":"")+", and a looser search agrees. There is too little to score most angles. ":"Before you call this a gap, check the words under the search box and try simpler ones. "}`:""}Each angle is compared with ${g.c.place?`studies of the same topic ${conn?"worldwide":`in ${YARD.length} countries`}`:"health research as a whole"}. A <b>gap</b> means clearly fewer papers than that would lead you to expect, not just a small number. The score runs from 0 (as many as expected) to 100 (none), and needs at least ${FEW} expected papers.</p>${few?'<p class="row" id="wider"></p>':""}`;if(few&&!dead)offerFewer(g,n);
-  if($("gapAgain"))$("gapAgain").onclick=runGaps;
+      <p class="quiet">${more?`A looser search of PubMed finds <b>${fmt(more)}</b> on ${esc(t)}${esc(at)}. <a href="${esc(DB.pubmed.link(buildWide(g.c,null).q))}" target="_blank" rel="noopener">Look through them</a>, note the words they use, and add those under “Change words”. `:few?`${n?"The whole topic has hardly been studied"+(at?" there":"")+", and a looser search agrees. There is too little to score most angles. ":"Before you call this a gap, check the words under the search box and try simpler ones. "}`:""}Each angle is compared with ${g.c.place?`studies of the same topic ${conn?"worldwide":`in ${YARD.length} countries`}`:"health research as a whole"}. A <b>gap</b> means clearly fewer papers than that would lead you to expect, not just a small number. The score runs from 0 (as many as expected) to 100 (none), and needs at least ${FEW} expected papers.</p>${authorsLine(g,rows)}${few?'<p class="row" id="wider"></p>':""}`;if(few&&!dead)offerFewer(g,n);
+  if($("gapAgain"))$("gapAgain").onclick=runGaps;if($("allSay"))$("allSay").onclick=()=>allLines(g);
   $("gapHint").hidden=g.busy||dead;$("gapHint").innerHTML=g.busy?"":`${more?`Only ${plural(n,"paper")} ${n===1?"matches":"match"} these exact words, but a looser search finds ${fmt(more)}, so this topic isn't a gap.`:few?`Hardly studied: the databases count ${n?`only ${plural(n,"paper")}`:"no papers"}${esc(at)}.`:clear.length?`${plural(clear.length,"clear gap")} found: ${esc(andList(clear.slice(0,3).map(y=>low(y.p.l))))}.`:maybe.length?`No clear gaps${butMaybe}: ${esc(andList(maybe.slice(0,3).map(y=>low(y.p.l))))}.`:none.length?`Nothing yet on ${esc(andList(none.slice(0,3).map(y=>low(y.p.l))))}.`:"No clear gaps found."} <button type="button" class="btn small" id="toGaps">See the research gaps</button>`;
   if($("toGaps"))$("toGaps").onclick=()=>{showSide("gaps");$("views").scrollIntoView({block:"start"});};
   if(dead){$("gapList").innerHTML="";return;}
   const y0=$("gapList").scrollTop;if(gapAt===null&&!g.busy&&open&&matchMedia("(min-width:1001px)").matches&&rows.length)gapAt=rows[0].p.l;
-  $("gapList").innerHTML=rows.map(y=>`<li><button type="button" class="gapc ${y.x.v||"wait"}" data-gap="${y.j}" aria-pressed="${gapAt===y.p.l}"><span class="top"><b>${esc(y.p.l)}</b>${y.score!=null&&["big","gap","maybe"].includes(y.x.v)?`<i class="score">${y.score}</i>`:""}</span><span class="d">${esc((PROBE_TEXT[y.p.l]||["Your own angle."])[0])}</span><span class="top"><span class="d">${gapCount(g,y)}</span><em>${gapSays(g,y)}</em></span></button>${g.c.probes.some(p=>p.l===y.p.l)?`<button type="button" class="x" data-drop="${esc(y.p.l)}" aria-label="Remove ${esc(y.p.l)}">×</button>`:""}</li>`).join("");
+  $("gapList").innerHTML=rows.map(y=>`<li><button type="button" class="gapc ${y.x.v||"wait"}" data-gap="${y.j}" aria-pressed="${gapAt===y.p.l}"><span class="top"><b>${esc(y.p.l)}</b>${y.score!=null&&["big","gap","maybe"].includes(y.x.v)?`<i class="score">${y.score}</i>`:""}</span><span class="d">${esc((PROBE_TEXT[y.p.l]||["Your own angle."])[0])}</span><span class="top"><span class="d">${gapCount(g,y)}</span><em>${gapSays(g,y)}</em></span>${y.by.here||y.by.wide?`<span class="by">Named as missing by ${byText(g,y.by)}</span>`:""}</button>${g.c.probes.some(p=>p.l===y.p.l)?`<button type="button" class="x" data-drop="${esc(y.p.l)}" aria-label="Remove ${esc(y.p.l)}">×</button>`:""}</li>`).join("");
   $("gapList").scrollTop=y0;
   $("gapList").querySelectorAll("[data-gap]").forEach(b=>b.onclick=()=>{gapAt=g.list[+b.dataset.gap].l;$("gapList").querySelectorAll("[data-gap]").forEach(x=>x.setAttribute("aria-pressed",x===b));openGap(g,+b.dataset.gap);});
   $("gapList").querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{cfg.probes=cfg.probes.filter(p=>p.l!==b.dataset.drop);page.c.probes=copyOf(cfg.probes);keep();gapAt=null;$("gapPane").innerHTML="";runGaps();});
@@ -1698,11 +1851,12 @@ function openGap(g,j){
     <p class="verdict" style="margin-top:12px">${say} <span data-but></span></p>
     <div class="ask1"><h4>A question to start from</h4><p>${esc(q)}</p><button type="button" class="btn small" data-g="q">Copy question</button>${ai?' <button type="button" class="btn small" data-g="ai">Write a sharper one with AI</button>':""}<div data-aiout></div></div>
     ${x.v&&x.v!=="none"?`<dl class="bars" style="margin-top:16px">${(()=>{const m=Math.max(...x.rows.map(r=>Math.max(r.o,r.e)),1);return x.rows.filter(r=>r.o||r.e>=.5).map(r=>`<div><dt>${DB[r.id].name}<span>${fmt(r.o)} found, ${near(r.e)} expected</span></dt><dd><i style="width:${r.o/m*100}%"></i><i class="e" style="width:${r.e/m*100}%"></i></dd></div>`).join("");})()}</dl>`:""}
-    <h3 style="margin-top:22px">Papers that exist</h3><div data-papers></div>`;
+    <div data-authors="${esc(p.l)}" style="margin-top:22px"></div><h3 style="margin-top:22px">Papers that exist</h3><div data-papers></div>`;
   let box;if(wide){box=$("gapPane");box.dataset.k=g.c.text+placeName(g.c)+p.l;box.innerHTML=html;}else{show("sheet",html,esc(p.l));box=$("sheet").querySelector(".db");box.scrollTop=0;}
+  fillAuthors(box.querySelector("[data-authors]"),g,p);
   const on=(n,f)=>{const b=box.querySelector(`[data-g=${n}]`);if(b)b.onclick=()=>f(b);};
   on("copy",()=>copyText(pub?pub.q:"","Search copied. Paste it into PubMed"));on("q",()=>copyText(q,"Question copied"));
-  on("save",b=>{if(savedGaps.has(k))savedGaps.delete(k);else savedGaps.set(k,{k,q,l:p.l,topic:topicName(g.c),score:y.score,says:`${gapSays(g,y)}: ${gapCount(g,y).replace(/&#39;/g,"'")}`,when:new Date().toISOString().slice(0,10),search:pub?pub.q:"",c:packCfg(g.c)});store.set("gaps",[...savedGaps.values()]);savedCount();b.textContent=savedGaps.has(k)?"Saved (remove)":"Save gap";});
+  on("save",b=>{if(savedGaps.has(k))savedGaps.delete(k);else savedGaps.set(k,{k,q,l:p.l,topic:topicName(g.c),score:y.score,says:`${gapSays(g,y)}: ${gapCount(g,y).replace(/&#39;/g,"'")}${y.by.here||y.by.wide?`. Named as missing by ${byText(g,y.by)}`:""}`,when:new Date().toISOString().slice(0,10),search:pub?pub.q:"",c:packCfg(g.c)});store.set("gaps",[...savedGaps.values()]);savedCount();b.textContent=savedGaps.has(k)?"Saved (remove)":"Save gap";});
   on("ai",async b=>{b.disabled=true;const o=box.querySelector("[data-aiout]");o.innerHTML='<p class="quiet">Writing…</p>';try{const d=await ai.json(`Topic: ${topicName(g.c)}. Angle: ${p.l}. Papers found: ${y.o}. Some of them: ${((s.list||[]).slice(0,6).map(z=>z.title)).join(" | ")||"none"}.
 Write one specific, answerable research question a small team could study, in plain English, and one sentence on why it matters. Don't invent papers or say the gap is proven. Reply with ONLY JSON: {"question":string,"why":string}`);o.innerHTML=`<p style="margin-top:10px"><b>${esc(d.question)}</b></p><p>${esc(d.why||"")}</p><p class="quiet">Written by AI. Check it before you use it.</p>`;}catch(e){o.innerHTML='<p class="quiet">That didn\'t come through. Try again.</p>';}b.disabled=false;});
   if(!y.o&&x.v)s.onCount=n=>{const e=box.querySelector("[data-but]");if(e)e.textContent=n?`But the wider search below found ${plural(n,"paper")} that may touch on it, so read ${n===1?"it":"them"} first.`:"";};
@@ -1726,7 +1880,7 @@ function verdict(x,r,k,c){
   return `<b>About right.</b> The number of papers isn't clearly different from what you'd expect.`;
 }
 function gapSentence(x,r,k,c){const ds=x.rows.map(y=>DB[y.id].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 3.2; Latif, 2026).`;}
+  return `A search of ${andList(ds)} on ${d} looked for papers on ${topicLow(c)} combining “${r.l}” with “${low(k.l)}”. It found ${andList(x.rows.map(y=>`${fmt(y.o)} in ${DB[y.id].name} (about ${near(y.e)} expected)`))}. The expected numbers assume that research on this topic is spread evenly (Evidence Gap Radar 3.3; Latif, 2026).`;}
 function openSheet(o){
   const {c,i,j}=o,r=i!=null?c.rows[i]:null,k=j!=null?c.cols[j]:null,x=r&&k&&run&&run.cfg===c?cell(run,i,j,null):null;
   sh={...o,dbs:paperDbs(o.dbs),r,k};
@@ -1744,15 +1898,15 @@ function openSheet(o){
 /* The same search, written for databases that need a subscription, and the exact searches this tool ran. */
 function otherPlaces(s){return `<h3>Check other places</h3>
     <p class="quiet">These need a subscription. Copy the search and paste it in through your library.</p>
-    ${Object.entries(OTHER).map(([d,[n,u]])=>str(n,build(d,s.c,s.r,s.k),u)).join("")}
-    <h3>Exact searches used</h3>${s.dbs.map(d=>{const q=build(d,s.c,s.r,s.k);return str(DB[d].name,q,q&&DB[d].link(q.q));}).join("")}`;}
+    ${Object.entries(OTHER).map(([d,[n,u]])=>str(n,build(d,s.c,s.r,s.k,true),u)).join("")}
+    <h3>Exact searches used</h3>${s.dbs.map(d=>{const q=build(d,s.c,s.r,s.k,true);return str(DB[d].name,q,q&&DB[d].link(q.q));}).join("")}`;}
 const wireCopy=box=>box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.closest("details").querySelector(".str").textContent,"Search copied"));
 const str=(n,q,u,open)=>q?`<details><summary>${n}</summary><div class="str" tabindex="0">${esc(q.q)}${q.y?` [years ${q.y[0]} to ${q.y[1]}]`:""}</div><p class="row" style="margin:0 0 12px"><button type="button" class="btn small" data-copy>Copy search</button>${u?`<a class="btn small" style="text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener">Open ${n.replace(/ \(.*/,"")}</a>`:""}</p></details>`:"";
 /* A list of papers: used for a whole topic on the page, and for one square of the map in the side panel. */
 const STEPS=[50,150,400,800];
 const onShow=s=>s.root._s===s&&s.root.isConnected;
 function papersInto(s,root){
-  Object.assign(s,{root,n:STEPS[0],sort:"best",free:false,home:"",part:false,other:false,team:null,list:null,errs:[],open:new Set(),extra:null,job:0});root._s=s; // the page's list is reused, so an older search must not write into it
+  Object.assign(s,{root,n:STEPS[0],sort:"best",free:false,home:"",part:false,other:false,hid:false,team:null,list:null,errs:[],open:new Set(),extra:null,job:0});root._s=s; // the page's list is reused, so an older search must not write into it
   root.innerHTML=`<div class="filt"><label>Sort by<select class="field" data-sort><option value="best">Best match</option><option value="new">Newest</option><option value="cited">Most cited</option></select></label>
      ${conn?"":'<label>Journals<select class="field" data-home></select></label>'}<label class="tick"><input type="checkbox" data-free>Free to read only</label></div>
     <div data-srcs></div><p class="quiet" data-state role="status"></p><div data-list></div>`;
@@ -1768,7 +1922,7 @@ async function loadPapers(s){
   let busy=false,queued=false;
   const refresh=async()=>{if(busy){queued=true;return;}busy=true;do{queued=false;s.lists=[...lists].map(([db,list])=>({db,list}));await mix(s,live);}while(queued&&live());busy=false;};
   await Promise.all(names.map(async d=>{
-    const o=DB[d]?build(d,s.c,s.r,s.k):{};
+    const o=DB[d]?build(d,s.c,s.r,s.k,true):{};
     try{const l=!o?[]:d==="paperguide"?await conn.papers(s):EXTRA[d]?await EXTRA[d].papers(s,s.n):await DB[d].papers(o,s.n,s.sort);lists.set(d,l);s.tally.set(d,l.total);if(d==="pubmed"&&l.total!=null)s.total=l.total;}
     catch(e){if(!EXTRA[d]&&!(d==="openalex"&&!keys.openalex))errs.push(`${dbName(d)} ${WHY[e&&e.code]||WHY.network}.`);}
     if(!live())return;s.wait.delete(d);state(s);if(first&&lists.size)await refresh();}));
@@ -1784,23 +1938,26 @@ async function mix(s,live){
 const ours=p=>!!(conn||p.home);
 /* What each source holds on the same search, with a link to see it there. */
 function sourcesLine(s){
-  if(conn||!s.tally)return "";const at=d=>{const q=DB[d]&&build(d,s.c,s.r,s.k);return q?DB[d].link(q.q):d==="pmc"&&s.pmcQ?"https://pmc.ncbi.nlm.nih.gov/search/?term="+enc(s.pmcQ):d==="books"&&s.booksQ?"https://www.ncbi.nlm.nih.gov/books/?term="+enc(s.booksQ):"";};
+  if(conn||!s.tally)return "";const at=d=>{const q=DB[d]&&build(d,s.c,s.r,s.k,true);return q?DB[d].link(q.q):d==="pmc"&&s.pmcQ?"https://pmc.ncbi.nlm.nih.gov/search/?term="+enc(s.pmcQ):d==="books"&&s.booksQ?"https://www.ncbi.nlm.nih.gov/books/?term="+enc(s.booksQ):"";};
   const one=(d,n)=>s.tally.get(d)==null||!at(d)?"":`<a href="${esc(at(d))}" target="_blank" rel="noopener">${n} <b>${fmt(s.tally.get(d))}</b></a>`;
   const l=[one("pubmed","PubMed"),one("pmc","PubMed Central")].filter(Boolean),o=[one("epmc","Europe PMC"),one("doaj","DOAJ"),one("eric","ERIC")].filter(Boolean);
   return `<p class="srcs"><b class="ncbi">NCBI</b>${l.join("")}<a href="https://www.ncbi.nlm.nih.gov/search/all/?term=${esc(enc(wantWords(s).replace(/,/g," ")))}" target="_blank" rel="noopener">All NCBI databases</a></p>${o.length?`<p class="srcs"><b class="ncbi">Also</b>${o.join("")}<button type="button" class="lnk" data-journals>${HOMES.length} publishers</button></p>`:""}`;}
 function state(s,shown){
   const b=onShow(s)&&s.root.querySelector("[data-state]");if(!b)return;if(shown!=null){s.shown=shown;if(s.onCount)s.onCount(shown);}
   const w=[...(s.wait||[])];
-  b.innerHTML=s.asking?`Asking ${esc(s.asking)} for more…`:w.length?`${s.shown?`${plural(s.shown,"paper")} so far. `:""}Still searching ${esc(andList(w.map(dbName)))}…`:s.list?`${s.shown?`${plural(s.shown,"paper")} that ${s.shown===1?"matches":"match"} your topic${s.c.place?` in ${esc(placeName(s.c))}`:""}.${s.unread?` ${s.unread===s.shown?"None of them has":`${fmt(s.unread)} of them ${s.unread===1?"has":"have"} no`} ${s.unread===s.shown?"a ":""}summary to check, so only the title was read.`:""}`:""}${s.total>s.n&&!s.home?` PubMed alone has ${fmt(s.total)}: <a href="${esc(DB.pubmed.link(build("pubmed",s.c,s.r,s.k).q))}" target="_blank" rel="noopener">see them there</a>.`:""} ${s.errs.map(esc).join(" ")}`:"";
+  b.innerHTML=s.asking?`Asking ${esc(s.asking)} for more…`:w.length?`${s.shown?`${plural(s.shown,"paper")} so far. `:""}Still searching ${esc(andList(w.map(dbName)))}…`:s.list?`${s.shown?`${plural(s.shown,"paper")} that ${s.shown===1?"matches":"match"} your topic${s.c.place?` in ${esc(placeName(s.c))}`:""}${s.firm?`, ${fmt(s.firm)} of them strongly`:""}.${s.unread?` ${s.unread===s.shown?"None of them has":`${fmt(s.unread)} of them ${s.unread===1?"has":"have"} no`} ${s.unread===s.shown?"a ":""}summary to check, so only the title was read.`:""}`:""}${s.total>s.n&&!s.home?` PubMed alone has ${fmt(s.total)}: <a href="${esc(DB.pubmed.link(build("pubmed",s.c,s.r,s.k).q))}" target="_blank" rel="noopener">see them there</a>.`:""} ${s.errs.map(esc).join(" ")}`:"";
   const sl=s.root.querySelector("[data-srcs]"),h=sourcesLine(s);if(sl&&sl._h!==h){sl._h=h;sl.innerHTML=h;}
   if(s===page)$("paperN").textContent=s.shown||!w.length?`(${fmt(s.shown||0)}${s.full&&!w.length?"+":""})`:"";
 }
 const keyOf=p=>p.doi||p.pmid||p.title.toLowerCase().slice(0,120);
+/* Papers the reader marked as not relevant, kept for each topic in this browser. */
+const hiddenAll=store.get("notrel",{}),topicKey=s=>(s.c.raw||s.c.topic.map(t=>t.w[0]).join("+")).toLowerCase().slice(0,160),hiddenOf=s=>hiddenAll[topicKey(s)]||[];
+function setHidden(s,p,on){const k=topicKey(s),l=hiddenOf(s).filter(x=>x!==keyOf(p));if(on)l.push(keyOf(p));delete hiddenAll[k];if(l.length)hiddenAll[k]=l.slice(-300);const ks=Object.keys(hiddenAll);if(ks.length>60)delete hiddenAll[ks[0]];store.set("notrel",hiddenAll);}
 const safe=u=>/^https?:\/\//i.test(u||"")?u:"";
-function paperHTML(p,n){
+function paperHTML(p,n,rel){
   const a=p.authors||[],src=[...new Set((p.src||[]).map(d=>d==="aff"?"PubMed":d==="crossref"?"the publisher's records":dbName(d)))],to=p.doi?"https://doi.org/"+p.doi:p.pmid?`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`:p.url;
   return `<li><h4>${safe(to)?`<a href="${esc(to)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</h4><p class="m">${esc(a.length>3?a.slice(0,3).join(", ")+" and others":a.join(", "))}${a.length?". ":""}${esc(p.journal||"")}${p.year?` (${p.year})`:""}${p.cited?`. Cited ${plural(p.cited,"time")}`:""}${src.length?`. Found in ${src.join(", ")}`:""}</p>
-   <div class="a"><button type="button" data-save="${n}">${saved.has(keyOf(p))?"Saved (remove)":"Save"}</button>${p.abstract||p.pmid?`<button type="button" data-abs="${n}">Read summary</button>`:""}${safe(p.free)?`<a href="${esc(p.free)}" target="_blank" rel="noopener">Free full text</a>`:""}${p.pmid?`<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" target="_blank" rel="noopener">PubMed</a>`:""}</div>${p.unrev?`<p class="m">${p.home==="Zenodo"?"Uploaded by its authors":"Preprint"}, so it may not have been peer reviewed.</p>`:""}${p.where==="team"?`<p class="m">By researchers based in ${esc(page&&page.c.place?page.c.place.c:"this country")}. The summary doesn't say where the study was done.</p>`:p.where==="abroad"?'<p class="m">The title names another country, so the study may not be from there.</p>':""}${p.bare&&p.fit?'<p class="m">No summary to check. The title is on your topic, and a database matched the rest.</p>':""}${p.inside&&!p.fit?'<p class="m">Mentions the rest of your topic inside the paper, not in its summary.</p>':""}<p class="abs" hidden></p></li>`;}
+   <div class="a"><button type="button" data-save="${n}">${saved.has(keyOf(p))?"Saved (remove)":"Save"}</button>${p.abstract||p.pmid?`<button type="button" data-abs="${n}">Read summary</button>`:""}${safe(p.free)?`<a href="${esc(p.free)}" target="_blank" rel="noopener">Free full text</a>`:""}${p.pmid?`<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" target="_blank" rel="noopener">PubMed</a>`:""}${rel==null?"":`<button type="button" data-rel="${n}">${rel?"Mark as relevant":"Not relevant"}</button>`}</div>${p.retracted?'<p class="m warn"><b>Retracted.</b> The journal has withdrawn this paper, so don\'t rely on it.</p>':""}${p.unrev?`<p class="m">${p.home==="Zenodo"?"Uploaded by its authors":"Preprint"}, so it may not have been peer reviewed.</p>`:""}${p.where==="team"?`<p class="m">By researchers based in ${esc(page&&page.c.place?page.c.place.c:"this country")}. The summary doesn't say where the study was done.</p>`:p.where==="abroad"?'<p class="m">The title names another country, so the study may not be from there.</p>':""}${p.bare&&p.fit?'<p class="m">No summary to check. The title is on your topic, and a database matched the rest.</p>':""}${p.inside&&!p.fit?'<p class="m">Mentions the rest of your topic inside the paper, not in its summary.</p>':""}<p class="abs" hidden></p></li>`;}
 function wirePapers(box,list,after,open){
   box.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const p=list[+b.dataset.save],k=keyOf(p);if(saved.has(k))saved.delete(k);else saved.set(k,{k,title:p.title,authors:p.authors,journal:p.journal,year:p.year,doi:p.doi,pmid:p.pmid,url:p.url,free:p.free,abstract:(p.abstract||"").slice(0,4000),src:p.src});store.set("saved",[...saved.values()]);savedCount();b.textContent=saved.has(k)?"Saved (remove)":"Save";if(after)after();});
   box.querySelectorAll("[data-abs]").forEach(b=>b.onclick=async()=>{const p=list[+b.dataset.abs],t=b.closest("li").querySelector(".abs");if(!t.hidden){t.hidden=true;b.textContent="Read summary";if(open)open.delete(keyOf(p));return;}t.hidden=false;b.textContent="Hide summary";if(open)open.add(keyOf(p));
@@ -1813,16 +1970,18 @@ function drawPapers(s){
   pool.forEach(p=>{if(p.fit&&p.home)count.set(p.home,(count.get(p.home)||0)+1);});
   const sel=at("[data-home]");if(sel){const mine=[...count].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),rest=HOMES.map(h=>h.name).filter(n=>!count.has(n)).sort();
     sel.innerHTML=`<option value="">All journals</option>`+mine.map(n=>`<option value="${esc(n)}">${esc(n)} (${count.get(n)})</option>`).join("")+`<optgroup label="Nothing yet: choose one to ask it">${rest.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;sel.value=s.home;}
-  const inHome=pool.filter(p=>!s.home||p.home===s.home),part=inHome.filter(p=>!p.fit&&ours(p)&&p.where!=="no"&&p.where!=="team"&&!p.away),away=inHome.filter(p=>p.where==="abroad"&&p.away),other=inHome.filter(p=>p.fit&&!ours(p)&&p.where!=="team");
+  const gone=new Set(hiddenOf(s)),here=pool.filter(p=>!s.home||p.home===s.home),hid=here.filter(p=>p.fit&&gone.has(keyOf(p))),inHome=here.filter(p=>!gone.has(keyOf(p))),part=inHome.filter(p=>!p.fit&&ours(p)&&p.where!=="no"&&p.where!=="team"&&!p.away),away=inHome.filter(p=>p.where==="abroad"&&p.away),other=inHome.filter(p=>p.fit&&!ours(p)&&p.where!=="team");
   const by=s.sort==="new"?(a,b)=>(b.year||0)-(a.year||0):s.sort==="cited"?(a,b)=>(b.cited||0)-(a.cited||0):(a,b)=>b.score-a.score;
-  const team=inHome.filter(p=>p.where==="team"&&p.fit).sort(by),fit=inHome.filter(p=>p.fit&&ours(p)&&p.where!=="team").sort(by),l=[...fit,...team,...(s.other?other.sort(by):[]),...(s.away?away.sort(by):[]),...(s.part?part.sort((a,b)=>(b.inside||0)-(a.inside||0)||by(a,b)):[])],box=at("[data-list]"),wait=s.wait&&s.wait.size||s.asking;
-  s.unread=fit.filter(p=>p.bare).length;state(s,fit.length);
+  const team=inHome.filter(p=>p.where==="team"&&p.fit).sort(by),fit=inHome.filter(p=>p.fit&&ours(p)&&p.where!=="team").sort(by),firm=fit.filter(p=>p.strong),split=s.sort==="best"&&!s.c.raw&&firm.length>0&&firm.length<fit.length,l=[...(split?[...firm,...fit.filter(p=>!p.strong)]:fit),...team,...(s.other?other.sort(by):[]),...(s.away?away.sort(by):[]),...(s.part?part.sort((a,b)=>(b.inside||0)-(a.inside||0)||by(a,b)):[]),...(s.hid?hid:[])],box=at("[data-list]"),wait=s.wait&&s.wait.size||s.asking;
+  s.unread=fit.filter(p=>p.bare).length;s.firm=split?firm.length:0;state(s,fit.length);
+  const head=(t,d)=>`<li class="grp"><h3>${t}</h3><p class="m">${d}</p></li>`,rows=l.map((p,n)=>(split&&n===0?head(`Strong matches (${fmt(firm.length)})`,"The title or summary is mainly about every part of your topic."):split&&n===firm.length?head(`Also mention it (${fmt(fit.length-firm.length)})`,"Part of your topic comes up only briefly, or in related words. Check these before you use them."):"")+paperHTML(p,n,gone.has(keyOf(p)))).join("");
   const next=STEPS.find(n=>n>s.n);
-  box.innerHTML=(l.length?`<ul class="papers">${l.map(paperHTML).join("")}</ul>`:wait?"":`<p>${s.free?"None of these are marked as free to read.":s.home?`Nothing found from ${esc(s.home)}.`:part.length?"No paper mentions everything you asked for in its title or summary.":"No papers found. Check the spelling, or try fewer or more common words."}</p>`)
-    +(wait?"":`<p class="row" style="margin-top:14px">${s.full&&next&&!s.home?'<button type="button" class="btn" data-go="more">Show more papers</button>':""}${away.length&&!s.away?`<button type="button" class="btn" data-go="away">Show ${away.length} that only mention ${esc(s.c.place.c)}</button>`:""}${part.length&&!s.part?`<button type="button" class="btn" data-go="part">Show ${part.length} that match only in part</button>`:""}${other.length&&!s.other?`<button type="button" class="btn" data-go="other">Show ${other.length} from other journals</button>`:""}${s.c.place&&!s.team&&!conn&&!s.c.raw?`<button type="button" class="btn" data-go="team">Add papers by researchers based in ${esc(s.c.place.c)}</button>`:""}${l.length?`<button type="button" class="btn" data-go="save">Save all ${l.length}</button><button type="button" class="btn" data-go="ris">Export to Zotero, Mendeley or EndNote</button>`:""}</p>`);
+  box.innerHTML=(l.length?`<ul class="papers">${rows}</ul>`:wait?"":`<p>${s.free?"None of these are marked as free to read.":s.home?`Nothing found from ${esc(s.home)}.`:part.length?"No paper mentions everything you asked for in its title or summary.":"No papers found. Check the spelling, or try fewer or more common words."}</p>`)
+    +(wait?"":`<p class="row" style="margin-top:14px">${s.full&&next&&!s.home?'<button type="button" class="btn" data-go="more">Show more papers</button>':""}${away.length&&!s.away?`<button type="button" class="btn" data-go="away">Show ${away.length} that only mention ${esc(s.c.place.c)}</button>`:""}${part.length&&!s.part?`<button type="button" class="btn" data-go="part">Show ${part.length} that match only in part</button>`:""}${hid.length&&!s.hid?`<button type="button" class="btn" data-go="hid">Show ${hid.length} marked not relevant</button>`:""}${other.length&&!s.other?`<button type="button" class="btn" data-go="other">Show ${other.length} from other journals</button>`:""}${s.c.place&&!s.team&&!conn&&!s.c.raw?`<button type="button" class="btn" data-go="team">Add papers by researchers based in ${esc(s.c.place.c)}</button>`:""}${l.length?`<button type="button" class="btn" data-go="save">Save all ${l.length}</button><button type="button" class="btn" data-go="ris">Export to Zotero, Mendeley or EndNote</button>`:""}</p>`);
   wirePapers(box,l,null,s.open);
+  box.querySelectorAll("[data-rel]").forEach(b=>b.onclick=()=>{const p=l[+b.dataset.rel],on=!gone.has(keyOf(p));setHidden(s,p,on);drawPapers(s);toast(on?"Hidden from this topic":"Back in the list");});
   box.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const d=b.dataset.go;
-    if(d==="part"||d==="other"||d==="away"){s[d]=true;drawPapers(s);}
+    if(d==="part"||d==="other"||d==="away"||d==="hid"){s[d]=true;drawPapers(s);}
     else if(d==="team"){b.disabled=true;b.textContent="Looking…";teamPapers(s,150).then(x=>{if(!onShow(s))return;s.team=x;return mix(s);}).then(()=>{if(onShow(s)&&!(s.list||[]).some(p=>p.where==="team"&&p.fit))toast("No more found");}).catch(()=>{b.disabled=false;b.textContent="PubMed couldn't be reached. Try again";});}
     else if(d==="more"){b.disabled=true;b.textContent="Loading…";s.n=next;loadPapers(s);}
     else if(d==="save"){box.querySelectorAll("[data-save]").forEach(x=>{if(!saved.has(keyOf(l[+x.dataset.save])))x.click();});toast("Saved");}
@@ -1863,7 +2022,7 @@ function mapCSV(){
 }
 function methodsText(){
   const c=run.cfg,ds=Object.keys(run.res).map(d=>DB[d].name),d=new Date(run.when+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  return `We used Evidence Gap Radar 3.2 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total).${c.yardOn?` Topic and column totals were limited to papers naming at least one of ${YARD.length} countries or the places compared.`:""} A combination was called a gap in a database when at least ${FEW} papers were expected, the count was at most 75% of the expected count, and a count that low had a probability of 1% or less under a negative binomial distribution allowing for 20% natural variation. Combinations with fewer than ${FEW} expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 3.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25602426`;
+  return `We used Evidence Gap Radar 3.3 (Latif, 2026) to map research on ${topicLow(c)} by comparing ${andList(c.rows.map(x=>x.l))} with ${andList(c.cols.map(x=>low(x.l)))}. ${andList(ds)} ${ds.length===1?"was":"were"} searched on ${d}${c.lo||c.hi?`, limited to ${c.lo||"the earliest records"} to ${c.hi||"the present"}`:""}. Within each database, the expected number of papers per combination was calculated under independence (row total × column total ÷ topic total).${c.yardOn?` Topic and column totals were limited to papers naming at least one of ${YARD.length} countries or the places compared.`:""} A combination was called a gap in a database when at least ${FEW} papers were expected, the count was at most 75% of the expected count, and a count that low had a probability of 1% or less under a negative binomial distribution allowing for 20% natural variation. Combinations with fewer than ${FEW} expected papers were not judged. ${ds.length>1?"An overall gap required at least two databases that could be judged, with more than half of them agreeing. ":""}Counts are unscreened search results. The searches used are given in the supplementary file.\n\nLatif, T. (2026). Evidence Gap Radar: finding research gaps across free literature databases (Version 3.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25602426`;
 }
 function mapPNG(){
   const c=run.cfg,g=gapList(),S=2,cw=128,ch=64,lw=190,top=108,W=lw+c.cols.length*cw+48,H=top+70+c.rows.length*ch+96,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
@@ -1881,7 +2040,7 @@ function mapPNG(){
       const a=short(q.top.o),b=q.v==="tiny"?"Too few":q.v==="mixed"?"Unclear":SAY[q.v];x.textAlign="center";F(17,700);
       if(q.v==="big"||q.v==="gap"){const m=x.measureText(a).width;x.fillStyle="#ffeadb";x.fillRect(X+w/2-m/2-5,Y+12,m+10,18);F(13,700);const m2=x.measureText(b).width;x.fillRect(X+w/2-m2/2-5,Y+33,m2+10,16);F(17,700);}
       x.fillStyle=q.v==="tiny"||q.v==="none"?"#4b6460":"#142f2c";x.fillText(a,X+w/2,Y+27);F(13,q.v==="big"||q.v==="gap"?700:400);x.fillStyle=q.v==="big"||q.v==="gap"?"#b23a06":"#142f2c";x.fillText(b,X+w/2,Y+46);});});
-  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the middle database. Gap: at most 75% of the papers expected, and too few to be chance. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 3.2, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
+  F(13);x.fillStyle="#4b6460";wrap("Numbers are papers found in the middle database. Gap: at most 75% of the papers expected, and too few to be chance. Search results, not screened studies.",24,H-52,W-48,17,2);F(13,700);x.textAlign="left";x.fillText("Evidence Gap Radar 3.3, Tajamal Latif. github.com/tjkawish/evidence-gap-radar",24,H-14);
   cv.toBlob(b=>give("evidence-gap-map.png",b,"image/png"));
 }
 $("tools").onclick=async e=>{const b=e.target.closest("[data-do]");if(!b||!run)return;const d=b.dataset.do;
@@ -1894,6 +2053,8 @@ function openHelp(){show("help",`<div class="help">
   <div><h3>What choosing a country does</h3><p>Every paper must name the country, or one of its main cities or regions, in its title or summary, or be indexed under that country in PubMed. Papers whose title names a different country are kept apart. So are papers written by researchers based there that don't say where the study was done.</p></div>
   <div><h3>Where the papers come from</h3><p>NCBI's PubMed, PubMed Central and Bookshelf, Europe PMC, DOAJ, and ${HOMES.length} journal publishers and archives. Each paper is listed once. Its title and summary are checked, and papers that match only in part are kept behind a button. <button type="button" class="lnk" data-journals>See the full list</button></p></div>
   <div><h3>How it decides something is a gap</h3><p>A small country will always have fewer papers than a big one, so a low number alone proves nothing. The radar works out how many papers you'd expect for each pair if research were spread evenly.</p><p>For example, say one in five papers on your topic is a cohort study in ${YARD.length} countries taken together. Then about one in five of Nepal's papers should be cohort studies too. If there are far fewer, that's a gap.</p><p>So a gap means “less than in other countries”. An angle can be scarce here and everywhere else too, which many reviews would also call a gap. Those are marked “Rare everywhere” when they make up 3% of papers or less, and every angle shows its share of the topic so you can judge for yourself.</p><p>Each database is judged on its own. At least two must have enough papers to judge, and more than half of those must agree. PubMed is then searched again in a looser way, and if the gap disappears it is only called possible.</p></div>
+  <div><h3>What authors say is missing</h3><p>The numbers show what is studied less here than in other countries. Authors often mean that hardly any studies exist. So the radar also reads paper summaries on your topic and picks out sentences such as “longitudinal studies are needed”. A gap that both the numbers and the authors point to comes first.</p></div>
+  <div><h3>Strong matches</h3><p>Papers whose title or summary is mainly about every part of your topic come first. The ones that only mention it follow. Press <b>Not relevant</b> to hide a paper from that topic.</p></div>
   <div><h3>How to use it well</h3><p>Open a gap and read the papers that do exist. Check whether a registered study is already filling it. Then try the same search in Scopus or Web of Science if your library has them.</p></div>
   <div><h3>What it can't do</h3><p>It counts search results. Nobody has read them to check they fit, and papers that use unusual words can be missed. A gap may also exist for a good reason: the question might not matter there, or might be impossible to study.</p><p>It finds leads for a proper review. It doesn't replace one.</p></div>
   <div><h3>Your privacy</h3><p>Your searches go straight from your browser to the databases, and to nobody else. Saved papers and keys stay in this browser.</p></div></div>`,"How it works");}

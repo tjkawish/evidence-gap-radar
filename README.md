@@ -15,7 +15,7 @@ It's free, works on a phone and needs no account, key or installation. The tool 
 Say you want to study dengue in Pakistan. What has already been done, and what hasn't? One search answers both:
 
 - **Papers** is one list, without repeats, from PubMed, PubMed Central, NCBI Bookshelf and 40 journal publishers and archives. Pick a country and you see only papers about that country.
-- **Research gaps** checks up to 14 angles on your topic, such as costs, trials, older people and people's experiences. Each one shows how many papers there are, their share of the topic, and how many you'd expect from other countries. Open one for a question to start from and the papers that exist.
+- **Research gaps** checks up to 14 angles on your topic, such as costs, trials, older people and people's experiences. Each one shows how many papers there are, their share of the topic, and how many you'd expect from other countries. Open one for a question to start from, sentences in which authors say what is missing, and the papers that exist.
 - **Compare** makes a map of any two things, such as countries and study types, and marks the pairs with far fewer papers than you'd expect.
 
 A small country always has fewer papers than a big one, so a low number alone proves nothing. The radar allows for that. If one in ten dengue papers from other countries follows people over time, then about one in ten of Pakistan's should too. Far fewer than that is a gap.
@@ -33,7 +33,7 @@ DOAJ disagrees here, and the radar shows you that too.
 ## How to use it
 
 1. **Type your topic** in ordinary words, pick a country and a region if you want one, and press Search. You can also type the place, as in "dengue in Lahore". Typing mistakes are corrected, and similar words are added for you. The radar shows which words it looks for, and you can change them.
-2. **Read the papers.** Sort them, pick one publisher, or show only the free ones.
+2. **Read the papers.** Strong matches come first. Sort them, pick one publisher, or show only the free ones.
 3. **Open Research gaps.** Pick an angle, or add your own, such as "salary". Copy the question or save the gap.
 4. **Compare** if you want a map. Pick any two of places, study types, people, health problems, environment, solutions and years. Every country and its regions are there, and you can add your own choices.
 5. **Go wider if needed.** When a topic has too few papers, the radar shows how many you'd find by leaving out one word.
@@ -84,11 +84,13 @@ Tested on 24 December 2026 against the live databases. The details, including wh
 | Question | Result |
 |---|---|
 | Does the PubMed search find the papers that librarians filed under a topic? | 91.5% in the middle one of 24 new topics (74.5% in version 3.1) |
+| Are the first 20 papers on the topic? | 85% on 10 new topics (76% in version 3.2) |
+| Which paper fits better, one from 3.3 or one from 3.2? | 3.3 in 15 of 27 pairs, 3.2 in 6, about the same in 6 |
 | When PubMed shows a shortfall, does DOAJ? | In 95% of 73 cases |
-| Does it flag what published reviews call missing? | 19 of 58 (33%), against 12% of all angles |
-| Does it flag what reviews call well covered? | 0 of 15 |
+| Do the numbers flag what published reviews call missing? | 26%, against 10% of all angles |
+| Do the numbers, or at least two papers from the country? | 46%, against 22% of all angles |
 
-The third row matters. A gap here means *less than in other countries*. Reviews often mean *few studies*. So an angle that isn't flagged may still be worth studying: look at its share of the topic too.
+The last two rows matter. A gap here means *less than in other countries*. Reviews often mean *few studies*. That is why the radar also shows what authors say. An angle that isn't flagged may still be worth studying, so look at its share of the topic too.
 
 ## What it can't do
 
@@ -105,7 +107,7 @@ The whole tool is one file, including its typeface ([Atkinson Hyperlegible Next]
 
 ## Cite it
 
-> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 3.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25602426
+> Latif, T. (2026). *Evidence Gap Radar: finding research gaps across free literature databases* (Version 3.3.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25602426
 
 This DOI always leads to the newest version. On its Zenodo page, every version also has a DOI of its own.
 

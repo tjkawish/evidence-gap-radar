@@ -1,6 +1,6 @@
 # Methodology
 
-How Evidence Gap Radar 3.2 turns search counts into gaps, and what those gaps can and can't tell you.
+How Evidence Gap Radar 3.3 turns search counts into gaps, and what those gaps can and can't tell you.
 
 ## 1. What gets counted
 
@@ -9,14 +9,14 @@ Your topic is stored as one or more *ideas*, each with a list of words. A paper 
 **Where the words come from**
 
 1. The word you typed is searched for. The exceptions are words that are too general, such as "heat" or "water", and everyday words that mean something else in papers: "sugar" is read as diabetes, unless the topic is about teeth, food or weight.
-2. More than 150 common public health subjects have a word list written by hand. "Respiratory disease" also looks for asthma, COPD, pneumonia and bronchitis. It doesn't work in reverse: "bronchitis" looks only for bronchitis.
+2. More than 150 common public health subjects have a word list written by hand. "Respiratory disease" also looks for asthma, COPD, pneumonia and bronchitis. It doesn't work in reverse: "bronchitis" looks only for bronchitis. Some words are only related, such as "vaccination coverage" for zero-dose children. They are searched for, but papers that have nothing closer rank lower.
 3. Anything else is looked up in MeSH, the subject headings of the US National Library of Medicine. The radar takes the official name, its other names, and up to 18 narrower subjects one or two steps below it. When MeSH doesn't know a phrase, the radar asks PubMed how it reads it.
 4. A phrase that is a MeSH subject of its own is kept whole: "heat stroke" is one idea, not "heat" and "stroke". Its words are also looked for near each other, in any order, so "HPV vaccine" finds "vaccination against HPV". Only PubMed and Europe PMC can do this.
 5. Words that MeSH doesn't know go through NCBI's spelling check. The correction is used only when fewer than 20 PubMed papers contain the words as typed, and you can switch back.
 
 **What isn't required.** Words that say where a study took place or what kind of effort it was ("farms", "community", "control", "programme") put papers higher in the list but aren't required. When fewer than 15 PubMed papers worldwide match every idea, the least useful idea becomes optional in the same way. The line under the search box says so. The place is never optional.
 
-PubMed, Europe PMC and PubMed Central look for the exact word, so the radar adds the plural or singular of each one.
+PubMed, Europe PMC, DOAJ and PubMed Central look for the exact word, so the radar adds the plural or singular of each one.
 
 In every database, the radar counts:
 
@@ -36,13 +36,14 @@ A map with *r* rows and *c* columns takes `1 + r + c + r × c` searches in each 
 | Database | Where the words must appear |
 |---|---|
 | PubMed | Title or abstract, or a MeSH heading or publication type under the rules below |
-| Europe PMC | Title or abstract |
+| Europe PMC | Title or abstract, or a subject heading or keyword under the rules below |
 | OpenAlex (counted only with a free key) | Title or abstract |
 | DOAJ | Title or abstract |
 | ERIC | Title or description |
 
 - **PubMed** leaves out studies done only on animals: `NOT (animals[mh] NOT humans[mh])`. Topics about farms, food, germs, insects or wildlife always include them, because PubMed files much One Health research that way. New papers that don't have MeSH headings yet are kept.
-- **Europe PMC** has MeSH headings too, but mixing them with title and abstract words returned papers that mention neither. In a test on 23 December 2026, one search rose from 146 to 792 results that way. Only words are used there.
+- **Europe PMC** keeps MeSH headings and authors' keywords in one field. The radar looks there for the headings and the first eight words of each idea. It leaves out very broad headings, age and sex headings, and words that are only related. With them, one search rose from 146 to 792 results, most of them on something else. Without them, counts rose by about 8 to 18% for seven topics tried, and by 31% for "maternal nutrition" in Pakistan.
+- **DOAJ** takes a search only in the web address and refuses more than about 4,000 characters. So long word lists are shortened there, always in the same way for the country, the countries it is compared with, and every angle. When papers are counted, the place must be in the summary. The list of papers uses the title too, and more words.
 - **MeSH headings in PubMed** find papers that use other words. So:
   - a heading counts wherever it appears on a paper (`[mh]`), with everything narrower under it
   - about 45 very broad headings, such as Mental Health, Diet and Public Health, must be a main point of the paper (`[majr]`), or they bring in papers on nearly everything
@@ -114,6 +115,21 @@ The score is `100 × (1 − O/E)` for the middle database, never below 0. It is 
 
 The suggested questions are fixed sentences filled in with your topic. They're a place to start, not a finished research question.
 
+### What authors say is missing
+
+The numbers can't see a gap that exists in every country. Authors often name those. So the radar runs two more searches in Europe PMC:
+
+- summaries on the topic from the country, up to 100
+- reviews on the topic from anywhere, up to 60
+
+Both look for phrases such as "few studies", "lack of evidence", "research gap" and "future research". Papers that don't fit the topic and the country are dropped. Each summary is split into sentences, and a sentence is kept if research words and words for "missing" or "needed" stand close together, as in "longitudinal studies are needed" or "no economic evaluations were found". If the same part of the sentence names an angle, it is listed there. "Mostly cross-sectional" counts as missing follow-up over time. Everything else is under "Something else".
+
+- An angle shows how many papers from the country, and how many reviews from anywhere, name it.
+- Two papers from the country are needed before an angle moves up the list. A gap in the numbers that authors name too comes first.
+- The score doesn't change. The two signals stay apart, so you can judge each one.
+
+These are fixed rules, not a reader. They miss gaps put in other words, and only summaries are read. Read the paper before you quote a sentence.
+
 ## 7. The list of papers
 
 The list for a topic, an angle or a square works the same way. It uses the databases that are counted plus:
@@ -126,9 +142,22 @@ The list for a topic, an angle or a square works the same way. It uses the datab
 
 So a list can be longer than the count in the square. These sources don't affect the counts. Crossref can't count exact matches, PubMed Central overlaps with PubMed, and OpenAlex limits daily searches (it can count if you add a free key).
 
-Papers are merged by DOI, PubMed ID or title. The radar then looks for each thing you asked for in the title and summary:
+Papers are merged by DOI, PubMed ID or title. Notices of corrections and retractions are left out. A paper that was itself retracted stays, last and labelled.
 
-- **Every one is there:** the paper is listed. For papers found in PubMed, one idea may be missing from the words if another is in the title, because a librarian filed the paper under it. Papers that name them in the title, and papers found by several databases, come first.
+**Which papers come first.** The radar judges how strongly a paper is about each part of your topic, and about the place:
+
+| Strength | When |
+|---|---|
+| 3 | The title names it |
+| 2 to 2.4 | The summary names it twice or more, or in the sentence that states the aim, or it is a main heading or a keyword |
+| 1.6 | The title has only a related word |
+| 0.6 to 1.2 | One mention in the summary, or only related words there |
+
+The weakest part counts most, because a paper on air pollution alone isn't about air pollution and asthma. Papers rank higher when the parts are named close together, when the title has the word you typed, and a little when several databases found them. A **strong match** has at least 1.8 for every part and the place, and names the parts together or all in the title. The rest are listed under "Also mention it". Papers you mark **Not relevant** are hidden for that topic, in your browser only.
+
+The radar also looks for each thing you asked for in the title, summary and keywords:
+
+- **Every one is there:** the paper is listed. For papers found in PubMed, one idea may be missing from the words if another is in the title, because a librarian filed the paper under it.
 - **Something is missing:** the paper goes behind "Show … that match only in part". Many of these were found through a MeSH heading, or name the rest of the topic only inside the paper.
 - **It isn't about the country you chose:** the title decides first. If it names your country or one of its main cities, the paper is listed. If it names only another country, the paper goes behind "Show … that only mention" your country. If it names none, the summary decides: your country must be the only one named, the one named most often, or named at least twice with no more than two others. A PubMed paper whose title and summary name no country is kept, because PubMed's librarians filed it under yours. Studies elsewhere of families with roots in your country, such as British cohorts with parents of Pakistani origin, are kept apart too.
 - **Its researchers are based in the country, but it doesn't say where the study was done:** you can add these with a button, and they're labelled.
@@ -140,7 +169,7 @@ Papers are merged by DOI, PubMed ID or title. The radar then looks for each thin
 
 ## 8. How it was tested
 
-All tests ran on 24 December 2026 against the live databases, with the same code as the tool. You can repeat them on the [live test page](https://tjkawish.github.io/evidence-gap-radar/tests/live.html). The topics, reviews and answers are in [`tests/benchmark.js`](../tests/benchmark.js).
+All tests ran on 24 December 2026 against the live databases. The first four parts were measured with version 3.2, and the last three with version 3.3. You can repeat them on the [live test page](https://tjkawish.github.io/evidence-gap-radar/tests/live.html). The topics, reviews and answers are in [`tests/benchmark.js`](../tests/benchmark.js).
 
 ### Does it find the papers?
 
@@ -188,6 +217,37 @@ Only partly. Published scoping reviews of one country's research often say what 
 
 Searches were simulated with 14 angles, three overlapping databases and no real gaps. If angles vary by 20% between countries, a 200-paper topic had at least one false clear gap in 45% of searches under the rule of version 3.1, and in 2% under the present rule. If they vary by 30%, the figures are 72% and 11%. The variation seen across the first 30 topics was roughly between those two. Bigger topics are flagged more easily: with 1,000 papers and 30% variation, a quarter of searches had a false gap.
 
+### Are the first papers on the topic? (3.3)
+
+The first 20 papers from both versions were mixed, shuffled and judged from their titles and summaries, with the help of AI. A paper was on topic if it was about every part of the topic and the place.
+
+| | 3.2 | 3.3 |
+|---|---|---|
+| 9 topics used to build the ranking | 75% | 93% |
+| 10 topics judged afterwards | 76% | 85% |
+
+The second row is the fair one. The weakest topics were three-part phrases such as "hypertension treatment adherence" and "breast cancer screening", at 60%. Small rules were changed after this test, so the score of the published version may differ a little.
+
+In a second test, the author of the radar compared 27 pairs of papers on 7 topics, one from each version, without knowing which was which. He chose the one from 3.3 in 15 pairs, the one from 3.2 in 6, and called 6 about the same. That favours 3.3, but 27 pairs is too few to be sure (sign test, p = 0.08). Pairs on "air pollution and child health" went against 3.3. The rule behind that was corrected.
+
+### Does it find more papers? (3.3)
+
+A fourth set of 24 topics was written before the new word lists were measured on it. In PubMed, words alone found 61.5% of the papers filed under both headings before, and 63.5% after. So longer lists helped little on new topics. Among papers that have a summary, the figure was 74%. This matters mainly for DOAJ, which has no subject headings to search.
+
+### Do authors name what reviewers call missing? (3.3)
+
+The same reviews were used, and each review's own summary was left out. 46 reviews finished, with 68 "missing" and 16 "covered" statements.
+
+| Flagged by | Reviewers said missing | Reviewers said covered | All angles |
+|---|---|---|---|
+| The numbers | 26% | 0 of 16 | 10% |
+| At least 2 papers from the country | 35% | 3 of 16 | 15% |
+| Either of these | 46% | 3 of 16 | 22% |
+| Either, or a fifth of the reviews from anywhere | 69% | 6 of 16 | 30% |
+| Both the numbers and at least 1 paper | 19% | 0 of 16 | 5% |
+
+The wider the net, the more it catches of both kinds. Worldwide reviews ask for trials and follow-up studies on nearly every topic, so the page shows them but doesn't rank by them. In a sample of 40 sentences, about 34 really said that research on that angle was missing.
+
 ## 9. Limits
 
 1. **An even spread is a yardstick, not a target.** Some pairs should be rare. A gap says "less than the usual mix", not "too little".
@@ -195,7 +255,8 @@ Searches were simulated with 14 angles, three overlapping databases and no real 
 3. **Search results aren't studies.** In the counts, a paper that only mentions Pakistan counts as Pakistan. The list of papers is stricter, so the two can differ.
 4. **Indexing takes time.** The newest papers often lack MeSH headings, so recent years can look thin in PubMed.
 5. **Chance.** By the simulation in section 8, between 2% and 11% of searches on a 200-paper topic still show a clear gap where there is none, and more on bigger topics. "Possible gap" is weaker, as its name says.
-6. **Languages.** The words are in English. Research published only in other languages is mostly missed.
+6. **What authors say is not a count.** "More research is needed" is a habit as well as a finding.
+7. **Languages.** The words are in English. Research published only in other languages is mostly missed.
 
 ## 10. Repeating a map
 
@@ -207,4 +268,4 @@ Every square shows the exact search used in each database, and the spreadsheet h
 
 ## Earlier versions
 
-Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Before version 3.1, plurals weren't added. Before version 3.2, the yardstick was all papers worldwide, a gap needed 3 expected papers and a Poisson z-score of −2, and phrases were matched only word for word. Maps made with earlier versions will differ. See the [changelog](../CHANGELOG.md).
+Versions 1.0 and 1.1 used PubMed only, compared raw PubMed queries and flagged empty squares from one expected paper. Versions 2.0 and 2.1 used broader MeSH headings and country names alone. Before version 3.0, some phrases were split: "heat stroke" was searched as extreme heat and stroke. Before version 3.1, plurals weren't added. Before version 3.2, the yardstick was all papers worldwide, a gap needed 3 expected papers and a Poisson z-score of −2, and phrases were matched only word for word. Before version 3.3, only words were searched in Europe PMC, DOAJ was searched without plurals and dropped out for long topics, and papers were ranked mainly by how many databases found them. Maps made with earlier versions will differ. See the [changelog](../CHANGELOG.md).

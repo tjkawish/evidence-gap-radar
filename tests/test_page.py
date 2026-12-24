@@ -98,6 +98,11 @@ with sync_playwright() as pw:
     q=new(); go(q,"early career doctor brain drain"); u=uses(q); print("  ",u); ok("hard topics are understood","brain drain" in u and "doctor" in u,u)
     # gaps
     q=new(); go(q,"youth mental health in Pakistan"); q.click("[data-view=gaps]"); q.wait_for_selector("#gapPane .ask1"); g=q.inner_text("#gapView"); print("  ",g[:900].replace("\n"," / ")); ok("gap angles","Costs" in g and "of the topic)" in g and "A question to start from" in g,g[:600]); ok("topic's own group left out","Children and teenagers" not in q.inner_text("#gapList")); q.wait_for_timeout(1500); q.screenshot(path=SHOTS+"/s-gaps.png",full_page=True)
+    # what authors say is missing
+    ok("authors on the card","Named as missing by 2 papers from Pakistan and 2 reviews worldwide" in q.inner_text("#gapList"),q.inner_text("#gapList")[:900]); ok("authors in the headline","often name as missing" in q.inner_text("#gapSay") and "follow-up over time" in q.inner_text("#gapSay"),q.inner_text("#gapSay")[-400:])
+    q.click('#gapList [data-gap]:has(b:text-is("Follow-up over time"))'); q.wait_for_selector("#gapPane .lines"); w=q.inner_text("#gapPane"); ok("sentences shown","Longitudinal studies are needed" in w and "What authors say is missing" in w,w[:900]); ok("sentences are plain text",q.locator("#gapPane .lines img").count()==0 and not q.errs,q.errs); q.screenshot(path=SHOTS+"/s-authors.png",full_page=True)
+    q.click("#allSay"); ok("all sentences","economic evaluations are lacking" in q.inner_text("#sheet") and "Costs (" in q.inner_text("#sheet"),q.inner_text("#sheet")[:600]); close(q,"sheet")
+    q.click('#gapList [data-gap]:has(b:text-is("Older people"))') if q.locator('#gapList b:text-is("Older people")').count() else q.click('#gapList [data-gap]:has(b:text-is("Policy and law"))'); ok("nothing named is said plainly","No summary was found" in q.inner_text("#gapPane"),q.inner_text("#gapPane")[:500])
     q.click("#gapPane [data-g=save]"); q.click("#savedBtn"); ok("gap saved","youth mental health in Pakistan" in q.inner_text("#saved"),q.inner_text("#saved")[:300])
     with q.expect_download() as d: q.click("#gCsv")
     close(q,"saved"); q.fill("#probeIn","salary"); q.press("#probeIn","Enter"); q.wait_for_function("document.querySelector('#gapPane h3')&&document.querySelector('#gapPane h3').textContent==='Salary'",timeout=60000); ok("own angle","What is known about salary and youth mental health in Pakistan" in q.inner_text("#gapPane"),q.inner_text("#gapPane")[:300]); ok("no errors in gaps",not q.errs,q.errs)
@@ -105,6 +110,10 @@ with sync_playwright() as pw:
         q=new(w,hh,color_scheme=sch); q.screenshot(path=SHOTS+f"/s-{nm}-start.png"); go(q,"youth mental health")
         sc=lambda:q.evaluate("document.documentElement.scrollWidth<=innerWidth"); ok(nm+" papers fit",sc(),q.evaluate("document.documentElement.scrollWidth")); q.screenshot(path=SHOTS+f"/s-{nm}-papers.png",full_page=True); q.click("[data-view=gaps]"); q.wait_for_timeout(500); ok(nm+" gaps fit",sc()); q.screenshot(path=SHOTS+f"/s-{nm}-gaps.png",full_page=True); mp(q); ok(nm+" map fits",sc()); q.screenshot(path=SHOTS+f"/s-{nm}-map.png",full_page=True); ok(nm+" no errors",not q.errs,q.errs)
         if nm=="phone": small=q.evaluate("[...document.querySelectorAll('button,select,input')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<28&&!e.closest('label')).map(e=>e.textContent.slice(0,20)+e.className)"); print("   small targets",small)
+    # light and dark
+    q=new(color_scheme="light"); bg=lambda:q.evaluate("getComputedStyle(document.body).backgroundColor"); a=bg(); ok("switch offers dark",q.inner_text("#themeBtn").strip()=="Dark mode",q.inner_text("#themeBtn")); q.click("#themeBtn"); d=bg(); ok("dark on",a!=d and q.inner_text("#themeBtn").strip()=="Light mode",(a,d)); q.reload(); ok("dark is remembered",bg()==d and q.inner_text("#themeBtn").strip()=="Light mode",bg()); q.screenshot(path=SHOTS+"/s-switch.png"); q.click("#themeBtn"); ok("light again",bg()==a); ok("no errors in the switch",not q.errs,q.errs)
+    q=new(color_scheme="dark"); ok("follows the device",q.inner_text("#themeBtn").strip()=="Light mode" and bg()==d,bg()); q.click("#themeBtn"); ok("light on a dark device",bg()==a,bg())
+    q=new(360,740); ok("switch fits a small phone",q.evaluate("document.documentElement.scrollWidth<=innerWidth")); q.screenshot(path=SHOTS+"/s-switch-phone.png")
     ok("still no errors",not p.errs,p.errs)
     b.close()
 print("failures",bad)

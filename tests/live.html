@@ -3,8 +3,8 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;margin:24px;max-width:1100px}pre{white-space:pre-wrap;font-size:13px}button{font:inherit;padding:8px 14px}</style></head>
 <body><h1>Live test</h1>
 <p>Runs the radar's own source code against the real databases and compares the results with published evidence. It takes several minutes, because the databases accept only a few requests a second. The method is in <a href="https://github.com/tjkawish/evidence-gap-radar/blob/main/docs/METHODOLOGY.md">docs/METHODOLOGY.md</a>.</p>
-<p><button id="b1">Does it find the papers?</button> <button id="b2">Does it find the gaps?</button> <span id="s" role="status">ready</span></p><pre id="out"></pre>
+<p><button id="b1">Does it find the papers?</button> <button id="b2">Does it find the gaps?</button> <button id="b3">What do authors say?</button> <span id="s" role="status">ready</span></p><pre id="out"></pre>
 <script>
 // always the newest code, never a copy the browser kept
-["../src/regions.js","../src/lib.js","../src/homes.js","../src/engine.js","../src/words.js","../src/gaps.js","benchmark.js","live.js"].forEach(f=>{const e=document.createElement("script");e.async=false;e.src=f+"?"+Date.now();document.body.append(e);});
+["../src/regions.js","../src/lib.js","../src/homes.js","../src/engine.js","../src/words.js","../src/gaps.js","../src/authors.js","benchmark.js","live.js"].forEach(f=>{const e=document.createElement("script");e.async=false;e.src=f+"?"+Date.now();document.body.append(e);});
 </script></body></html>

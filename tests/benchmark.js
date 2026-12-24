@@ -86,6 +86,31 @@ pesticide poisoning and suicide|Pesticides|Suicide
 loneliness and depression|Loneliness|Depression
 smoking cessation and cancer|Smoking Cessation|Neoplasms
 gestational diabetes and exercise|Diabetes, Gestational|Exercise`.split("\n").map(x=>{const [t,a,b]=x.split("|");return {t,a,b};});
+/* A fourth set, written before the word lists of version 3.3 were measured on it. Seven lists were added or changed after that (hand washing, worms, prisoners, food allergy, shift work, liver disease, gaming). */
+const FOURTH=`hepatitis B in pregnancy|Hepatitis B|Pregnancy
+obesity and high blood pressure|Obesity|Hypertension
+indoor air pollution and pneumonia|Air Pollution, Indoor|Pneumonia
+night shifts in nurses|Shift Work Schedule|Nurses
+alcohol and liver disease|Alcohol Drinking|Liver Diseases
+diabetic foot and amputation|Diabetic Foot|Amputation, Surgical
+measles outbreaks and vaccination|Measles|Measles Vaccine
+malaria and anaemia|Malaria|Anemia
+cervical cancer screening|Uterine Cervical Neoplasms|Early Detection of Cancer
+stroke and depression|Stroke|Depression
+asthma and smoking|Asthma|Smoking
+food allergy and asthma|Food Hypersensitivity|Asthma
+HIV and tuberculosis|HIV Infections|Tuberculosis
+physical activity and heart disease|Exercise|Cardiovascular Diseases
+elder abuse and dementia|Elder Abuse|Dementia
+self-harm in prisoners|Self-Injurious Behavior|Prisoners
+snoring and high blood pressure|Snoring|Hypertension
+rabies vaccination in dogs|Rabies Vaccines|Dogs
+worms and malnutrition|Helminthiasis|Malnutrition
+breastfeeding and HIV|Breast Feeding|HIV Infections
+video games and sleep|Video Games|Sleep
+lead and anaemia|Lead Poisoning|Anemia
+unemployment and mental health|Unemployment|Mental Health
+hand washing in hospitals|Hand Disinfection|Hospitals`.split("\n").map(x=>{const [t,a,b]=x.split("|");return {t,a,b};});
 /* 2. SAID: what published reviews of one country's research say is missing (-) or well covered (+), with the review's PubMed ID. */
 const SAID=`palliative care|India|40818952|-Follow-up over time;-Costs
 electroconvulsive therapy|India|41924509|-Follow-up over time;-Costs;-People's experiences

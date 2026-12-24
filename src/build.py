@@ -21,6 +21,7 @@ def page(host=''):
 {og}{ICON}
 <style>
 {FONT}{r('style.css')}</style>
+<script>try{{var t=JSON.parse(localStorage.getItem("egr2-theme"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 </head>
 <body>
 {r('body.html')}<script>
@@ -30,7 +31,7 @@ const HOST="{host}"; // set only when the page runs inside an AI assistant
 {r('regions.js')}{r('lib.js')}
 {r('homes.js')}
 {r('engine.js')}
-{r('words.js')}{r('gaps.js')}{r('app.js')}}})();
+{r('words.js')}{r('gaps.js')}{r('authors.js')}{r('app.js')}}})();
 </script>
 </body>
 </html>

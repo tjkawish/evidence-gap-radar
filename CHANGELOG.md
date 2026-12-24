@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-12-24
+
+Shows what authors themselves call missing, puts the papers that fit best first, and corrects three mistakes in 3.2.
+
+### Added
+- **What authors say is missing.** The radar reads paper summaries from the country, and reviews from anywhere, and picks out sentences such as "longitudinal studies are needed". Each angle shows how many papers name it and links to them. Gaps that both the numbers and the authors point to come first.
+- **Strong matches** come before papers that only mention the topic.
+- **Not relevant**, a button that hides a paper from a topic.
+- **Dark mode and light mode**, with a switch in the corner. Until you choose, the page follows your device.
+- Labels on papers that were retracted. Notices of corrections and retractions are left out of the list.
+- Europe PMC is also searched by subject headings and authors' keywords.
+- Longer word lists, and new ones for 26 subjects such as breast cancer, vaccine hesitancy, treatment adherence and hand washing.
+
+### Changed
+- DOAJ is searched for both the singular and the plural of each word, because it matches exact words. "Burnout in nurses" in Nigeria went from 16 papers to 30.
+- When papers are counted in DOAJ, the country must be named in the summary. This keeps the search short enough for DOAJ to accept.
+
+### Fixed
+- DOAJ dropped out of the comparison for some longer topics, because it refuses web addresses over about 4,000 characters.
+- "Nurses" searched for all health workers, and "medical students" for all students.
+- "Sugar" beside teeth, food or weight was still read as diabetes. The correction in 3.2 didn't reach the search itself.
+
 ## [3.2.0] - 2026-12-24
 
 A more complete search and a stricter gap rule, tested against published evidence for the first time. Counts and gaps differ from 3.1.

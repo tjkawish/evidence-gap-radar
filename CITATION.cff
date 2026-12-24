@@ -7,7 +7,7 @@ authors:
     given-names: Tajamal
     orcid: "https://orcid.org/0009-0009-6650-3077"
     affiliation: "Islamabad, Pakistan"
-version: 3.2.0
+version: 3.3.0
 doi: 10.5281/zenodo.25602426
 identifiers:
   - type: doi
@@ -21,7 +21,7 @@ abstract: >-
   A free browser tool that finds papers and research gaps. The user types a
   topic, picks a country or region, and gets one list of papers from PubMed,
   PubMed Central and journal publishers. The tool scores angles on the topic that
-  have fewer papers for that place than for other countries. It also compares two things, such as countries and study
+  have fewer papers for that place than for other countries, and shows sentences in which authors say what is missing. It also compares two things, such as countries and study
   types. It counts papers for every pair in databases such as PubMed, Europe PMC and DOAJ,
   compares each count with the number expected if research were spread evenly,
   and marks a gap when most databases agree. It lists the papers that exist,

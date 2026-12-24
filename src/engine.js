@@ -2,19 +2,21 @@
 const clean=w=>String(w).replace(/["\\]/g," ").replace(/\s+/g," ").trim();
 const q2=ws=>ws.map(w=>`"${clean(w)}"`).join(" OR ");
 const noComma=ws=>ws.map(w=>clean(w).replace(/[,|:()]/g," ").replace(/\s+/g," ").trim());
-/* PubMed and Europe PMC match exact words, so "doctor" would miss "doctors". The other form is added for them. */
+/* PubMed, Europe PMC and DOAJ match exact words, so "doctor" would miss "doctors". The other form is added for them. */
 const formsMemo=new Map();
 function forms(ws){const k=ws.join("|");let o=formsMemo.get(k);if(o)return o;const have=new Set(ws.map(w=>w.toLowerCase()));o=[];
   ws.forEach(w=>{o.push(w);if(!/[a-z]{4}$/.test(w)||/^[A-Z]/.test(w)||ws.length>30)return;
-    const x=/(ss|us|is|ics|ing|ed|tion|ity|ness|ism|al|ic|ive|ous|ant|ary)$/.test(w)?"":/ies$/.test(w)?w.slice(0,-3)+"y":/(sh|ch|x|ss)es$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ies":/(sh|ch|x)$/.test(w)?w+"es":w+"s";
+    const x=/(ss|us|is|ics|ing|ed|tion|ity|ness|ism|al|ic|ive|ous|ant|ary|health|matter|dioxide|smog|ozone|water|asthma|malaria|cholera|pneumonia|an(a)?emia|diarrh(o)?ea)$/.test(w)?"":/ies$/.test(w)?w.slice(0,-3)+"y":/(sh|ch|x|ss)es$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ies":/(sh|ch|x)$/.test(w)?w+"es":w+"s";
     if(x&&!have.has(x.toLowerCase())){have.add(x.toLowerCase());o.push(x);}});formsMemo.set(k,o);return o;}
+/* DOAJ takes a search only in the web address, up to about 4,000 characters, so single words go without quotes and long word lists are shortened. */
+const bareOr=ws=>ws.map(w=>/^[A-Za-z\d]{2,}$/.test(w)&&!/^(and|or|not)$/i.test(w)?w:`"${clean(w)}"`).join(" OR ");
 const LANG={ // words -> "any of these words is in the title or abstract"
   pubmed:ws=>`(${ws.map(w=>`"${clean(w)}"[tiab]`).join(" OR ")})`,
   pmc:ws=>`(${ws.map(w=>`"${clean(w)}"[Title/Abstract]`).join(" OR ")})`,
   pmcbody:ws=>`(${ws.map(w=>`"${clean(w)}"[Body - All Words]`).join(" OR ")})`,
   epmc:ws=>`(${ws.map(w=>`TITLE_ABS:"${clean(w)}"`).join(" OR ")})`,
   openalex:ws=>`(${q2(noComma(ws))})`,
-  doaj:ws=>`(bibjson.title:(${q2(ws)}) OR bibjson.abstract:(${q2(ws)}))`,
+  doaj:ws=>`(title:(${bareOr(ws)}) OR abstract:(${bareOr(ws)}))`,
   eric:ws=>`(title:(${q2(ws)}) OR description:(${q2(ws)}))`,
   trials:ws=>`(${q2(ws)})`,
   scopus:ws=>`TITLE-ABS-KEY(${q2(ws)})`, wos:ws=>`TS=(${q2(ws)})`,
@@ -57,14 +59,18 @@ const bare=m=>m.replace(/\[[^\]]*\]$/,"");
 function meshTag(m,it){const t=/^(.*)(\[[^\]]*\])$/.exec(m);if(t)return `"${t[1]}"${t[2]}`;
   if(LOOSE.has(m)&&it.w.length)return "";
   return `"${m}"${BROAD.has(m)?"[majr]":"[mh]"}`;}
+/* Europe PMC keeps MeSH headings and authors' keywords in one field, without the narrower headings below them. Very broad headings and headings for age or sex are left out. */
+const PLAIN_HEADS=new Set([...BROAD,...LOOSE].flatMap(h=>[h.toLowerCase(),h.toLowerCase()+"s"]));
+function epmcKeys(it){const lo=new Set(it.loose||[]),l=[...it.m.map(bare).filter(m=>!BROAD.has(m)&&!LOOSE.has(m)),...it.w.filter(w=>!lo.has(w)&&!PLAIN_HEADS.has(w.toLowerCase())).slice(0,8)],have=new Set();
+  return l.filter(w=>!have.has(w.toLowerCase())&&have.add(w.toLowerCase())).map(w=>` OR KW:"${clean(w)}"`).join("");}
 function clause(db,it){ // one choice (or one idea of the topic) in one database's language
   if(it.raw)return rawClause(db,it.raw);
   const out=[];
   if(it.w.length||it.m.length||it.p.length){
     const near=it.near&&it.near.length&&it.w.length?it.near:[];
-    let s=it.w.length?LANG[db]((db==="pubmed"||db==="epmc")&&!it.plain?forms(it.w):near.length&&db!=="pmc"?[...new Set([...it.w,...near.slice(0,8)])]:it.w):"";
+    let s=it.w.length?LANG[db]((db==="pubmed"||db==="epmc"||db==="doaj"&&!(it.near||[]).length)&&!it.plain?forms(it.w):near.length&&db!=="pmc"?[...new Set([...(db==="doaj"?forms(it.w):it.w),...near.slice(0,8)])]:it.w):"";
     if(near.length&&NEAR[db])s=s.slice(0,-1)+" OR "+NEAR[db](near).join(" OR ")+")";
-    // Europe PMC has subject headings too, but mixing them with title and abstract words returned papers that mention neither, so only words are used there
+    if(db==="epmc"&&s)s=s.slice(0,-1)+epmcKeys(it)+")";
     const extra=db==="pubmed"?[...it.m.map(m=>meshTag(m,it)).filter(Boolean),...it.p.map(p=>`"${p}"[pt]`)]:[];
     if(extra.length)s=s?s.slice(0,-1)+" OR "+extra.join(" OR ")+")":`(${extra.join(" OR ")})`;
     if(!s)s=LANG[db](it.m.map(bare).concat(it.p).map(x=>{const k=x.indexOf(", ");return k>0?x.slice(k+2)+" "+x.slice(0,k):x;}));
@@ -89,9 +95,18 @@ const TIGHT=19;
 function trimmed(c,r,k){let n=7;const cut=x=>x&&!x.raw?{...x,w:x.w.slice(0,Math.max(1,n)),m:x.m.slice(0,1),p:x.p.slice(0,1),near:[]}:x,size=q=>(q.match(/ (AND|OR|NOT) /g)||[]).length;let o;
   do{const place=c.place&&!c.raw?cut(placeItem(c.place)):null;const parts=(c.raw?[{raw:c.raw}]:c.topic.filter(t=>!soft(t)).map(cut)).concat([place,cut(r),cut(k)].filter(Boolean)).map(it=>{let s=clause("pubmed",{...it,plain:true});return s;}).filter(Boolean),y=years(c,[r,k]);
     if(y&&y[0]>y[1])return null;o={q:parts.join(" AND ")+(y?" AND "+YEARQ.pubmed(y[0],y[1]):"")};n--;}while(size(o.q)>TIGHT&&n>0);return o;}
-function build(db,c,r,k){
+/* The same words must be used for the country and for the countries it is compared with, and for every angle. So what the longest of those searches needs decides how many words each part of the topic keeps. */
+const DOAJ_MAX=3900;let doajRest=0;
+const inSummary=x=>[x.w,x.a].filter(l=>l&&l.length).map(l=>`abstract:(${bareOr(l)})`).join(" AND "); // when counting, places are looked for in the summary alone, to save room
+const addr=q=>enc(q).length;
+function doajRoom(){if(!doajRest)doajRest=addr(inSummary(yardItem([COUNTRIES.reduce((a,b)=>b.w.join().length>a.w.join().length?b:a)])))+Math.max(...PROBES.map(p=>addr(clause("doaj",p))))+40;return DOAJ_MAX-doajRest;}
+function shorter(items,room){let l=items.map(x=>x&&!x.raw?{...x,near:(x.near||[]).slice(0,4)}:x);const size=()=>l.reduce((a,x)=>a+(x?addr(clause("doaj",x))+15:0),0);
+  while(size()>room){const at=l.reduce((b,x,i)=>x&&!x.raw&&(x.w.length>3||(x.near||[]).length)&&(b<0||x.w.length+(x.near||[]).length>l[b].w.length+(l[b].near||[]).length)?i:b,-1);if(at<0)break;const x=l[at];l[at]=x.near.length?{...x,near:x.near.slice(0,-1)}:{...x,w:x.w.slice(0,-1)};}return l;}
+function build(db,c,r,k,list){ // "list": for showing papers, where nothing has to be compared, so more words fit
   if(conn&&db==="pubmed")return trimmed(c,r,k);
-  const parts=(c.raw?[{raw:c.raw}]:[]).concat(ideasOf(c),[r,k].filter(Boolean)).map(it=>clause(db,it)).filter(Boolean);
+  if(db==="doaj"&&!c.raw&&!c.short){const o=build(db,{...c,topic:shorter(c.topic,list?DOAJ_MAX-60-[c.yard?null:placeItem(c.place),r,k].reduce((a,x)=>a+(x?addr(clause("doaj",x)):0),0):doajRoom()),short:list?"list":"count"},r,k);if(!o||addr(o.q)<=DOAJ_MAX)return o;
+    const at=c.yard?yardItem(c.yard):placeItem(c.place),[r2,k2,...t2]=shorter([r,k,...c.topic],DOAJ_MAX-(at?addr(inSummary(at)):0)-60);return build(db,{...c,topic:t2,short:"count"},r2,k2);}
+  const parts=(c.raw?[{raw:c.raw}]:[]).concat(ideasOf(c),[r,k].filter(Boolean)).map(it=>c.short==="count"&&(it.l==="yardstick"||isPlace(it))?inSummary(it):clause(db,it)).filter(Boolean);
   const y=years(c,[r,k]);
   if(y&&y[0]>y[1])return null; // the two choices never overlap in time
   let q=parts.join(" AND ");
@@ -125,8 +140,8 @@ const LONG=3500; // longer searches are sent in the body of the request, because
 async function getJSON(name,gap,url,text,later){
   for(let n=0;n<5;n++){
     await lane(name,gap,later);
-    let r;const long=name==="ncbi"&&url.length>LONG,cut=url.indexOf("?");
-    try{r=await fetch(long?url.slice(0,cut):url,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined,...(long?{method:"POST",body:new URLSearchParams(url.slice(cut+1))}:{})});}
+    let r;const long=(name==="ncbi"||name==="epmc")&&url.length>LONG,cut=url.indexOf("?");
+    try{r=await fetch(long?url.slice(0,cut)+(name==="epmc"?"POST":""):url,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined,...(long?{method:"POST",body:new URLSearchParams(url.slice(cut+1))}:{})});}
     catch(e){if(n<3){await sleep(1200*(n+1));continue;}throw {code:"network"};}
     if(r.status===429&&name==="openalex")throw {code:"quota"};
     if(r.status===429||r.status>=500){await sleep(1200*(n+1)+Math.random()*500);continue;}
@@ -170,8 +185,8 @@ const DB={
  doaj:{name:"DOAJ",about:"Free-to-read journals, including many from South Asia, Africa and Latin America",size:"Over 10 million articles",par:3,
   url:(q,n)=>"https://doaj.org/api/search/articles/"+enc(q.replace(/\//g," "))+"?pageSize="+n,
   async count(o){return num((await getJSON("doaj",360,this.url(o.q,1),false,1)).total);},
-  async papers(o,n){const j=await getJSON("doaj",360,this.url(o.q,Math.min(n,100)));return withTotal(j.total,(j.results||[]).map(r=>{const b=r.bibjson||{},l=(b.link||[]).find(x=>/^https?:/.test(x.url||""))||{},d=doi(((b.identifier||[]).find(x=>x.type==="doi")||{}).id);return {title:strip(b.title),authors:(b.author||[]).map(a=>a.name).filter(Boolean),journal:(b.journal||{}).title||"",year:+b.year||null,doi:d,abstract:strip(b.abstract),free:l.url||"",url:d?"https://doi.org/"+d:l.url||"https://doaj.org/article/"+r.id};}));},
-  link:q=>"https://doaj.org/search/articles?source="+enc(JSON.stringify({query:{query_string:{query:q,default_operator:"AND"}}}))},
+  async papers(o,n){const j=await getJSON("doaj",360,this.url(o.q,Math.min(n,100)));return withTotal(j.total,(j.results||[]).map(r=>{const b=r.bibjson||{},l=(b.link||[]).find(x=>/^https?:/.test(x.url||""))||{},d=doi(((b.identifier||[]).find(x=>x.type==="doi")||{}).id);return {title:strip(b.title),authors:(b.author||[]).map(a=>a.name).filter(Boolean),journal:(b.journal||{}).title||"",kw:(b.keywords||[]).join("; "),year:+b.year||null,doi:d,abstract:strip(b.abstract),free:l.url||"",url:d?"https://doi.org/"+d:l.url||"https://doaj.org/article/"+r.id};}));},
+  link:q=>"https://doaj.org/search/articles?source="+enc(JSON.stringify({query:{query_string:{query:q.replace(/\b(title|abstract):\(/g,"bibjson.$1:("),default_operator:"AND"}}}))},
  eric:{name:"ERIC",about:"Education and school research, from the US Department of Education",size:"2 million records",par:4,
   url:(q,n)=>"https://api.ies.ed.gov/eric/?"+new URLSearchParams({search:q,rows:n,format:"json"}),
   async count(o){const j=await getJSON("eric",200,this.url(o.q,0),false,1);if(!j.response)throw {code:"query",message:((j.error||{}).msg)||""};return num(j.response.numFound);},
@@ -179,7 +194,7 @@ const DB={
   link:q=>"https://eric.ed.gov/?q="+enc(q)}
 };
 function epmcPaper(a){const ft=((a.fullTextUrlList||{}).fullTextUrl||[]).find(x=>x.availabilityCode==="OA"||x.availabilityCode==="F")||{};
-  return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",pmcid:a.pmcid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
+  return {title:strip(a.title),authors:(a.authorString||"").replace(/\.$/,"").split(", ").filter(Boolean),journal:(((a.journalInfo||{}).journal||{}).title)||(a.source==="PPR"?"Preprint":""),year:+a.pubYear||null,doi:doi(a.doi),pmid:a.pmid||"",pmcid:a.pmcid||"",cited:a.citedByCount,free:ft.url||"",abstract:strip(a.abstractText),kw:((a.keywordList||{}).keyword||[]).join("; "),main:((a.meshHeadingList||{}).meshHeading||[]).filter(h=>h.majorTopic_YN==="Y"||[].concat((h.meshQualifierList||{}).meshQualifier||[]).some(q=>q.majorTopic_YN==="Y")).map(h=>h.descriptorName),retracted:((a.pubTypeList||{}).pubType||[]).includes("Retracted Publication"),url:a.doi?"https://doi.org/"+a.doi:`https://europepmc.org/article/${a.source}/${a.id}`};}
 /* For paper lists only: NCBI's full-text library, the publishers themselves through Crossref (their shared register of articles), and arXiv and Zenodo through DataCite.
    None of them can be counted fairly against the others, so they never affect the map. */
 const wantWords=s=>[s.c.raw?s.c.text:"",...ideasOf(s.c).map(t=>t.w[0]||bare(t.m[0]||"")),...(s.c.place&&s.c.place.r?[s.c.place.c]:[]),...(s.c.raw?[]:s.c.topic.filter(soft).map(t=>t.w[0])),s.r&&!s.r.y&&s.r.w[0],s.k&&!s.k.y&&s.k.w[0]].filter(Boolean).join(" ").slice(0,300);
@@ -207,7 +222,7 @@ const dbName=d=>(DB[d]||EXTRA[d]||{name:"Paperguide"}).name;
 /* PubMed's own list comes without summaries, so they are fetched from Europe PMC in one go. */
 const summaryOf=new Map();
 async function addSummaries(list){
-  const put=p=>{const e=summaryOf.get(p.pmid);if(e){p.abstract=p.abstract||e.abstract;p.free=p.free||e.free;if(p.cited==null)p.cited=e.cited;}};
+  const put=p=>{const e=summaryOf.get(p.pmid);if(e){p.abstract=p.abstract||e.abstract;p.free=p.free||e.free;if(p.cited==null)p.cited=e.cited;p.kw=p.kw||e.kw;p.main=p.main||e.main;p.retracted=p.retracted||e.retracted;}};
   list.forEach(p=>p.pmid&&put(p));
   const need=[...new Set(list.filter(p=>p.pmid&&!p.abstract&&!summaryOf.has(p.pmid)).map(p=>p.pmid))],jobs=[];
   for(let i=0;i<need.length;i+=80){const ids=need.slice(i,i+80);jobs.push(getJSON("epmc",130,DB.epmc.url(`SRC:MED AND (${ids.map(x=>"EXT_ID:"+x).join(" OR ")})`,{pageSize:100,resultType:"core"})).then(j=>{((j.resultList||{}).result||[]).forEach(r=>summaryOf.set(r.pmid,epmcPaper(r)));}).catch(()=>{}));}
@@ -234,10 +249,38 @@ function about(country,T,A){
   if(t.size)return mine>most||/\b(refugee|displaced|migrant)/.test(T)&&mine>0&&a.size<2;
   return !mine||!a.size||mine>most||a.size<3&&mine>1;
 }
+/* How strongly is a paper about one thing that was asked for? 3: the title names it. About 2: the summary returns to it, names it in the aim, or it is a main heading or keyword.
+   About 1: one mention in the summary, or only a related word. 0: nothing. */
+const counters=new Map();
+function counter(w){let r=counters.get(w);if(!r){r=new RegExp("(?<![\\p{L}\\p{N}])"+w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[\s-]+/g,"[\\s\\-\u2010-\u2015]+")+"s?(?![\\p{L}\\p{N}])","gu");counters.set(w,r);}return r;}
+const times=(t,w)=>(t.match(counter(w))||[]).length;
+const AIM=/\b(aim|aims|aimed|objective|objectives|purpose|sought|this study|this review|we (investigate|examine|assess|evaluate|explore|estimate|determine|describe|compare|identif|analy)\w*)\b/;
+const closeWords=x=>{const lo=x.loose||[];return x.w.filter(w=>!lo.includes(w));};
+function strength(x,T,A,p){
+  const lo=x.loose||[],w=closeWords(x),near=x.near||[];if(w.some(y=>names(T,y))||near.some(y=>nearby(T,y)))return 3;
+  let n=w.reduce((a,y)=>a+times(A,y),0);if(!n&&near.some(y=>nearby(A,y)))n=1;
+  let s=n>2?2.4:n===2?2:n?1.2:0;
+  if(n&&A.split(/(?<=[.?!:])\s+/).some(q=>AIM.test(q)&&w.some(y=>names(q,y))))s=Math.max(s,2.2);
+  if(p.kw&&w.some(y=>names(p.kw.toLowerCase(),y))||(p.main||[]).some(h=>x.m.includes(h)))s=Math.max(s,2);
+  if(s<1.6&&lo.some(y=>names(T,y)))return 1.6;
+  if(s<1){const l=lo.reduce((a,y)=>a+times(A,y),0);s=Math.max(s,l>1?1:l?.6:0);}return s;}
+/* A title is one statement, so words in it always belong together. In a summary, "maternal" beside "nutrition" says more than each of them in a different sentence. */
+function besides(t,a,b){const at=x=>closeWords(x).flatMap(w=>[...t.matchAll(counter(w))].map(m=>[m.index,m.index+m[0].length])),y=at(b);
+  return at(a).some(p=>y.some(q=>{const d=Math.max(p[0]-q[1],q[0]-p[1]);return d>=0&&d<=40&&!/[.;]\s/.test(t.slice(Math.min(p[1],q[1]),Math.max(p[0],q[0])));}));}
+const STRONG=1.8; // every part of the topic, and the place, must be at least this strong, and the parts must be named together somewhere
+function match(s,p,needs,at,T,A){
+  const l=needs.map(x=>strength(x,T,A,p));
+  if(at){const c=COUNTRY.get(s.c.place.c),own=s.c.place.r?0:countriesIn(A).get(c.l)||0;l.push(said(at,T)||!s.c.place.r&&countriesIn(T).has(c.l)?3:Math.min(2.4,1+.5*(own+at.w.reduce((a,w)=>a+(w===c.l?0:times(A,w)),0))));}
+  if(!l.length)return;const v=l.map(x=>x||.8),low=Math.min(...v);let z=.6*low+.4*v.reduce((a,b)=>a+b,0)/v.length+Math.min(.2,p.src.length*.04);
+  const k=needs.length,by=[0,0];for(let i=1;i<k;i++){by[0]+=l[i-1]===3&&l[i]===3;by[1]+=besides(A,needs[i-1],needs[i]);}
+  if(k>1)z+=(.6*by[0]+.3*by[1])/(k-1);if(needs.some(x=>x.w[0]&&names(T,x.w[0])))z+=.15*needs.filter(x=>x.w[0]&&names(T,x.w[0])).length/k;z+=.15*needs.filter(x=>(p.main||[]).some(h=>x.m.includes(h))).length/Math.max(1,k);
+  p.strong=low>=STRONG&&(k<2||by[0]+by[1]>0||l.slice(0,k).every(x=>x===3));
+  p.score=z+Math.min(.05,p.score*.05);
+}
 function rate(s,p){
   const at=placeItem(s.c.place),needs=[...ideasOf(s.c).filter(x=>x!==at),s.r,s.k].filter(x=>x&&!x.y&&x.w.length),T=p.title.toLowerCase(),A=(p.abstract||"").toLowerCase(),all=T+" . "+A;
-  let miss=0,sc=0,core=true;
-  needs.forEach(x=>{if(said(x,T))sc+=2;else if(A&&said(x,all))sc+=1;else{miss++;if(x!==s.k)core=false;}});
+  let miss=0,core=true;p.kw=p.kw||"";const kws=p.kw.toLowerCase();
+  needs.forEach(x=>{if(!said(x,T)&&!(A&&said(x,all))&&!(kws&&said(x,kws))){miss++;if(x!==s.k)core=false;}});
   /* Three ways a paper can qualify: its title and summary mention everything; or PubMed matched it, where a librarian filed it under what the words don't say;
      or it has no summary to read, a database matched the whole search, and the title itself names all but one of the things asked for. */
   const exact=p.src.some(d=>!["crossref","paperguide","pmc","books","aff"].includes(d)),first=needs[0],inTitle=needs.filter(x=>said(x,T)).length;
@@ -250,11 +293,11 @@ function rate(s,p){
     const country=COUNTRY.get(s.c.place.c),there=said(at,all)||!s.c.place.r&&countriesIn(all).has(country.l)||p.src.includes("pubmed")&&!(p.src.length===1&&p.src[0]==="aff");
     if(!there){p.where=p.src.includes("aff")?"team":"no";p.fit=p.where==="team"&&p.fit;p.inside=false;if(p.where==="no")p.core=false;}
     else if(!about(country,T,A)){p.where="abroad";p.away=p.fit;p.fit=false;}
-    else if(said(at,T)||!s.c.place.r&&countriesIn(T).has(country.l))sc+=2;else sc+=1;
   }
-  const n=needs.length+(at?1:0);p.score+=n?sc/n*.12:0;
-  if(!s.c.raw)s.c.topic.forEach(x=>{if(soft(x)&&said(x,all)){p.score+=.12;p.also=true;}});
-  p.unrev=UNREVIEWED.test(p.home);if(p.unrev)p.score*=.45; // journals first, then preprints and uploads
+  match(s,p,needs,at,T,A);
+  if(!s.c.raw)s.c.topic.forEach(x=>{if(soft(x)&&said(x,all)){p.score+=.25;p.also=true;}});
+  p.retracted=p.retracted||/^\W*(retracted|withdrawn)\b/i.test(p.title)||/^\W*retracted(?=\W|[A-Z]|$)/.test((p.abstract||"").replace(/^R/,"r"));if(p.retracted){p.score-=9;p.strong=false;}
+  p.unrev=UNREVIEWED.test(p.home);if(p.unrev)p.score*=.75; // journals first, then preprints and uploads
 }
 /* Papers by researchers based in the country that don't say where the study was done. Kept apart from the rest. */
 async function teamPapers(s,n){
@@ -268,14 +311,16 @@ async function trialsFor(c,r,k){
 }
 /* Same paper from several databases -> one entry. Papers ranked high by more databases come first. */
 const NOT_A_PAPER=/^(new )?(highlights?|editorial board|issue information|table of contents|contents|front matter|back matter|cover( image)?|index|in this issue|masthead|calendar|erratum|corrigendum|announcements?|news|abstracts?|poster (session|abstracts?)|(author|subject) index)\.?$/i;
+/* Notices about another paper. A paper that was itself retracted stays in the list, last and labelled. */
+const NOTICE=/^\W*(retraction( note| notice)?|(author |publisher )?correction( to)?|corrigendum( to)?|erratum( to)?|expression of concern|withdrawal|comment on|reply to|response to comments?( on)?)\s*[:“”"'‘]|[-–—:.(\[]\s*(corrigendum|erratum|correction|retraction notice)\W*$/i;
 function mergePapers(lists){
   const byKey=new Map(),out=[];
   lists.forEach(({db,list})=>list.forEach((p,i)=>{
-    if(!p.title||NOT_A_PAPER.test(p.title.trim()))return;
+    if(!p.title||NOT_A_PAPER.test(p.title.trim())||NOTICE.test(p.title))return;
     const tk="t:"+p.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"").slice(0,120),ks=[p.doi&&"d:"+p.doi,p.pmid&&"p:"+p.pmid,tk].filter(Boolean);
     let e=ks.map(k=>byKey.get(k)).find(Boolean);
     if(!e){e={...p,src:[],score:0};out.push(e);}
-    else for(const f of["doi","pmid","pmcid","publisher","abstract","free","journal","year","url"])if(!e[f]&&p[f])e[f]=p[f];
+    else for(const f of["doi","pmid","pmcid","publisher","abstract","free","journal","year","url","kw","main","retracted"])if(!e[f]&&p[f])e[f]=p[f];
     if(p.cited!=null)e.cited=Math.max(e.cited||0,p.cited);
     if((p.authors||[]).length&&!(e.authors||[]).length)e.authors=p.authors;
     if(!e.src.includes(db)){e.src.push(db);e.score+=1/(8+i);}
